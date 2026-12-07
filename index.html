@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Durat Al Janadriyah · درّة الجنادرية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>/**
@@ -14,21 +14,23 @@
 </script>
 <style>/* ===== YOVI Land Platform — Durrat Al Janadriyah · Bible design system ===== */
 :root{
-  /* ===== Official Durat Al Janadriyah identity (هوية المشروع) ===== */
-  --ink:#0B1F2F; --ink2:#0E2636; --ink3:#12304180;
-  --panel:rgba(14,38,54,.72); --panel2:rgba(11,31,47,.92);
-  --line:rgba(235,239,246,.12); --line2:rgba(235,239,246,.2);
-  --fg:#EBEFF6; --mut:#A8B2B6; --mut2:#73828c;
-  --accent:#FEA470; --accent2:#BFD4DA; --accentd:#E07E4A;      /* coral = graphics only; accent2 = neutral emphasis TEXT (no orange text) */
-  --teal:#467B83; --powder:#EBEFF6; --slate:#A8B2B6;
-  --avail:#4FB286; --reserved:#E8A13A; --sold:#5C6676;         /* status — fixed, labelled, never reused */
-  /* land-use (matches official masterplan colour key) */
+  /* ===== Anara design SYSTEM (light type · airy) in DUJ BLUE ===== */
+  --ink:#0A1824; --ink2:#0E2230; --ink3:#12303f80;
+  --panel:rgba(14,34,48,.64); --panel2:rgba(9,22,33,.9);
+  --line:rgba(234,241,246,.12); --line2:rgba(234,241,246,.22);
+  --fg:#EAF1F6; --mut:#EAF1F6b8; --mut2:#EAF1F680;
+  --accent:#F0A878; --accent2:#C9D6DE; --accentd:#D98A54;      /* refined coral accent + cool neutral emphasis */
+  --teal:#6E9BA6; --powder:#EAF1F6; --slate:#EAF1F6b8;
+  --avail:#57A98A; --reserved:#E0A94A; --sold:#6A7580;         /* status */
   --lu-villa:#E7D7A8; --lu-apt:#E8B54A; --lu-com:#E06A5A; --lu-fac:#5B86C4; --lu-park:#6FB06A;
-  --r:14px; --rl:20px; --rs:10px;
-  --fs:'Almarai',system-ui,sans-serif; --fb:'Almarai',system-ui,sans-serif; --fa:'Almarai',system-ui,sans-serif;
-  --nav:66px;
+  --r:14px; --rl:22px; --rs:10px;
+  --fs:'IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif; --fb:'IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif; --fa:'IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif;
+  --nav:78px;
   color-scheme:dark;
 }
+/* Anara type: light display, airy */
+h1,h2,h3,.fs,.disp,.a-hero h1,.ttl,.stat-strip .s b,.pcard-stats .c b,.stat b{font-weight:300 !important;letter-spacing:-.01em}
+.kick,.eyebrow,.np-h,.block-t,.sp-head{font-weight:500}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--ink);color:var(--fg);font-family:var(--fb);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
@@ -431,7 +433,7 @@ const OFFICIAL = {        /* figures from the official project identity (هوي�
          ['National Guard Hospital','مستشفى الحرس الوطني',20],
          ['Riyadh Expo 2030','إكسبو الرياض 2030',21]]
 };
-const LU={villa:'#E7D7A8',apt:'#E8B54A',com:'#E06A5A',fac:'#5B86C4',park:'#6FB06A',community:'#6FB06A'};
+const LU={villa:'#E7D7A8',apt:'#E8B54A',com:'#E06A5A',fac:'#5B86C4',park:'#57A98A',community:'#57A98A'};
 function logoEmb(s=34,c='var(--accent)'){return `<svg class="emb" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="2" width="${s}" height="${s}">
   <path d="M9 17h30v24H9z"/><path d="M9 17v-3h3M18 14h4M27 14h4M36 14h3v3" stroke-width="1.6"/>
   <path d="M24 21l8 8-8 8-8-8z"/><path d="M24 26l3 3-3 3-3-3z" fill="${c}"/>
@@ -483,7 +485,7 @@ const byId={}; UNITS.forEach(u=>byId[u.id]=u);
 /* phases — split the community along its main axis (Phase 1 the larger, eastern core) */
 (function(){const xs=UNITS.map(u=>u.c[0]);const mn=Math.min(...xs),mx=Math.max(...xs);const cut=mn+(mx-mn)*0.46;
   UNITS.forEach(u=>u.phase=(u.c[0]>=cut)?1:2);})();
-const PHASE={1:'#FEA470',2:'#5FA8B0'};
+const PHASE={1:'#F0A878',2:'#6E9BA6'};
 const phaseCount=p=>UNITS.filter(u=>u.phase===p).length;
 const COMMU = UNITS.filter(u=>u.type==='community').sort((a,b)=>b.area-a.area);
 const MOSQUES = COMMU.slice(0,3);                 // 3 mosque plots (official)
@@ -550,7 +552,7 @@ RENDER.home=(el)=>{
       <p class="sub">${tx('Durat Al Janadriyah by Waheej — an integrated land community on Khurais and Dammam roads, East Riyadh. Choose your plot on an interactive plan, protected by escrow.','درّة الجنادرية — مجتمع أراضٍ متكامل على طريقي خريص والدمام شرق الرياض. اختر قطعتك على مخطط تفاعلي بحماية حساب الضمان.')}</p>
       <div class="exp-cards">
         <div class="exp-card" onclick="go('location')"><span class="ec-ic">${icon('pin',24)}</span><div class="ec-t">${tx('Explore the location','استكشف الموقع')}</div></div>
-        <div class="exp-card hi" onclick="go('masterplan')"><span class="ec-ic">${icon('layers',24,'#17130C')}</span><div class="ec-t">${tx('Explore the masterplan','استكشف المخطط')}</div></div>
+        <div class="exp-card hi" onclick="go('masterplan')"><span class="ec-ic">${icon('layers',24,'#0A1824')}</span><div class="ec-t">${tx('Explore the masterplan','استكشف المخطط')}</div></div>
         <div class="exp-card" onclick="go('invest')"><span class="ec-ic">${icon('home',24)}</span><div class="ec-t">${tx('Explore plot types','استكشف أنواع القطع')}</div></div>
       </div>
       <div class="stat-strip">
@@ -592,7 +594,7 @@ RENDER.home=(el)=>{
           <div style="color:var(--accent2);font-size:13px;font-weight:700;margin:4px 0 8px">${fmt(c[2].n)} ${tx('plots','قطعة')} · ${fmt(c[2].a)} m²</div>
           <div class="mut sm">${c[3]}</div></div></div>`).join('')}
     </div>
-    <button class="btn btn-pri btn-lg" style="margin-top:26px" onclick="go('masterplan')">${tx('Explore available plots','استكشف القطع المتاحة')} ${icon('arrow',18,'#17130C')}</button>
+    <button class="btn btn-pri btn-lg" style="margin-top:26px" onclick="go('masterplan')">${tx('Explore available plots','استكشف القطع المتاحة')} ${icon('arrow',18,'#0A1824')}</button>
   </div></div>
 
   <div class="sec"><div class="wrap">
@@ -668,13 +670,13 @@ function initLocMap(){
   if(LMAP){try{LMAP.remove();}catch(e){}LMAP=null;}
   LMAP=L.map('lmap',{zoomControl:false,attributionControl:false}).setView(PROJ,12);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(LMAP);
-  L.marker(PROJ,{icon:L.divIcon({className:'',iconSize:[150,44],iconAnchor:[75,44],html:`<div class="proj-mk">${icon('pin',16,'#1A0E06')} ${tx('Durat Al Janadriyah','درّة الجنادرية')}</div>`})}).addTo(LMAP);
+  L.marker(PROJ,{icon:L.divIcon({className:'',iconSize:[150,44],iconAnchor:[75,44],html:`<div class="proj-mk">${icon('pin',16,'#0A1824')} ${tx('Durat Al Janadriyah','درّة الجنادرية')}</div>`})}).addTo(LMAP);
   window.__lmk=LOC.map((p,i)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:`<div class="poi-mk">${p.min}'</div>`})}).addTo(LMAP);m.on('click',()=>selPlace(i));return m;});
   locFit();setTimeout(()=>LMAP&&LMAP.invalidateSize(),200);
 }
 function locFit(){if(!LMAP)return;const b=L.latLngBounds([PROJ,...LOC.map(p=>[p.lat,p.lng])]);LMAP.fitBounds(b,{padding:[80,80]});}
 window.locFit=locFit;
-function selPlace(i){const p=LOC[i];if(LMAP){if(LLINE)LMAP.removeLayer(LLINE);LLINE=L.polyline([PROJ,[p.lat,p.lng]],{color:'#FEA470',weight:3,dashArray:'6 8',opacity:.9}).addTo(LMAP);LMAP.fitBounds(L.latLngBounds([PROJ,[p.lat,p.lng]]),{padding:[90,90]});}
+function selPlace(i){const p=LOC[i];if(LMAP){if(LLINE)LMAP.removeLayer(LLINE);LLINE=L.polyline([PROJ,[p.lat,p.lng]],{color:'#F0A878',weight:3,dashArray:'6 8',opacity:.9}).addTo(LMAP);LMAP.fitBounds(L.latLngBounds([PROJ,[p.lat,p.lng]]),{padding:[90,90]});}
   const c=$('#placeCard');c.style.display='block';
   c.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div class="pr-ic" style="width:40px;height:40px;border-radius:11px;background:rgba(70,123,131,.16);display:grid;place-items:center">${icon(p.ic,20,'var(--accent2)')}</div><span class="tool" onclick="$('#placeCard').style.display='none';if(window.LMAP&&window.LLINE)LMAP.removeLayer(LLINE)">${icon('close',16)}</span></div>
     <div class="ttl" style="font-size:20px;margin:10px 0 4px">${tx(p.en,p.ar)}</div>
@@ -727,7 +729,7 @@ RENDER.invest=(el)=>{
 /* =========================================================
    MASTERPLAN  (SVG of every real plot, status-coloured, filters)
 ========================================================= */
-const COL={a:'#4FB286',r:'#E8A13A',s:'#5C6676'};
+const COL={a:'#57A98A',r:'#E0A94A',s:'#6A7580'};
 let LAYER='status', MODE='3d';
 const colorFor=(u)=> LAYER==='status'?COL[u.status]:LAYER==='phase'?PHASE[u.phase]:(LU[u.type]||'#888');
 let VBX={x:0,y:0,w:SHP.vb[2],h:SHP.vb[3]};const VB0={...VBX};
@@ -954,7 +956,7 @@ function openPlot(id){
    <div class="dr-actions">
      <button class="btn btn-ghost" onclick="addCompare('${id}')">${icon('layers',16)} ${tx(...T.compare)}</button>
      <button class="btn btn-ghost" style="flex:1" onclick="window.open(waLink('${tx('I would like to register interest in plot','أرغب بتسجيل اهتمامي في القطعة')} ${u.id}'))">${tx(...T.register)}</button>
-     <button class="btn btn-pri" style="flex:1" onclick="window.open(waLink('${tx('I would like to reserve plot','أرغب بحجز القطعة')} ${u.id} (${fmt(u.area)} m²)'))">${icon('lock',16,'#1A0E06')} ${tx(...T.reserve)}</button>
+     <button class="btn btn-pri" style="flex:1" onclick="window.open(waLink('${tx('I would like to reserve plot','أرغب بحجز القطعة')} ${u.id} (${fmt(u.area)} m²)'))">${icon('lock',16,'#0A1824')} ${tx(...T.reserve)}</button>
    </div>`;
   $('#scrim').classList.add('open');$('#drawer').classList.add('open');
   // highlight on map
@@ -1070,8 +1072,8 @@ function boot(){
       <div class="cop-h">${icon('sparkle',20,'var(--accent2)')}<div><div style="font-weight:800;font-size:14px" class="fs">${tx('Ask Durrat','اسأل درّة')}</div><div class="mut xs">${tx('Powered by YOVI','مدعوم من يوفي')}</div></div></div>
       <div class="cop-log" id="copLog"><div class="msg a">${tx('Hi! Tell me what you are looking for — size, use, facing, corner, or closest to a mosque.','مرحباً! صِف ما تبحث عنه — المساحة، الاستخدام، الواجهة، الزاوية، أو الأقرب لمسجد.')}</div></div>
       <div class="cop-sug">${SUG.map(x=>`<span class="s" onclick="copilot('${x.replace(/'/g,"")}')">${x}</span>`).join('')}</div>
-      <div class="cop-in"><input id="copIn" placeholder="${tx('Ask anything…','اسأل أي شيء…')}" onkeydown="if(event.key==='Enter')copilot(this.value)"><button onclick="copilot(document.getElementById('copIn').value)">${icon('send',18,'#17130C')}</button></div>
-    </div><button class="cop-fab" onclick="toggleCop()">${icon('sparkle',24,'#17130C')}</button></div>
+      <div class="cop-in"><input id="copIn" placeholder="${tx('Ask anything…','اسأل أي شيء…')}" onkeydown="if(event.key==='Enter')copilot(this.value)"><button onclick="copilot(document.getElementById('copIn').value)">${icon('send',18,'#0A1824')}</button></div>
+    </div><button class="cop-fab" onclick="toggleCop()">${icon('sparkle',24,'#0A1824')}</button></div>
     <div class="toast" id="toast"></div>`);}
   renderCmpBar();
   const h=location.hash;const pm=h.match(/plot=([\w-]+)/);const vm=h.match(/view=(\w+)/);
@@ -1093,13 +1095,13 @@ function init3D(){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   renderer.outputEncoding=THREE.sRGBEncoding;
-  const scene=new THREE.Scene();scene.background=hex('#0B1F2F');scene.fog=new THREE.Fog('#0B1F2F',1600,3400);
+  const scene=new THREE.Scene();scene.background=hex('#0A1824');scene.fog=new THREE.Fog('#0f1208',1600,3400);
   const cam=new THREE.PerspectiveCamera(42,W/H,1,8000);
   // lights
   scene.add(new THREE.HemisphereLight('#9fb6c8','#0a1622',0.75));
   const sun=new THREE.DirectionalLight('#ffe7cf',1.5);sun.position.set(-700,1100,600);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1400,right:1400,top:1100,bottom:-1100,near:200,far:3200});scene.add(sun);
-  scene.add(new THREE.DirectionalLight('#FEA470',0.35).translateX(900).translateY(400).translateZ(-700));
+  scene.add(new THREE.DirectionalLight('#F0A878',0.35).translateX(900).translateY(400).translateZ(-700));
   // ground: satellite aerial, darkened, as realistic context
   const CX=SHP.vb[2]/2, CZ=SHP.vb[3]/2;
   const groundMat=new THREE.MeshStandardMaterial({color:'#0c2233',roughness:1,metalness:0});
@@ -1125,7 +1127,7 @@ function init3D(){
   // coral glowing boundary (convex hull of plot points)
   const allp=[];UNITS.forEach(u=>{(SHP.shapes[u.id]||[]).forEach(p=>allp.push([p[0]-CX,-(p[1]-CZ)]));});
   const hull=convexHull(allp);
-  [[8,'#FEA470',0.95,3],[26,'#FEA470',0.14,1]].forEach(([lift,col,op,wd])=>{
+  [[8,'#F0A878',0.95,3],[26,'#F0A878',0.14,1]].forEach(([lift,col,op,wd])=>{
     const geo=new THREE.BufferGeometry().setFromPoints(hull.concat([hull[0]]).map(p=>new THREE.Vector3(p[0]*(lift>10?1.012:1),lift*0.3+2,p[1]*(lift>10?1.012:1))));
     group.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op})));});
   // camera framing
@@ -1166,9 +1168,9 @@ function init3D(){
     dolly(f){rad=Math.max(R*0.3,Math.min(R*2.2,rad*f));place();},
     spin(v){spin=v;},
     setDayNight(m){
-      if(m==='night'){scene.background=hex('#060f18');scene.fog.color=hex('#060f18');sun.intensity=0.5;sun.color=hex('#3a4a66');renderer.toneMappingExposure=0.82;
-        UNITS.forEach(u=>{const me=meshes[u.id];if(me)me.material.emissiveIntensity=u.status==='a'?0.5:0.14;});groundMat.color=hex('#2a2f30');}
-      else{scene.background=hex('#0B1F2F');scene.fog.color=hex('#0B1F2F');sun.intensity=1.5;sun.color=hex('#ffe7cf');renderer.toneMappingExposure=1.05;
+      if(m==='night'){scene.background=hex('#07131f');scene.fog.color=hex('#07131f');sun.intensity=0.5;sun.color=hex('#3a4a5a');renderer.toneMappingExposure=0.82;
+        UNITS.forEach(u=>{const me=meshes[u.id];if(me)me.material.emissiveIntensity=u.status==='a'?0.5:0.14;});groundMat.color=hex('#20303a');}
+      else{scene.background=hex('#0A1824');scene.fog.color=hex('#0A1824');sun.intensity=1.5;sun.color=hex('#ffe7cf');renderer.toneMappingExposure=1.05;
         UNITS.forEach(u=>{const me=meshes[u.id];if(me)me.material.emissiveIntensity=u.status==='a'?0.14:0.03;});groundMat.color=hex(groundMat.map?'#6a6f6a':'#0c2233');}
     },
     setView(p){if(p==='top'){az=0.0;el=1.42;rad=R*1.0;}else{az=-0.5;el=0.72;rad=R*1.15;}tgt.set(0,0,0);place();},
