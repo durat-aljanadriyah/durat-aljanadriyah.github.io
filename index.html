@@ -1205,6 +1205,7 @@ window.mpSpin=mpSpin;
 var SATMAP=null,SATLAYERS={},SAT_WAIT=0,SAT_HEAL=0;
 function satStyle(u){return {color:'rgba(8,18,28,.5)',weight:.6,fillColor:colorFor(u),fillOpacity:.55};}
 function initSatMap(){
+  if(typeof SATLAYERS==='undefined'||!SATLAYERS)SATLAYERS={};
   const host=$('#mpsat');if(!host)return;
   if(!window.DURRAT_GEO){host.innerHTML=`<div class="mp-fallback">${tx('Satellite view data unavailable.','بيانات عرض القمر الصناعي غير متوفرة.')}</div>`;return;}
   // Leaflet loads from CDN async — wait for it rather than falling back on cold boot
