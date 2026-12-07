@@ -855,48 +855,45 @@ function openPlot(id){
   const u=byId[id];if(!u)return;const ty=TYPES[u.type],k=stKey(u.status);
   const mosqueM=Math.round(nearest(u,MOSQUES)),parkM=PARKS.length?Math.round(nearest(u,PARKS)):null,comM=Math.round(nearest(u,COMS));
   const sb=SETBK[u.type];const saved=SHORT.includes(id);
+  const FACEN={N:['North','شمال'],E:['East','شرق'],S:['South','جنوب'],W:['West','غرب']};
   $('#drawer').innerHTML=`
-   <div class="dr-h">
-     <div style="display:flex;justify-content:space-between;align-items:flex-start">
-       <div><div style="font-family:var(--fs);font-weight:800;font-size:22px">${tx('Plot','قطعة')} ${u.id}</div>
-         <div class="mut sm" style="margin-top:2px">${tx(ty.en,ty.ar)} · ${tx('Block','مربع')} ${u.block}</div></div>
-       <span class="tool" onclick="closeDrawer()">${icon('close',18)}</span>
+   <div class="dr-h" style="border:none;padding-bottom:0">
+     <div style="display:flex;align-items:center;justify-content:space-between">
+       <span class="numpill">${u.id}</span>
+       <div class="pcard-acts" style="display:flex;gap:8px">
+         <span class="tool ${saved?'on':''}" onclick="toggleSave('${id}')">${icon('heart',16,saved?'var(--accent2)':'currentColor')}</span>
+         <span class="tool" onclick="sharePlot('${id}')">${icon('send',16)}</span>
+         <span class="tool" onclick="closeDrawer()">${icon('close',16)}</span>
+       </div>
      </div>
-     <div style="margin-top:12px"><span class="st st-${k}"><i></i>${tx(...st(u.status))}</span></div>
+     <div class="lbl" style="margin-top:14px">${tx('Plot','قطعة')} ${u.id} · ${tx('Block','مربع')} ${u.block} · ${tx('District','نطاق')} ${u.face}</div>
+     <div class="ttl">${tx(ty.en,ty.ar)}</div>
+     <div class="prow"><span style="font-size:14px;color:var(--mut)">${tx('Price on request','السعر عند الطلب')}</span><span class="stpill st-${k}"><i style="background:${COL[u.status]}"></i>${tx(...st(u.status))}</span></div>
    </div>
-   <div class="dr-b">
+   <div class="dr-b" style="padding-top:0">
+     <div class="pcard-stats">
+       <div class="c"><b>${fmt(u.area)}</b><span>m² ${tx('land','أرض')}</span></div>
+       <div class="c"><b>${u.front}×${u.depth}</b><span>m ${tx('front×depth','واجهة×عمق')}</span></div>
+       <div class="c"><b>${tx(...(FACEN[u.face]||['—','—']))}</b><span>${tx('faces','واجهة')}</span></div>
+       <div class="c"><b>${u.corner?tx('Yes','نعم'):tx('No','لا')}</b><span>${tx('corner','زاوية')}</span></div>
+     </div>
+     <div class="subln">${tx('Front street','شارع أمامي')} ${u.front} m · ${ty.floors} ${tx('floors','أدوار')} · ${ty.cov}% ${tx('coverage','بناء')}</div>
+
      <div class="block-t" style="margin-top:4px">${tx('Dimensions','الأبعاد')}</div>
      <div class="sketch">${sketchSVG(u)}</div>
-     <div class="specrow"><span class="k">${tx('Land area','مساحة الأرض')}</span><span class="v">${fmt(u.area)} m²</span></div>
-     <div class="specrow"><span class="k">${tx('Frontage × depth','الواجهة × العمق')}</span><span class="v">${u.front} × ${u.depth} m</span></div>
-     <div class="specrow"><span class="k">${tx('Main facing','الواجهة الرئيسية')}</span><span class="v">${tx(...FACE[u.face]||['—','—'])}</span></div>
-     <div class="specrow"><span class="k">${tx('Corner plot','قطعة زاوية')}</span><span class="v">${u.corner?tx('Yes · two street sides','نعم · واجهتان'):tx('No','لا')}</span></div>
 
-     <div class="block-t">${tx('Regulations','الأنظمة')} <span class="mut xs" style="font-weight:400">(${tx('indicative','استرشادي')})</span></div>
-     <div class="reg-diag">
-       <div class="b"><b>${ty.floors}</b><span>${tx('floors','أدوار')}</span></div>
-       <div class="b"><b>${ty.cov}%</b><span>${tx('coverage','نسبة البناء')}</span></div>
-       <div class="b"><b>${sb.front}·${sb.side}·${sb.rear}</b><span>${tx('setbacks F·S·R (m)','ارتدادات')}</span></div>
+     <div class="block-t">${tx('Nearby','الأماكن القريبة')}</div>
+     <div class="nearby">
+       <div class="n"><div class="k">${icon('mosque',14,'var(--accent2)')} ${tx('Mosque','مسجد')}</div><div class="v">${mosqueM} m</div></div>
+       ${parkM!=null?`<div class="n"><div class="k">${icon('tree',14,'var(--accent2)')} ${tx('Park','حديقة')}</div><div class="v">${parkM} m</div></div>`:''}
+       <div class="n"><div class="k">${icon('store',14,'var(--accent2)')} ${tx('Retail','تجاري')}</div><div class="v">${comM} m</div></div>
      </div>
-
-     <div class="block-t">${tx('Price','السعر')}</div>
-     <div class="price-row"><b>${tx('On request','عند الطلب')}</b><span class="chip" style="cursor:default">${plotPlan()}</span></div>
-     <div class="mut xs">${tx('Official prices are confirmed by the sales team per the current price list.','تُؤكَّد الأسعار الرسمية من فريق المبيعات وفق قائمة الأسعار الحالية.')}</div>
-
-     <div class="block-t">${tx('Distances (straight-line)','المسافات (خط مستقيم)')}</div>
-     <div class="specrow"><span class="k">${icon('mosque',15,'var(--accent2)')} ${tx('Nearest mosque plot','أقرب مسجد')}</span><span class="v">${mosqueM} m</span></div>
-     ${parkM!=null?`<div class="specrow"><span class="k">${icon('tree',15,'var(--accent2)')} ${tx('Nearest park/facility','أقرب حديقة/مرفق')}</span><span class="v">${parkM} m</span></div>`:''}
-     <div class="specrow"><span class="k">${icon('store',15,'var(--accent2)')} ${tx('Nearest commercial','أقرب تجاري')}</span><span class="v">${comM} m</span></div>
-
-     <div style="display:flex;gap:8px;margin-top:20px">
-       <button class="btn btn-ghost" style="flex:1" onclick="toggleSave('${id}')">${icon('heart',16,saved?'var(--accent2)':'currentColor')} ${saved?tx('Saved','محفوظة'):tx(...T.save)}</button>
-       <button class="btn btn-ghost" style="flex:1" onclick="addCompare('${id}')">${icon('layers',16)} ${tx(...T.compare)}</button>
-       <button class="btn btn-ghost" onclick="sharePlot('${id}')">${icon('send',16)}</button>
-     </div>
+     <div class="mut xs">${tx('Distances straight-line. Official prices from the sales team.','المسافات بالخط المستقيم. الأسعار الرسمية من فريق المبيعات.')}</div>
    </div>
    <div class="dr-actions">
+     <button class="btn btn-ghost" onclick="addCompare('${id}')">${icon('layers',16)} ${tx(...T.compare)}</button>
      <button class="btn btn-ghost" style="flex:1" onclick="window.open(waLink('${tx('I would like to register interest in plot','أرغب بتسجيل اهتمامي في القطعة')} ${u.id}'))">${tx(...T.register)}</button>
-     <button class="btn btn-pri" style="flex:1" onclick="window.open(waLink('${tx('I would like to reserve plot','أرغب بحجز القطعة')} ${u.id} (${fmt(u.area)} m²)'))">${icon('lock',16,'#17130C')} ${tx(...T.reserve)}</button>
+     <button class="btn btn-pri" style="flex:1" onclick="window.open(waLink('${tx('I would like to reserve plot','أرغب بحجز القطعة')} ${u.id} (${fmt(u.area)} m²)'))">${icon('lock',16,'#1A0E06')} ${tx(...T.reserve)}</button>
    </div>`;
   $('#scrim').classList.add('open');$('#drawer').classList.add('open');
   // highlight on map
