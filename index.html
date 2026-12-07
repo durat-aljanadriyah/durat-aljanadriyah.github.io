@@ -3,6 +3,8 @@
 <title>Durat Al Janadriyah · درّة الجنادرية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -368,6 +370,31 @@ body.ar .aer-thumbs{transform:translateX(50%)}
 #view-home.view .a-hero{margin-top:calc(-1 * var(--nav))}
 .a-hero .in{padding-bottom:clamp(26px,5vh,54px)}
 @media(max-width:700px){.exp-cards{grid-template-columns:1fr}.stat-strip{flex-wrap:wrap}.stat-strip .s{min-width:45%}.steps{display:none}}
+
+/* ===== Anara-style location (Leaflet) ===== */
+#view-location.view{padding-top:0}
+.locpage{position:relative;height:100vh;overflow:hidden;background:#0a1826}
+.lmap{position:absolute;inset:0;z-index:1}
+.leaflet-container{background:#0a1826;font-family:var(--fb)}
+.proj-mk{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#1A0E06;font-weight:800;font-size:12.5px;padding:8px 14px;border-radius:100px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.poi-mk{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:2px solid var(--accent);color:var(--fg);display:grid;place-items:center;font-weight:800;font-size:12px;backdrop-filter:blur(6px);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.loc-rail{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;padding:4px}
+.loc-rail .rb{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);cursor:pointer;background:none;border:none}
+.loc-rail .rb:hover{color:var(--fg)}
+.nearby-panel{position:absolute;top:calc(var(--nav) + 12px);inset-inline-end:16px;z-index:20;width:320px;max-width:calc(100vw - 32px);padding:16px;max-height:calc(100vh - var(--nav) - 40px);display:flex;flex-direction:column}
+.np-h{display:flex;align-items:center;gap:8px;font-family:var(--fs);font-size:16px;margin-bottom:12px}
+.cat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.catc{padding:7px 12px;border-radius:100px;border:1px solid var(--line2);background:rgba(235,239,246,.04);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.catc.on{background:var(--accent);border-color:var(--accent);color:#1A0E06}
+.place-list{overflow:auto;display:flex;flex-direction:column;gap:4px}
+.place-row{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:12px;cursor:pointer;transition:.15s}
+.place-row:hover{background:rgba(235,239,246,.06)}
+.pr-ic{width:34px;height:34px;border-radius:9px;background:rgba(70,123,131,.16);display:grid;place-items:center;flex:none}
+.pr-n{font-weight:700;font-size:13.5px}
+.pr-m{font-size:11.5px;color:var(--mut)}
+.place-card{position:absolute;bottom:20px;inset-inline-start:16px;z-index:25;width:320px;max-width:calc(100vw - 32px);padding:18px}
+.loc-credit{position:absolute;bottom:14px;inset-inline-end:16px;z-index:15;font-size:10.5px;color:var(--mut);background:rgba(11,24,36,.6);padding:5px 10px;border-radius:8px;backdrop-filter:blur(6px)}
+@media(max-width:700px){.nearby-panel{inset-inline:12px;top:auto;bottom:0;width:auto;max-height:46vh;border-radius:20px 20px 0 0}.loc-rail{display:none}.place-card{inset-inline:12px;width:auto;bottom:48vh}}
 </style></head>
 <body>
 <header class="nav" id="nav"></header>
@@ -588,38 +615,64 @@ RENDER.home=(el)=>{
 /* =========================================================
    LOCATION
 ========================================================= */
-const POIS=[
-  ['King Khalid Intl Airport','مطار الملك خالد الدولي',23,'pin',332,0.43],
-  ['Riyadh Expo 2030','إكسبو الرياض 2030',21,'store',350,0.40],
-  ['Princess Nourah University','جامعة الأميرة نورة',19,'user',290,0.37],
-  ['National Guard Hospital','مستشفى الحرس الوطني',20,'plus',248,0.35],
-  ['Dammam Road','طريق الدمام',5,'arrow',58,0.34],
-  ['Khurais Road','طريق خريص',7,'arrow',122,0.34]];
+const PROJ=[24.9285,46.9755];
+const LOC=[
+  {en:'King Khalid Intl Airport',ar:'مطار الملك خالد الدولي',lat:24.9576,lng:46.6988,cat:'airport',min:23,km:38,ic:'pin'},
+  {en:'Riyadh Expo 2030',ar:'إكسبو الرياض 2030',lat:24.9620,lng:46.7400,cat:'landmark',min:21,km:30,ic:'store'},
+  {en:'Princess Nourah University',ar:'جامعة الأميرة نورة',lat:24.8490,lng:46.7260,cat:'education',min:19,km:27,ic:'user'},
+  {en:'National Guard Hospital',ar:'مستشفى الحرس الوطني',lat:24.9083,lng:46.6447,cat:'health',min:20,km:28,ic:'plus'},
+  {en:'King Saud University',ar:'جامعة الملك سعود',lat:24.7230,lng:46.6190,cat:'education',min:26,km:40,ic:'user'},
+  {en:'Dammam Road',ar:'طريق الدمام',lat:24.9400,lng:46.9000,cat:'road',min:5,km:6,ic:'arrow'},
+  {en:'Khurais Road',ar:'طريق خريص',lat:24.8800,lng:46.9100,cat:'road',min:7,km:8,ic:'arrow'},
+  {en:'Riyadh Front',ar:'واجهة الرياض',lat:24.9680,lng:46.7050,cat:'landmark',min:22,km:31,ic:'store'}];
+const LCATS=[['all','All','الكل'],['airport','Airport','المطار'],['education','Education','تعليم'],['health','Health','صحة'],['landmark','Landmarks','معالم'],['road','Roads','طرق']];
+let LMAP=null,LCAT='all',LLINE=null;
 RENDER.location=(el)=>{
-  const pins=POIS.map((p,i)=>{const th=p[4]*Math.PI/180;const x=50+Math.sin(th)*p[5]*100*0.9;const y=50-Math.cos(th)*p[5]*100*0.86;return {...p,x,y,i};});
-  el.innerHTML=`<div class="sec"><div class="wrap">
-    <div class="kick">${tx('CONNECTED TO RIYADH','متصل بالرياض')}</div>
-    <h2 class="h2">${tx('A strategic East Riyadh location','موقع استراتيجي في شرق الرياض')}</h2>
-    <p class="lead">${tx('Al Janadriyah, East Riyadh — near Dammam Road and Khurais Road. Drive times checked by hand on a weekday evening.','حي الجنادرية، شرق الرياض — قرب طريق الدمام وطريق خريص. أزمنة القيادة محسوبة يدوياً في مساء يوم عمل.')}</p>
-    <div class="loc-wrap" style="margin-top:22px">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        ${[0.18,0.3,0.42].map(r=>`<ellipse class="loc-ring" cx="50" cy="50" rx="${r*100}" ry="${r*86}"/>`).join('')}
-        ${pins.map(p=>`<line class="loc-link" id="lk${p.i}" x1="50" y1="50" x2="${p.x}" y2="${p.y}"/>`).join('')}
-      </svg>
-      <div class="loc-center"><div class="ring">${logoEmb(30)}</div><div class="nm">${tx('Durat Al Janadriyah','درّة الجنادرية')}</div></div>
-      ${pins.map(p=>`<div class="loc-pin" style="left:${p.x}%;top:${p.y}%" onmouseenter="document.getElementById('lk${p.i}').classList.add('hot')" onmouseleave="document.getElementById('lk${p.i}').classList.remove('hot')">
-        <div class="dot"></div><div class="lbl"><b>${p[2]} ${tx('min','د')}</b><span>${tx(p[0],p[1])}</span></div></div>`).join('')}
+  el.innerHTML=`<div class="locpage">
+    <div id="lmap" class="lmap"></div>
+    <div class="loc-rail glass">
+      <button class="rb" onclick="LMAP&&LMAP.zoomIn()">${icon('plus',18)}</button>
+      <button class="rb" onclick="LMAP&&LMAP.zoomOut()">${icon('minus',18)}</button>
+      <button class="rb" onclick="locFit()">${icon('pin',18)}</button>
     </div>
-    <div class="block-t" style="margin-top:30px">${tx('Within the masterplan','داخل المخطط')}</div>
-    <div class="grid g4">
-      ${[['mosque',OFFICIAL.mosques+' '+tx('mosque plots','قطع مساجد'),fmt(OFFICIAL.mosqueArea)+' m²'],
-         ['tree',fmt(OFFICIAL.park)+' m²',tx('parks & green spaces','حدائق ومساحات خضراء')],
-         ['building',fmt(OFFICIAL.edu)+' m²',tx('education facilities','مرافق تعليمية')],
-         ['plus',fmt(OFFICIAL.health)+' m²',tx('healthcare facility','مرفق صحي')]].map(a=>`
-        <div class="card amen"><span class="ic">${icon(a[0],20,'var(--accent2)')}</span><div><div style="font-weight:700;font-size:14px">${a[1]}</div><div class="mut xs">${a[2]}</div></div></div>`).join('')}
+    <div class="nearby-panel glass">
+      <div class="np-h"><b>${tx('Nearby','الأماكن القريبة')}</b><span class="mut sm">(${LOC.length})</span></div>
+      <div class="cat-chips">${LCATS.map(c=>`<button class="catc ${c[0]==='all'?'on':''}" data-c="${c[0]}" onclick="locCat('${c[0]}')">${tx(c[1],c[2])}</button>`).join('')}</div>
+      <div class="place-list" id="placeList"></div>
     </div>
-  </div></div>`;
+    <div class="loc-credit">${tx('Satellite imagery © Esri · drive times are estimates','صور فضائية © Esri · أزمنة القيادة تقديرية')}</div>
+    <div class="place-card glass" id="placeCard" style="display:none"></div>
+  </div>`;
+  renderPlaceList();
+  setTimeout(initLocMap,60);
 };
+function renderPlaceList(){const list=$('#placeList');if(!list)return;
+  const items=LOC.map((p,i)=>({p,i})).filter(x=>LCAT==='all'||x.p.cat===LCAT);
+  list.innerHTML=items.map(({p,i})=>`<div class="place-row" onclick="selPlace(${i})">
+    <span class="pr-ic">${icon(p.ic,16,'var(--accent2)')}</span>
+    <div style="flex:1"><div class="pr-n">${tx(p.en,p.ar)}</div><div class="pr-m">${p.min} ${tx('min drive','دقيقة بالسيارة')} · ${p.km} ${tx('km','كم')}</div></div>
+    ${icon('arrow',15,'var(--mut)')}</div>`).join('');}
+function locCat(c){LCAT=c;$$('.catc').forEach(b=>b.classList.toggle('on',b.dataset.c===c));renderPlaceList();
+  if(window.__lmk)window.__lmk.forEach((m,i)=>{const show=c==='all'||LOC[i].cat===c;m.setOpacity(show?1:0.25);});}
+window.locCat=locCat;
+function initLocMap(){
+  if(typeof L==='undefined'){$('#lmap').innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)">${tx('Map needs an internet connection.','الخريطة تحتاج اتصالاً بالإنترنت.')}</div>`;return;}
+  if(LMAP){try{LMAP.remove();}catch(e){}LMAP=null;}
+  LMAP=L.map('lmap',{zoomControl:false,attributionControl:false}).setView(PROJ,12);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(LMAP);
+  L.marker(PROJ,{icon:L.divIcon({className:'',iconSize:[150,44],iconAnchor:[75,44],html:`<div class="proj-mk">${icon('pin',16,'#1A0E06')} ${tx('Durat Al Janadriyah','درّة الجنادرية')}</div>`})}).addTo(LMAP);
+  window.__lmk=LOC.map((p,i)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:`<div class="poi-mk">${p.min}'</div>`})}).addTo(LMAP);m.on('click',()=>selPlace(i));return m;});
+  locFit();setTimeout(()=>LMAP&&LMAP.invalidateSize(),200);
+}
+function locFit(){if(!LMAP)return;const b=L.latLngBounds([PROJ,...LOC.map(p=>[p.lat,p.lng])]);LMAP.fitBounds(b,{padding:[80,80]});}
+window.locFit=locFit;
+function selPlace(i){const p=LOC[i];if(LMAP){if(LLINE)LMAP.removeLayer(LLINE);LLINE=L.polyline([PROJ,[p.lat,p.lng]],{color:'#FEA470',weight:3,dashArray:'6 8',opacity:.9}).addTo(LMAP);LMAP.fitBounds(L.latLngBounds([PROJ,[p.lat,p.lng]]),{padding:[90,90]});}
+  const c=$('#placeCard');c.style.display='block';
+  c.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div class="pr-ic" style="width:40px;height:40px;border-radius:11px;background:rgba(70,123,131,.16);display:grid;place-items:center">${icon(p.ic,20,'var(--accent2)')}</div><span class="tool" onclick="$('#placeCard').style.display='none';if(window.LMAP&&window.LLINE)LMAP.removeLayer(LLINE)">${icon('close',16)}</span></div>
+    <div class="ttl" style="font-size:20px;margin:10px 0 4px">${tx(p.en,p.ar)}</div>
+    <div style="display:flex;gap:18px;margin:10px 0 14px"><div><b style="font-family:var(--fs);font-size:22px;font-weight:300">${p.min}</b> <span class="mut sm">${tx('min by car','دقيقة بالسيارة')}</span></div><div><b style="font-family:var(--fs);font-size:22px;font-weight:300">${p.km}</b> <span class="mut sm">${tx('km by road','كم')}</span></div></div>
+    <button class="btn btn-ghost" style="width:100%" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}')">${icon('pin',16)} ${tx('Directions in Google Maps','الاتجاهات في خرائط جوجل')}</button>`;}
+window.selPlace=selPlace;
 
 /* =========================================================
    GALLERY + INVEST
