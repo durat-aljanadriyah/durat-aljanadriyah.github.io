@@ -395,6 +395,14 @@ body.ar .aer-thumbs{transform:translateX(50%)}
 .place-card{position:absolute;bottom:20px;inset-inline-start:16px;z-index:25;width:320px;max-width:calc(100vw - 32px);padding:18px}
 .loc-credit{position:absolute;bottom:14px;inset-inline-end:16px;z-index:15;font-size:10.5px;color:var(--mut);background:rgba(11,24,36,.6);padding:5px 10px;border-radius:8px;backdrop-filter:blur(6px)}
 @media(max-width:700px){.nearby-panel{inset-inline:12px;top:auto;bottom:0;width:auto;max-height:46vh;border-radius:20px 20px 0 0}.loc-rail{display:none}.place-card{inset-inline:12px;width:auto;bottom:48vh}}
+
+/* ===== masterplan controls → Anara floating clusters ===== */
+.mp-legend{top:auto !important;bottom:74px;inset-inline-start:16px;inset-inline-end:auto;flex-wrap:wrap;max-width:min(560px,70vw)}
+.mp-mode{top:calc(var(--nav) + 8px) !important}
+.mp-count{top:calc(var(--nav) + 8px) !important;inset-inline-end:16px}
+.mp-tools{inset-inline-end:16px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+.mp-side{width:330px}
+@media(max-width:860px){.mp-legend{bottom:120px}.mp-tools{top:auto;bottom:120px;transform:none;flex-direction:row}}
 </style></head>
 <body>
 <header class="nav" id="nav"></header>
