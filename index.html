@@ -1202,7 +1202,7 @@ window.mpSpin=mpSpin;
 /* =========================================================
    SATELLITE MASTERPLAN — real Al Janadriyah imagery + georeferenced plots
 ========================================================= */
-var SATMAP=null,SATLAYERS={},SAT_WAIT=0;
+var SATMAP=null,SATLAYERS={},SAT_WAIT=0,SAT_HEAL=0;
 function satStyle(u){return {color:'rgba(8,18,28,.5)',weight:.6,fillColor:colorFor(u),fillOpacity:.55};}
 function initSatMap(){
   const host=$('#mpsat');if(!host)return;
@@ -1231,6 +1231,8 @@ function initSatMap(){
   // container may not be at final size on first boot — settle the map so the
   // SVG vector layer actually draws its paths and tiles fill the viewport
   [120,350,700,1200].forEach(ms=>setTimeout(()=>{if(SATMAP){SATMAP.invalidateSize();try{SATMAP.fitBounds(_b,{padding:[60,60]});}catch(e){}}},ms));
+  // self-heal: if the layers didn't paint (cold-boot race), rebuild once
+  setTimeout(()=>{if(MODE==='sat'&&document.querySelectorAll('#mpsat path').length===0&&SAT_HEAL<2){SAT_HEAL++;initSatMap();}},900);
 }
 function satRecolor(){Object.keys(SATLAYERS).forEach(id=>{const u=byId[id];if(u)SATLAYERS[id].setStyle({fillColor:colorFor(u)});});}
 function satFilter(okMap){Object.keys(SATLAYERS).forEach(id=>{const ok=okMap[id]!==false;SATLAYERS[id].setStyle({fillOpacity:ok?.58:.07,opacity:ok?1:.15});});}
