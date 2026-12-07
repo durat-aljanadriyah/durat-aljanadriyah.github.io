@@ -1202,12 +1202,20 @@ window.mpSpin=mpSpin;
 /* =========================================================
    SATELLITE MASTERPLAN — real Al Janadriyah imagery + georeferenced plots
 ========================================================= */
-var SATMAP=null,SATLAYERS={};
+var SATMAP=null,SATLAYERS={},SAT_WAIT=0;
 function satStyle(u){return {color:'rgba(8,18,28,.5)',weight:.6,fillColor:colorFor(u),fillOpacity:.55};}
 function initSatMap(){
   const host=$('#mpsat');if(!host)return;
-  if(typeof L==='undefined'||!window.DURRAT_GEO){host.innerHTML=`<div class="mp-fallback">${tx('Satellite view needs an internet connection.','عرض القمر الصناعي يحتاج اتصالاً بالإنترنت.')}</div>`;return;}
+  if(!window.DURRAT_GEO){host.innerHTML=`<div class="mp-fallback">${tx('Satellite view data unavailable.','بيانات عرض القمر الصناعي غير متوفرة.')}</div>`;return;}
+  // Leaflet loads from CDN async — wait for it rather than falling back on cold boot
+  if(typeof L==='undefined'){
+    if(SAT_WAIT<40){SAT_WAIT++;if(SAT_WAIT===1)host.innerHTML=`<div class="mp-fallback">${tx('Loading satellite view…','جارٍ تحميل عرض القمر الصناعي…')}</div>`;setTimeout(()=>{if(MODE==='sat')initSatMap();},250);return;}
+    host.innerHTML=`<div class="mp-fallback">${tx('Satellite view needs an internet connection.','عرض القمر الصناعي يحتاج اتصالاً بالإنترنت.')}</div>`;return;
+  }
+  SAT_WAIT=0;
   if(SATMAP){try{SATMAP.remove();}catch(e){}SATMAP=null;SATLAYERS={};}
+  if(host._leaflet_id){try{delete host._leaflet_id;}catch(e){host._leaflet_id=null;}}
+  host.innerHTML='';
   SATMAP=L.map('mpsat',{zoomControl:false,attributionControl:false,maxZoom:20,minZoom:13});
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20}).addTo(SATMAP);
   const g=L.geoJSON(window.DURRAT_GEO,{
