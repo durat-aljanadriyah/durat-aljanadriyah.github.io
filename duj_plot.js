@@ -1,0 +1,227 @@
+/* Durat Al Janadriyah · plot module (YOVI)
+   1) a stylised site plan of the plot from the approved plan 4068 geometry: the plot, its neighbours,
+      the streets drawn as roads with their widths and names, walkways, parks, side dimensions, north arrow;
+   2) plot insights computed from the inventory (never invented);
+   3) a branded share sheet (PNG) carrying the plan, dimensions, streets, proximity and licence line. */
+(function () {
+"use strict";
+const VER = (document.currentScript && (document.currentScript.src.match(/v=([\w.]+)/) || [])[1]) || "1";
+const C = { bg: "#0B1F2F", road: "#16293a", roadEdge: "#2a4256", block: "#20384b", blockEdge: "#36536a", walk: "#26403a", park: "#2c4d3c", parkEdge: "#3f6b52", ink: "#EBEFF6", ink2: "#A8B2B6", ink3: "#6f8592", teal: "#467B83" };
+const LU = { V: "#7fb3b9", M: "#c9b78f", C: "#9fb4d6", X: "#b9a3d6" };          /* land-use hues, shared with the map shells */
+const LUD = { V: "#2f5f66", M: "#6d5d3a", C: "#3d5478", X: "#5a4678" };
+window.DUJ_LU = LU;
+let G = null, GP = null;
+function load() {
+  if (G) return Promise.resolve(G);
+  return GP || (GP = fetch("mp/geo.json?v=" + VER).then(r => r.json()).then(j => {
+    for (const k in j.plots) { const p = j.plots[k].p; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of p) { if (q[0] < a) a = q[0]; if (q[1] < b) b = q[1]; if (q[0] > c) c = q[0]; if (q[1] > d) d = q[1] } j.plots[k].bb = [a, b, c, d] }
+    const bbz = z => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of z) { if (q[0] < a) a = q[0]; if (q[1] < b) b = q[1]; if (q[0] > c) c = q[0]; if (q[1] > d) d = q[1] } return [a, b, c, d] };
+    j.pedB = j.ped.map(bbz); j.parkB = j.park.map(bbz); G = j; return j }));
+}
+const AR = () => (typeof lang !== "undefined" ? lang : document.documentElement.lang) === "ar";
+const tx = (ar, en) => AR() ? ar : en;
+const fmt = (x, d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
+const FACEN = { N: ["North", "شمال"], NE: ["North-east", "شمال شرق"], E: ["East", "شرق"], SE: ["South-east", "جنوب شرق"], S: ["South", "جنوب"], SW: ["South-west", "جنوب غرب"], W: ["West", "غرب"], NW: ["North-west", "شمال غرب"] };
+const USE = { V: ["Villa plot", "أرض فيلا سكنية"], M: ["Mixed-use plot", "أرض سكنية تجارية (مختلط)"], C: ["Commercial plot", "أرض تجارية"], X: ["Commercial complex", "أرض مجمع تجاري"] };
+const RN = { khurais: ["Khurais Road", "طريق خريص"], litani: ["Al-Litani Road", "طريق الليطاني"] };
+
+/* ---------- geometry → primitives ---------- */
+function prims(n, u, W, H) {
+  const P = G.plots[String(n)]; if (!P) return null;
+  const pts = P.p, E = P.e, N = pts.length;
+  /* main frontage: widest street, then longest */
+  let mi = -1, mw = -1, ml = -1;
+  for (let i = 0; i < N; i++) { const e = E[i]; if (e[0] !== "s") continue; const a = pts[i], b = pts[(i + 1) % N], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const w = e[1] || 0; if (w > mw || (w === mw && L > ml)) { mw = w; ml = L; mi = i } }
+  let rot = 0;
+  if (mi >= 0) { const a = pts[mi], b = pts[(mi + 1) % N], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; rot = -Math.PI / 2 - Math.atan2(ny, nx) }
+  const cs = Math.cos(rot), sn = Math.sin(rot);
+  const R = q => [q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs];
+  const rp = pts.map(R);
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of rp) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]) }
+  const sz = Math.max(c - a, d - b), pad = Math.max(8, sz * .22, Math.min(mw > 0 ? mw : 12, 20) * .75 + 3);
+  const cx = (a + c) / 2, cy = (b + d) / 2; let hw = (c - a) / 2 + pad, hh = (d - b) / 2 + pad;
+  if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
+  const k = W / (2 * hw);
+  const S = q => { const r = R(q); return [(r[0] - cx) * k + W / 2, (cy - r[1]) * k + H / 2] };   /* world (y up) → screen */
+  const out = [];
+  out.push({ t: "rect", x: 0, y: 0, w: W, h: H, fill: C.road });
+  /* world window for context queries (unrotated bbox of the rotated window) */
+  const rad = Math.hypot(hw, hh) + 2, ccx = cx * cs + cy * sn, ccy = -cx * sn + cy * cs;
+  const inWin = bb => !(bb[2] < ccx - rad || bb[0] > ccx + rad || bb[3] < ccy - rad || bb[1] > ccy + rad);
+  G.park.forEach((z, i) => { if (inWin(G.parkB[i])) out.push({ t: "poly", p: z.map(S), fill: C.park, stroke: C.parkEdge, sw: 1 }) });
+  G.ped.forEach((z, i) => { if (inWin(G.pedB[i])) out.push({ t: "poly", p: z.map(S), fill: C.walk, stroke: "#3c5d52", sw: .8, dash: "3 3" }) });
+  const nb = [];
+  for (const key in G.plots) { if (key === String(n)) continue; const Q = G.plots[key]; if (!inWin(Q.bb)) continue; const sp = Q.p.map(S); out.push({ t: "poly", p: sp, fill: C.block, stroke: C.blockEdge, sw: .9 }); nb.push([key, sp]) }
+  /* neighbour numbers, only where they fit */
+  nb.forEach(([key, sp]) => { if (!/^\d+$/.test(key)) return; let x = 0, y = 0, ar2 = 0; sp.forEach((q, i) => { x += q[0]; y += q[1]; const r = sp[(i + 1) % sp.length]; ar2 += q[0] * r[1] - r[0] * q[1] }); x /= sp.length; y /= sp.length; if (Math.abs(ar2) / 2 < 900) return; if (x > 14 && x < W - 14 && y > 12 && y < H - 12) out.push({ t: "text", x, y, s: 9.5, fill: C.ink3, txt: key, a: 0, w: 500 }) });
+  /* the plot */
+  const sp = pts.map(S);
+  out.push({ t: "poly", p: sp, fill: LU[u.ty] || C.ink, stroke: "#ffffff", sw: 2.2, glow: 1 });
+  /* streets: label on the road, parallel to the frontage, upright */
+  const done = [];
+  for (let i = 0; i < N; i++) {
+    const e = E[i], A = sp[i], B = sp[(i + 1) % N], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 14) continue;
+    const wa = pts[i], wb = pts[(i + 1) % N], WL = Math.hypot(wb[0] - wa[0], wb[1] - wa[1]);
+    /* outward normal on screen (polygon is clockwise in world → counter-clockwise on screen after the y flip) */
+    let nx = (B[1] - A[1]) / L, ny = -(B[0] - A[0]) / L;
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    let ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    /* side length just outside the edge, on a small tag */
+    out.push({ t: "dim", x: mx + nx * 9, y: my + ny * 9, s: 9.5, txt: fmt(WL, 2), a: ang });
+    if (e[0] === "s" || e[0] === "w" || e[0] === "g" || e[0] === "z") {
+      const off = e[0] === "s" ? Math.max(30, (e[1] || 12) * k / 2) : Math.max(28, (e[1] || 6) * k / 2);
+      let lab;
+      if (e[0] === "s") lab = (e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + " · " : "") + (e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street"));
+      else if (e[0] === "w") lab = tx(`ممر مشاة ${e[1] || 6} م`, `${e[1] || 6} m walkway`); else lab = tx("حديقة", "Park");
+      const key = lab + Math.round(nx * 4) + Math.round(ny * 4); if (done.includes(key) && L < 60) continue; done.push(key);
+      let lx = mx + nx * off, ly = my + ny * off; lx = Math.max(60, Math.min(W - 60, lx)); ly = Math.max(12, Math.min(H - 26, ly));
+      if (true) out.push({ t: "label", x: lx, y: ly, s: 11.5, txt: lab, a: ang, kind: e[0] });
+    }
+  }
+  /* area + number at the centre */
+  let gx = 0, gy = 0; sp.forEach(q => { gx += q[0]; gy += q[1] }); gx /= sp.length; gy /= sp.length;
+  out.push({ t: "text", x: gx, y: gy - 7, s: 15, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
+  out.push({ t: "text", x: gx, y: gy + 10, s: 11, fill: "#0B1F2F", txt: `${fmt(u.area, u.area < 1000 ? 1 : 0)} ${tx("م²", "m²")}`, a: 0, w: 600 });
+  /* north arrow (grid convergence included) */
+  const na = -(rot + (G.north || 0) * Math.PI / 180);
+  out.push({ t: "north", x: W - 22, y: 24, a: na * 180 / Math.PI });
+  /* scale bar: 10 m */
+  out.push({ t: "scale", x: 14, y: H - 14, len: 10 * k, txt: tx("10 م", "10 m") });
+  return out;
+}
+
+/* ---------- renderers ---------- */
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function toSVG(ps, W, H, font) {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:${font || "inherit"}"><defs><filter id="pg" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#EBEFF6" flood-opacity=".55"/></filter></defs>`;
+  for (const p of ps) {
+    if (p.t === "rect") s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${p.fill}"/>`;
+    else if (p.t === "poly") s += `<polygon points="${p.p.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ")}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.sw}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ""} stroke-linejoin="round"${p.glow ? ' filter="url(#pg)"' : ""}/>`;
+    else if (p.t === "text") s += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="${p.w || 500}" fill="${p.fill}" text-anchor="middle" dominant-baseline="central" transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})">${esc(p.txt)}</text>`;
+    else if (p.t === "label") { const w = Math.max(40, p.txt.length * 6.4 + 14); s += `<g transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - 10).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="10" fill="${p.kind === "s" ? "#0B1F2F" : "#1d3a32"}" stroke="${p.kind === "s" ? "#5d7a8c" : "#4f7d68"}" stroke-width=".8"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="600" fill="#EBEFF6" text-anchor="middle" dominant-baseline="central">${esc(p.txt)}</text></g>` }
+    else if (p.t === "dim") { const w = p.txt.length * 5.6 + 8; s += `<g transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - 7).toFixed(1)}" width="${w.toFixed(1)}" height="14" rx="3" fill="#EBEFF6" fill-opacity=".92"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="700" fill="#0B1F2F" text-anchor="middle" dominant-baseline="central">${esc(p.txt)}</text></g>` }
+    else if (p.t === "north") s += `<g transform="translate(${p.x} ${p.y}) rotate(${p.a.toFixed(1)})"><circle r="13" fill="#0B1F2F" stroke="#5d7a8c" stroke-width=".8"/><path d="M0 -9 L4 3 L0 1 L-4 3 Z" fill="#EBEFF6"/><text y="-17" font-size="9" font-weight="700" fill="#A8B2B6" text-anchor="middle" transform="rotate(${(-p.a).toFixed(1)} 0 -17)">N</text></g>`;
+    else if (p.t === "scale") s += `<g><rect x="${p.x}" y="${p.y - 3}" width="${p.len.toFixed(1)}" height="3" fill="#A8B2B6"/><text x="${(p.x + p.len + 5).toFixed(1)}" y="${p.y - 1}" font-size="9.5" fill="#A8B2B6" dominant-baseline="central">${esc(p.txt)}</text></g>`;
+  }
+  return s + "</svg>";
+}
+function toCanvas(ctx, ps, X, Y, sc, font) {
+  ctx.save(); ctx.translate(X, Y); ctx.scale(sc, sc); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const poly = p => { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath() };
+  for (const p of ps) {
+    if (p.t === "rect") { ctx.fillStyle = p.fill; ctx.fillRect(0, 0, p.w, p.h) }
+    else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.glow) { ctx.save(); ctx.shadowColor = "rgba(235,239,246,.6)"; ctx.shadowBlur = 8; ctx.fill(); ctx.restore() } else ctx.fill(); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke(); ctx.setLineDash([]) }
+    else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
+    else if (p.t === "label") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `600 ${p.s}px ${font}`; const w = Math.max(40, ctx.measureText(p.txt).width + 16); ctx.fillStyle = p.kind === "s" ? "#0B1F2F" : "#1d3a32"; ctx.strokeStyle = p.kind === "s" ? "#5d7a8c" : "#4f7d68"; ctx.lineWidth = .8; ctx.beginPath(); ctx.roundRect(-w / 2, -10, w, 20, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#EBEFF6"; ctx.fillText(p.txt, 0, 1); ctx.restore() }
+    else if (p.t === "dim") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `700 ${p.s}px ${font}`; const w = ctx.measureText(p.txt).width + 8; ctx.fillStyle = "rgba(235,239,246,.92)"; ctx.beginPath(); ctx.roundRect(-w / 2, -7, w, 14, 3); ctx.fill(); ctx.fillStyle = "#0B1F2F"; ctx.fillText(p.txt, 0, 1); ctx.restore() }
+    else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fillStyle = "#0B1F2F"; ctx.fill(); ctx.strokeStyle = "#5d7a8c"; ctx.lineWidth = .8; ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 3); ctx.lineTo(0, 1); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -18); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 9px ${font}`; ctx.fillStyle = "#A8B2B6"; ctx.fillText("N", 0, 0); ctx.restore() }
+    else if (p.t === "scale") { ctx.fillStyle = "#A8B2B6"; ctx.fillRect(p.x, p.y - 3, p.len, 3); ctx.textAlign = "left"; ctx.font = `500 9.5px ${font}`; ctx.fillText(p.txt, p.x + p.len + 5, p.y - 1); ctx.textAlign = "center" }
+  }
+  ctx.restore();
+}
+
+/* ---------- insights (from the inventory only) ---------- */
+const IC = {
+  size: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/>',
+  front: '<path d="M3 20h18M6 20V9l6-5 6 5v11"/>', corner: '<path d="M4 20V4h16"/><path d="M8 20V8h12"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="M11 21l2-7 3 3v5M9 9l3-2 3 4 3 1M9 9l-2 5"/>', park: '<path d="M12 22v-7M12 15a5 5 0 0 0 5-5 5 5 0 0 0-10 0 5 5 0 0 0 5 5z"/>',
+  mosque: '<path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 4V2"/>', road: '<path d="M5 21 9.5 3M19 21 14.5 3M12 4v2.5M12 10v3M12 16.5v3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', block: '<rect x="3" y="7" width="6" height="10"/><rect x="9" y="7" width="6" height="10"/><rect x="15" y="7" width="6" height="10"/>'
+};
+let STATS = null;
+function stats() {
+  if (STATS) return STATS; STATS = {};
+  const by = {}; U.forEach(x => { const k = x.ty + x.z; (by[k] = by[k] || []).push(x) });
+  for (const k in by) { const L = by[k]; STATS[k] = { areas: L.map(x => x.area).sort((a, b) => a - b), fronts: L.map(x => x.x && x.x.d && x.x.d[0]).filter(Boolean).sort((a, b) => a - b) } }
+  STATS.blocks = {}; U.forEach(x => { const b = x.x && x.x.b; if (b == null) return; (STATS.blocks[b] = STATS.blocks[b] || []).push(x.n) }); for (const b in STATS.blocks) STATS.blocks[b].sort((a, b) => a - b);
+  return STATS;
+}
+const pct = (arr, v) => { let i = 0; while (i < arr.length && arr[i] < v) i++; return Math.round(i / arr.length * 100) };
+const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : 0;
+function insights(u) {
+  const st = stats(), x = u.x || {}, s = st[u.ty + u.z] || { areas: [], fronts: [] }, out = [], ph = u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2");
+  const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع المختلط", "mixed-use plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
+  if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`من أصغر ${usePl} في ${ph}، بتكلفة أرض أقل`, `Among the smaller ${usePl} in ${ph}, a lower land outlay`)]) }
+  const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${fmt(fr, 1)} م، أعرض من المعتاد (${fmt(mf, 1)} م)`, `${fmt(fr, 1)} m frontage, wider than typical (${fmt(mf, 1)} m)`)]);
+  const ss = (x.s || []).filter(q => q[0] === "s"), wk = (x.s || []).filter(q => q[0] === "w");
+  if (x.c2) out.push(["corner", tx("زاوية على شارعين: مدخلان ممكنان وإضاءة وتهوية من جهتين", "Corner on two streets: two possible entrances, light and air from two sides")]);
+  else if (x.th) out.push(["corner", tx("شارع أمامي وخلفي: مرونة في المداخل والتصميم", "Streets front and back: flexible entrances and layout")]);
+  else if (u.corner) out.push(["corner", tx("قطعة زاوية في البلوك", "Corner position in its block")]);
+  if (wk.length) out.push(["walk", tx(`مجاورة لممر مشاة ${wk[0][1] || 6} م: هدوء وحركة سيارات أقل على هذا الجانب`, `Next to a ${wk[0][1] || 6} m walkway: quieter, no traffic on that side`)]);
+  const big = ss.find(q => q[4]) || ss.find(q => (q[1] || 0) >= 30);
+  if (big) { const nm = big[4] && RN[big[4]] ? RN[big[4]][AR() ? 1 : 0] : tx(`شارع ${big[1]} م`, `a ${big[1]} m road`); out.push(["road", u.ty === "V" ? tx(`على ${nm}: وصول سريع، وحركة أعلى من الشوارع الداخلية`, `On ${nm}: quick access, busier than inner streets`) : tx(`واجهة على ${nm}: ظهور تجاري عالٍ`, `Frontage on ${nm}: high commercial visibility`)]) }
+  else if (ss.length && ss.every(q => (q[1] || 0) <= 15) && u.ty === "V") out.push(["road", tx("على شارع داخلي هادئ", "On a quiet inner street")]);
+  if (u.face === "N" || u.face === "NE" || u.face === "NW") out.push(["sun", tx("واجهة شمالية: أقل تعرّضًا لشمس العصر", "North-facing front: less afternoon sun on the entrance")]);
+  const nr = u.nr || {}, walkMin = m => Math.max(1, Math.round(m / 80));
+  if (nr.mosque != null && nr.mosque <= 250) out.push(["mosque", tx(`مسجد على بُعد ${walkMin(nr.mosque)} د مشيًا تقريبًا (${fmt(nr.mosque)} م)`, `Mosque about ${walkMin(nr.mosque)} min walk (${fmt(nr.mosque)} m)`)]);
+  if (nr.park != null && nr.park <= 200) out.push(["park", tx(`حديقة عامة على بُعد ${walkMin(nr.park)} د مشيًا (${fmt(nr.park)} م)`, `Public park about ${walkMin(nr.park)} min walk (${fmt(nr.park)} m)`)]);
+  const bl = x.b != null && st.blocks[x.b]; if (bl && bl.length > 1) out.push(["block", tx(`بلوك ${x.b}: ${bl.length} ${bl.length >= 3 && bl.length <= 10 ? "قطع" : "قطعة"} (من ${bl[0]} إلى ${bl[bl.length - 1]})`, `Block ${x.b}: ${bl.length} plots (${bl[0]} to ${bl[bl.length - 1]})`)]);
+  return out;
+}
+const insHTML = L => L.map(([k, t]) => `<div class="ins"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${t}</span></div>`).join("");
+
+/* ---------- card hook ---------- */
+function fill(u) {
+  const pl = document.getElementById("cPlan"), ins = document.getElementById("cIns"); if (!pl) return;
+  pl.innerHTML = `<div class="ld"></div>`; pl.dataset.n = u.n;
+  load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 210; const ps = prims(u.n, u, W, H); pl.innerHTML = ps ? toSVG(ps, W, H) + `<span class="cap">${tx("مخطط توضيحي من المخطط المعتمد 4068", "Illustrative plan from approved plan 4068")}</span>` : "" });
+  if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("لماذا هذه القطعة", "Why this plot")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
+}
+
+/* ---------- branded share sheet ---------- */
+const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
+async function sheet(u) {
+  await load(); try { await document.fonts.ready } catch (e) { }
+  const ar = AR(), font = getComputedStyle(document.body).fontFamily, x = u.x || {};
+  const Wc = 1080, Hc = 1620, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, 0, Hc); g.addColorStop(0, "#0B1F2F"); g.addColorStop(1, "#102c40"); c.fillStyle = g; c.fillRect(0, 0, Wc, Hc);
+  c.direction = ar ? "rtl" : "ltr";
+  const M = 64, R_ = ar ? Wc - M : M, al = ar ? "right" : "left", alO = ar ? "left" : "right", L_ = ar ? M : Wc - M;
+  const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y) };
+  const [lk, wh] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_white.png")]);
+  if (lk) { const h = 74, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 56, w, h) }
+  if (wh) { const h = 46, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 70, w, h) }
+  c.fillStyle = "#ffffff1f"; c.fillRect(M, 160, Wc - 2 * M, 1);
+  T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), R_, 240, 64, 700);
+  T(USE[u.ty][ar ? 1 : 0], R_, 292, 34, 500, "#A8B2B6");
+  T(`${tx("بلوك", "Block")} ${x.b} · ${u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")} · ${tx("متاحة", "Available")}`, R_, 338, 26, 500, "#7fb3b9");
+  T(tx("السعر عند الطلب", "Price on request"), L_, 240, 28, 600, "#EBEFF6", alO);
+  /* plan */
+  const ps = prims(u.n, u, 476, 300); c.save(); c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.clip(); toCanvas(c, ps, M, 380, (Wc - 2 * M) / 476, font); c.restore();
+  c.strokeStyle = "#ffffff24"; c.lineWidth = 2; c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.stroke();
+  /* key facts */
+  const d = x.d || [];
+  const KF = [[fmt(u.area, u.area < 1000 ? 1 : 0) + tx(" م²", " m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)} ${tx("م", "m")}` : "—", tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", tx("الواجهة", "Facing")], [u.front ? `${u.front} ${tx("م", "m")}` : "—", tx("الشارع الرئيسي", "Main street")]];
+  const cw = (Wc - 2 * M) / 4; KF.forEach((k, i) => { const cx0 = ar ? Wc - M - cw * i - cw / 2 : M + cw * i + cw / 2; T(k[0], cx0, 1060, 34, 600, "#EBEFF6", "center"); T(k[1], cx0, 1100, 22, 500, "#A8B2B6", "center") });
+  c.fillStyle = "#ffffff1f"; c.fillRect(M, 1134, Wc - 2 * M, 1);
+  /* streets + nearby, two columns */
+  const colA = ar ? Wc - M : M, colB = ar ? Wc / 2 - 20 : Wc / 2 + 20;
+  T(tx("الشوارع المحيطة", "Streets around it"), colA, 1184, 24, 700, "#7fb3b9");
+  let y = 1226; (x.s || []).slice(0, 5).forEach(sq => { const nm = sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street"); T(`${nm} ${sq[1] ? sq[1] + tx(" م", " m") : ""} · ${FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""}`, colA, y, 25, 500); y += 38 });
+  if (u.corner) { T(tx("قطعة زاوية", "Corner plot"), colA, y, 25, 600, "#c9b78f"); y += 38 }
+  T(tx("بالقرب (بخط مستقيم)", "Nearby (straight line)"), colB, 1184, 24, 700, "#7fb3b9");
+  const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة عامة", "Public park"), school: tx("مرفق تعليمي", "School site"), health: tx("المرفق الصحي", "Health facility"), mall: tx("المجمع التجاري", "Commercial complex") };
+  y = 1226; Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).slice(0, 5).forEach(([k, m]) => { T(`${AMN[k] || k} · ${fmt(m)} ${tx("م", "m")}`, colB, y, 25, 500); y += 38 });
+  /* insights strip */
+  const L = insights(u).slice(0, 2); y = 1440; L.forEach(i => { T("• " + i[1], R_, y, 24, 500, "#EBEFF6"); y += 36 });
+  /* footer: licence line is required on every real-estate ad */
+  c.fillStyle = "#ffffff1f"; c.fillRect(M, 1520, Wc - 2 * M, 1);
+  T(tx("الرقم الموحد 920066268 · durrat.waheejsa.com", "Unified number 920066268 · durrat.waheejsa.com"), R_, 1562, 22, 600, "#EBEFF6");
+  T(tx("ترخيص الإعلان العقاري 7201245176 · رخصة فال 1200024739 · مخطط معتمد 4068", "REGA ad licence 7201245176 · FAL 1200024739 · Approved plan 4068"), R_, 1596, 18, 500, "#A8B2B6");
+  return cv;
+}
+async function share(u) {
+  const ar = AR(), url = `${location.origin}${location.pathname}?plot=${u.n}&lang=${ar ? "ar" : "en"}`;
+  const t = tx(`قطعة ${u.n} · ${USE[u.ty][1]} · درّة الجنادرية`, `Plot ${u.n} · ${USE[u.ty][0]} · Durat Al Janadriyah`);
+  let cv; try { cv = await sheet(u) } catch (e) { console.warn(e) }
+  if (cv) {
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const file = new File([blob], `DUJ-plot-${u.n}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: t, text: t + "\n" + url }); return } catch (e) { if (e && e.name === "AbortError") return } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000);
+  }
+  try { await navigator.clipboard.writeText(url) } catch (e) { }
+  try { typeof toast === "function" && toast(tx("حُفظت بطاقة القطعة ونُسخ الرابط", "Plot sheet saved and link copied")) } catch (e) { }
+}
+window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG };
+})();

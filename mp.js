@@ -1,7 +1,7 @@
 const T3=false;/* canvas everywhere: a huge GPU layer glitches Chrome (black tiles) */
 "use strict";
 /* Durat Al Janadriyah masterplan · canvas-drawn plot shells over deep-zoom renders */
-const TOUR_A="",TEL="920066268";
+const TOUR_A="",TEL="920066268";window.DUJ_LU={V:"#7fb3b9",M:"#a0aeb8",C:"#9fb4d6",X:"#b9a3d6"};
 const V={V:{ar:"فلل",en:"Villas",L:["Villa plot","أرض فيلا سكنية"],img:"use_villas"},M:{ar:"مختلط",en:"Mixed-use",L:["Mixed-use plot (residential and commercial)","أرض سكنية تجارية (مختلط)"],img:"use_apart"},C:{ar:"تجاري",en:"Commercial",L:["Commercial plot","أرض تجارية"],img:"use_comm"},X:{ar:"مجمع تجاري",en:"Complex",L:["Commercial complex plot","أرض مجمع تجاري"],img:"use_comm"}};
 const FACE={N:["North","الشمال"],NE:["North-east","الشمال الشرقي"],E:["East","الشرق"],SE:["South-east","الجنوب الشرقي"],S:["South","الجنوب"],SW:["South-west","الجنوب الغربي"],W:["West","الغرب"],NW:["North-west","الشمال الغربي"]};
 const ZN={P1:["Phase 1","المرحلة الأولى"],P2:["Phase 2","المرحلة الثانية"]};
@@ -111,11 +111,11 @@ function shells(c,k,ox,oy,px,clip){/* fills go to opaque offscreen layers (far t
   [on,off].forEach(o=>{o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W_,H_);o.setTransform(k,0,0,k,ox,oy)});
   if(!UD||UD.length!==U.length)UD=U.slice().sort((a,b)=>(a.c?a.c[1]:0)-(b.c?b.c[1]:0));const fa=view.s<.25?.5:.4,zi=view.s>.55,list=[];
   for(const u of UD){if(!u.p)continue;if(clip&&(u.bb[2]<clip[0]||u.bb[0]>clip[2]||u.bb[3]<clip[1]||u.bb[1]>clip[3]))continue;if(F.zn&&u.z!==F.zn)continue;
-    if(hz&&u.z!==hz||!u.on){off.fillStyle="#0a1c2a";off.fill(u.p);continue}on.fillStyle=on.strokeStyle=(PAINT?PST:ST)[u.st];on.fill(u.p);/* a hairline of the same colour seals the seam between neighbours */on.lineWidth=px*1.3;on.lineJoin="round";on.stroke(u.p);list.push(u)}
+    if(hz&&u.z!==hz||!u.on){off.fillStyle="#0a1c2a";off.fill(u.p);continue}on.fillStyle=on.strokeStyle=(window.DUJ_LU&&!window.DUJ_STATUS?DUJ_LU[u.ty]:(PAINT?PST:ST)[u.st]);on.fill(u.p);/* a hairline of the same colour seals the seam between neighbours */on.lineWidth=px*1.3;on.lineJoin="round";on.stroke(u.p);list.push(u)}
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=hz?.07:.1;c.drawImage(OCs[1],0,0);
   if(PAINT){/* paint: the status hue is laid on the villa's own surfaces, the render keeps its light and shade */
     if(c===lctx){c.globalAlpha=1;c.drawImage(OCs[0],0,0)}else{c.globalCompositeOperation="color";c.globalAlpha=hz?.85:(NIGHT?.36:PAINT_A);c.drawImage(OCs[0],0,0);c.globalCompositeOperation="multiply";/* sunlit paving would stay white under a colour blend: a light multiply carries the status onto it */c.globalAlpha=TINT;c.drawImage(OCs[0],0,0);c.globalAlpha=.5;edges(c,k,ox,oy,px,clip,2.2);c.globalCompositeOperation="source-over"}}
-  else{c.globalAlpha=hz?.62:.5;c.drawImage(OCs[0],0,0);c.globalAlpha=.06;c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";c.lineWidth=px*.8;c.strokeStyle="#ffffff";for(const u of list)c.stroke(u.p)}c.restore();
+  else{c.globalAlpha=hz?.62:.5;c.drawImage(OCs[0],0,0);c.globalAlpha=.32;c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";c.lineWidth=px*1.1;c.strokeStyle="#ffffff";for(const u of list)c.stroke(u.p)}c.restore();
   c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";
   c.globalAlpha=1;saved.forEach(n=>{const u=byN[n];if(u&&u.p){c.strokeStyle="#d6dbde";c.lineWidth=px*1.4;c.setLineDash([px*4,px*3]);c.stroke(u.p);c.setLineDash([])}})}
 function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
@@ -214,8 +214,8 @@ function applyF(light){layerDirty=1;let m=0;U.forEach(u=>{u.on=match(u);if(u.on)
 function barDraw(){const c=(k,v)=>U.filter(u=>u[k]===v).length;
   $("#zc").innerHTML="";{let z=$("#zsw");if(!z){z=document.createElement("div");z.id="zsw";z.className="glass dark";document.body.appendChild(z);z.addEventListener("click",e=>{const b=e.target.closest("[data-zk]");if(b)goZone(b.dataset.zk)})}
    const ar=lang==="ar"?1:0;z.innerHTML=`<button class="chip" data-zk="" aria-pressed="${!F.zn}">${t("all")}</button>`+["P1","P2"].map(k=>`<button class="chip" data-zk="${k}" aria-pressed="${F.zn===k}">${ZN[k][ar]}</button>`).join("");z.classList.toggle("on",!!F.zn||!zTags)}
-  $("#stc").innerHTML=["a","r","s"].map(k=>`<button class="chip" data-k="st" data-v="${k}" aria-pressed="${F.st.has(k)}" title="${t("st")[k]}" aria-label="${t("st")[k]} ${c("st",k)}"><i class="dot" style="background:${ST[k]}"></i><span class="lb">${t("st")[k]}</span> <small class="num">${c("st",k)}</small></button>`).join("");
-  $("#tyc").innerHTML=["V","M","C","X"].map(k=>`<button class="chip" data-k="ty" data-v="${k}" aria-pressed="${F.ty.has(k)}">${V[k][lang]} <small class="num">${c("ty",k)}</small></button>`).join("");bdDraw()}
+  $("#stc").hidden=!(c("st","r")+c("st","s"));$("#stc").innerHTML=["a","r","s"].map(k=>`<button class="chip" data-k="st" data-v="${k}" aria-pressed="${F.st.has(k)}" title="${t("st")[k]}" aria-label="${t("st")[k]} ${c("st",k)}"><i class="dot" style="background:${ST[k]}"></i><span class="lb">${t("st")[k]}</span> <small class="num">${c("st",k)}</small></button>`).join("");
+  $("#tyc").innerHTML=["V","M","C","X"].map(k=>`<button class="chip" data-k="ty" data-v="${k}" aria-pressed="${F.ty.has(k)}"><i class="dot" style="background:${DUJ_LU[k]}"></i>${V[k][lang]} <small class="num">${c("ty",k)}</small></button>`).join("");bdDraw()}
 /* phone bar: Type + Status dropdowns */
 function bdDraw(){const bar=$("#bar");if(!bar)return;const ar=lang==="ar",cnt=(k,v)=>U.filter(u=>u[k]===v).length;
  let ty=$("#tyDd"),st=$("#stDd");
@@ -315,7 +315,7 @@ function cardFill(u){const v=V[u.ty],ar=lang==="ar",x=u.x||{},A=ar?1:0;$("#cImg"
   $("#cMore").innerHTML=`<b class="sh">${t("streets")}</b>`+more.map(x=>`<span>${x}</span>`).join("");
   {const nb=$("#cNear");if(nb){const L=u.nr?NK.map(k=>[k,u.nr[k]]).filter(x=>x[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,4):[];nb.innerHTML=L.length?`<b>${t("nearT")}</b><div>`+L.map(([k,d])=>`<span><i><svg viewBox="0 0 24 24" class="ai">${AMI[k]}</svg>${T[lang].am[k]}</i><em>${d<=10?t("nextTo"):`<span class="num">${fmt(Math.round(d/5)*5||5)}</span> ${t("m")}`}</em></span>`).join("")+`</div><small class="nn">${t("straight")}</small>`:"";nb.hidden=!L.length}}
   {const sb=$("#cSim");if(sb){const S=u.st==="s"?simOf(u):[];sb.innerHTML=S.length?`<b>${t("simT")}</b><div>`+S.map(([x,d])=>`<button data-go="${x.n}"><span class="num">${x.n}</span><small><span class="num">${fmt(Math.round(d/5)*5)}</span> ${t("m")}</small></button>`).join("")+"</div>":"";sb.hidden=!S.length}}
-  const tb=$("#cTour");tb.hidden=true;tb.style.display="none";
+  const tb=$("#cTour");tb.hidden=true;tb.style.display="none";window.DujPlot&&DujPlot.fill(u);
   {/* two-villa plot: one tour button per villa */let t2=$("#cTour2");const pr=PAIR[u.n];if(pr){const ar=lang==="ar";if(!t2){t2=document.createElement("a");t2.id="cTour2";t2.className="btn gold big";tb.after(t2)}
    const lab=(ty,ok)=>ok?(ar?`جولة ${V[ty][lang]} 360°`:`${V[ty][lang]} 360° tour`):(ar?`${V[ty][lang]} · قريبًا`:`${V[ty][lang]} · coming soon`);
    if(v.tour)tb.querySelector("span").textContent=lab(u.ty,1);const v2=V[pr];
@@ -326,8 +326,7 @@ function cardFill(u){const v=V[u.ty],ar=lang==="ar",x=u.x||{},A=ar?1:0;$("#cImg"
 $("#cClose").onclick=deselect;
 $("#cSave").onclick=()=>{const n=sel,i=saved.indexOf(n);window.track&&track(i<0?"villa_save":"villa_unsave",{plot:n});i<0?saved.push(n):saved.splice(i,1);try{localStorage.setItem("duj-saved",JSON.stringify(saved))}catch(e){}$("#cSave").setAttribute("aria-pressed",saved.includes(n));svN();layerDirty=1;frame()};
 function svN(){layerDirty=1;$("#svN").textContent=saved.length||""}
-$("#cShare").onclick=()=>{window.track&&track("share",{plot:sel,content_type:"villa"});const u=byN[sel],v=V[u.ty],ar=lang==="ar";const url=`${location.origin}${location.pathname}?plot=${u.n}&view=${VW}&lang=${lang}`;const title=`${v.L[ar?1:0]} · ${t("plotN")(u.n)}`;
-  const text=`${title}\n${u.st!=="s"&&u.price?fmt(u.price)+" "+t("sar")+" · ":""}${fA(u.area)} ${t("m2")} · ${ZN[u.z][ar?1:0]}${u.face?" · "+t("face")+" "+FACE[u.face][ar?1:0]:""}`;AnaraShare({url,title,text,img:`img/${v.img}.webp`})};
+$("#cShare").onclick=()=>{const u=byN[sel];if(!u)return;window.track&&track("share",{plot:u.n,content_type:"plot_sheet"});window.DujPlot?DujPlot.share(u):0};
 function cmpBtn(u){const on=cmp.includes(u.n);$("#cCmp").textContent=on?t("cmpOn"):t("cmpAdd");$("#cCmp").setAttribute("aria-pressed",on);$("#cCmp").style.background=on?"#ffffff24":""}
 let picking=0;
 $("#cCmp").onclick=()=>{const n=sel,i=cmp.indexOf(n);if(i>=0){cmp.splice(i,1);cmpBtn(byN[n]);trayDraw();return}if(cmp.length>=3){toast(t("cmpMax"));return}cmp.push(n);trayDraw();
