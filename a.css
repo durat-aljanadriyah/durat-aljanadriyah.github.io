@@ -223,13 +223,15 @@ body:has(.ddm.on) #flyB{opacity:0!important;pointer-events:none}
 
 svg.logo{width:auto!important;color:#EBEFF6;aspect-ratio:959.95/396.49}
 #boot svg.logo{height:auto!important;width:min(250px,58vw)!important}
-.hdr .home.lock svg.logo{height:30px!important}
-@media(max-width:860px){.hdr .home.lock svg.logo{height:24px!important}}
+.hdr .home.lock{height:58px!important;padding:0 18px!important;gap:16px!important}
+.hdr .home.lock svg.logo{height:36px!important}
+.hdr .home.lock .by{height:32px!important;opacity:1!important;padding-inline-start:16px!important}
+@media(max-width:860px){.hdr .home.lock{height:48px!important;padding:0 12px!important;gap:10px!important}.hdr .home.lock svg.logo{height:27px!important}.hdr .home.lock .by{height:23px!important;padding-inline-start:10px!important}}
 footer .lockf .fl svg.logo{height:46px!important}
 .lpin .lc svg.logo{height:30px!important}
 .ahome .hc svg.logo{height:36px!important}
 #ahint .lg svg.logo{height:22px!important}
-.hdr .home.lock .by,.lpin .lc .by,#boot .by,.hero .by{height:15px!important;opacity:.95}
-.lockf .by-f,footer .lockf .by-f{height:17px!important}
+.lpin .lc .by{height:28px!important;opacity:1}#boot .by{height:34px!important;opacity:1}.hero .by{height:26px!important}
+.lockf .by-f,footer .lockf .by-f{height:40px!important;opacity:1!important}
 .smlogo{height:120px!important;width:auto;opacity:.95}
 .powered img{height:14px;width:auto}
