@@ -47,7 +47,7 @@ const TOUR_A="../";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let lang=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ar")return q;const s=localStorage.getItem("duj-lang");if(s==="en"||s==="ar")return s}catch(e){}return "ar"})();
 const t=k=>T[lang][k];
-const BV="d6";const href=k=>k==="mp"?`app.html?lang=${lang}&v=${BV}#view=masterplan&lang=${lang}`:k==="loc"?`location.html?lang=${lang}&v=${BV}`:k==="home"?`./?lang=${lang}&v=${BV}`:k==="tourA"?`./?lang=${lang}&v=${BV}#models`:"#";
+const BV="d7";const href=k=>k==="mp"?`app.html?lang=${lang}&v=${BV}#view=masterplan&lang=${lang}`:k==="loc"?`location.html?lang=${lang}&v=${BV}`:k==="home"?`./?lang=${lang}&v=${BV}`:k==="tourA"?`./?lang=${lang}&v=${BV}#models`:"#";
 const NF=new Intl.NumberFormat("en-US");
 
 Object.assign(T.ar,{locPT:"الموقع | أنارا من شركة سمو العقارية",heroLoc:"طريق الدمام، شرق الرياض",dmm:"طريق الدمام",toDmm:"إلى الدمام",toRyd:"إلى الرياض",locTeaser:"على طريق الدمام في شرق الرياض، وعلى بعد دقائق من المطار والجامعات والوجهات الكبرى. استكشف المسارات الفعلية على صورة فضائية مرخّصة.",
@@ -98,3 +98,5 @@ FAQ.en=[["Where is Durat Al Janadriyah?","In the Al Janadriyah district of east 
 FAQ.ar=[["أين تقع درّة الجنادرية؟","في حي الجنادرية شرق الرياض، على طريق الدمام."],["ما مساحة المشروع؟","1,500,594.17 م² على صك واحد، وتضم 2,076 قطعة."],["ما الذي يمكنني شراؤه؟","قطع للفلل، وللعمارات السكنية ومتعددة الاستخدام، وللاستخدام التجاري. تشغل الفلل 41.56% من الأرض، والتجاري 11.20%، والعمارات 5.63%."],["كيف تُباع القطع؟","على الخارطة، على ثلاث مراحل بيعية وفق برنامج وافي."],["ما المرافق المخطط لها؟","حدائق عامة ومناطق خضراء (55,350 م²)، وممرات مشاة، ومساجد، ومدارس، ومرفق صحي."],["كيف أحجز قطعة؟","اخترها من المخطط العام التفاعلي وسجّل اهتمامك، وسيتواصل معك فريق المبيعات."]];
 
 Object.assign(T.en,{pcBrand:"DURAT AL JANADRIYAH"});Object.assign(T.ar,{pcBrand:"درّة الجنادرية"});
+Object.assign(T.en,{sSizes:"plot sizes (m²)",sLoc:"location",sLocV:"Dammam Road, east Riyadh",kvGreen:"m² parks and green areas"});
+Object.assign(T.ar,{sSizes:"مساحات القطع (م²)",sLoc:"الموقع",sLocV:"طريق الدمام، شرق الرياض",kvGreen:"م² حدائق ومناطق خضراء"});

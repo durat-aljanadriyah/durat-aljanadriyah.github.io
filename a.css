@@ -235,3 +235,9 @@ footer .lockf .fl svg.logo{height:46px!important}
 .lockf .by-f,footer .lockf .by-f{height:40px!important;opacity:1!important}
 .smlogo{height:120px!important;width:auto;opacity:.95}
 .powered img{height:14px;width:auto}
+.useg button{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+footer .cols a,footer .legal a,footer a.powered{display:inline-flex;align-items:center;min-height:44px}
+footer .cols a{display:flex}
+.pwc{min-height:44px;box-sizing:border-box}
+@media (pointer:coarse){.lctrl .zb .ib,#lpanel .cats .chip{min-width:44px!important;width:44px!important;height:44px!important}#lpanel .cats .chip[data-c=all]{width:auto!important}}
+.stats b.loc{font-size:clamp(17px,1.5vw,22px)!important;font-weight:400;line-height:1.25;display:block}
