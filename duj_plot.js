@@ -226,7 +226,7 @@ async function sheet(u, link) {
   { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 30px ${font}`; const w = c.measureText(t1).width + 56; RR(ar ? Wc - M - w : M, fy + 26, w, 60, 30, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 66, 30, 700, "#0B1F2F", "center") }
   { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, ""); T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, fy + 48, 21, 600, "#9fd0e0", alO);
     c.save(); c.direction = "ltr"; let fs = 19; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 600 && fs > 12) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 80); c.restore() }
-  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر: وهيج العقارية · مدير الصندوق: ملاذ كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 16, 16, 500, "#6f8ea3", "center");
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 16, 16, 500, "#6f8ea3", "center");
   return cv;
 }
 
