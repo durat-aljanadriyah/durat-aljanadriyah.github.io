@@ -55,32 +55,37 @@ function prims(n, u, W, H) {
   for (const key in G.plots) { if (key === String(n)) continue; const Q = G.plots[key]; if (!inWin(Q.bb)) continue; const qp = Q.p.map(S); out.push({ t: "poly", p: qp, fill: "#223b4f", stroke: "#33526a", sw: .7 });
     if (/^\d+$/.test(key)) { let x = 0, y = 0, A2 = 0; qp.forEach((q, i) => { x += q[0]; y += q[1]; const r = qp[(i + 1) % qp.length]; A2 += q[0] * r[1] - r[0] * q[1] }); x /= qp.length; y /= qp.length; if (Math.abs(A2) / 2 > 1500 && x > 16 && x < W - 16 && y > 14 && y < H - 14) nbl.push({ t: "text", x, y, s: 9, fill: "#6f8a9b", txt: key, a: 0, w: 500 }) } }
   nbl.forEach(q => out.push(q));
-  /* streets: dashed centreline across the sheet, name + width written on it */
-  const lab = [], dims = [];
+  /* streets: a soft road band beside each street side, name written in the band (always outside the plot);
+     side lengths written inside the plot along each side, numbers only */
+  const lab = [], dims = [], bands = [];
+  const inPoly = (x, y) => { let c = false; for (let a = 0, b = sp.length - 1; a < sp.length; b = a++) { const p = sp[a], q = sp[b]; if (((p[1] > y) != (q[1] > y)) && (x < (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0])) c = !c } return c };
   for (let i = 0; i < N; i++) {
     const e = E[i], A = sp[i], B = sp[(i + 1) % N], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 6) continue;
     const wa = pts[i], wb = pts[(i + 1) % N], WL = Math.hypot(wb[0] - wa[0], wb[1] - wa[1]);
-    const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, nx = uy, ny = -ux;
-    let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    let ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, nx = uy, ny = -ux;
     const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
-    /* CAD dimension: a thin line parallel to the side with end ticks, the length written on it */
-    if (L >= 18) { const o = 8, a1 = [A[0] + nx * o + ux * 1.5, A[1] + ny * o + uy * 1.5], b1 = [B[0] + nx * o - ux * 1.5, B[1] + ny * o - uy * 1.5];
-      dims.push({ t: "line", p: [a1, b1], stroke: "#9fb0ba", sw: .8 });
-      [a1, b1].forEach(q => dims.push({ t: "line", p: [[q[0] - (ux + nx) * 2.6, q[1] - (uy + ny) * 2.6], [q[0] + (ux + nx) * 2.6, q[1] + (uy + ny) * 2.6]], stroke: "#c9d3d8", sw: 1 }));
-      dims.push({ t: "text", x: mx + nx * o, y: my + ny * o, s: 9.5, fill: "#EBEFF6", txt: fmt(WL, 2), a: ang, w: 600, halo: BG }) }
+    if (inPoly(mx + nx * 3, my + ny * 3)) { nx = -nx; ny = -ny }   /* n points away from the plot */
+    let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    if (L >= 22) dims.push({ t: "text", x: mx - nx * 10, y: my - ny * 10, s: 9.5, fill: "#0B1F2F", op: .78, txt: fmt(WL, WL < 100 ? 2 : 1), a: ang, w: 600 });
     if (e[0] === "s" && L >= 14) {
-      const half = Math.max(8, (e[1] || 12) * k / 2), lo = Math.max(half, 23), px_ = mx + nx * half, py_ = my + ny * half, qx = mx + nx * lo, qy = my + ny * lo;
+      const bw = Math.max(14, (e[1] || 12) * k);
+      bands.push({ t: "poly", p: [A, B, [B[0] + nx * bw, B[1] + ny * bw], [A[0] + nx * bw, A[1] + ny * bw]], fill: "#13243a", stroke: "none", sw: 0 });
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
-      out.push({ t: "line", p: [[px_ - ux * 900, py_ - uy * 900], [px_ + ux * 900, py_ + uy * 900]], stroke: "#4f6a7d", sw: .9, dash: "7 6" });
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
-      const tw_ = (nm + wtxt).length * 5.9, ar_ = ang * Math.PI / 180, hx_ = Math.abs(Math.cos(ar_)) * tw_ / 2 + Math.abs(Math.sin(ar_)) * 8 + 4, hy_ = Math.abs(Math.sin(ar_)) * tw_ / 2 + Math.abs(Math.cos(ar_)) * 8 + 4; let lx = Math.max(hx_, Math.min(W - hx_, qx)), ly = Math.max(hy_, Math.min(H - hy_, qy));
-      lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt: nm + wtxt, a: ang, w: 600, halo: BG });
+      const txt = nm + wtxt, tw = txt.length * 5.9, ar_ = ang * Math.PI / 180, hx = Math.abs(Math.cos(ar_)) * tw / 2 + Math.abs(Math.sin(ar_)) * 8 + 4, hy = Math.abs(Math.sin(ar_)) * tw / 2 + Math.abs(Math.cos(ar_)) * 8 + 4;
+      let off = Math.max(14, Math.min(bw / 2, 40)), lx = mx + nx * off, ly = my + ny * off;
+      /* keep inside the sheet by sliding along the street, never into the plot */
+      const sx = Math.max(hx, Math.min(W - hx, lx)) - lx, sy = Math.max(hy, Math.min(H - hy, ly)) - ly; const tdot = sx * ux + sy * uy; lx += ux * tdot; ly += uy * tdot;
+      if (lx < hx - 2 || lx > W - hx + 2 || ly < hy - 2 || ly > H - hy + 2 || inPoly(lx, ly)) continue;
+      lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt, a: ang, w: 600, halo: "#13243a" });
     } else if ((e[0] === "w" || e[0] === "g") && L >= 14) {
       const key = "w" + Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
-      const half = Math.max(8, (e[1] || 6) * k / 2);
-      lab.push({ key, t: "text", x: Math.max(60, Math.min(W - 60, mx + nx * (half + 12))), y: Math.max(14, Math.min(H - 14, my + ny * (half + 12))), s: 9.5, fill: "#9fd0bd", txt: e[0] === "w" ? tx(`ممر مشاة ${e[1] || 6} م`, `${e[1] || 6} m walkway`) : tx("حديقة", "Park"), a: ang, w: 600, halo: BG });
+      const half = Math.max(8, (e[1] || 6) * k / 2), lx = mx + nx * (half + 12), ly = my + ny * (half + 12);
+      if (lx < 50 || lx > W - 50 || ly < 12 || ly > H - 12 || inPoly(lx, ly)) continue;
+      lab.push({ key, t: "text", x: lx, y: ly, s: 9.5, fill: "#9fd0bd", txt: e[0] === "w" ? tx(`ممر مشاة ${e[1] || 6} م`, `${e[1] || 6} m walkway`) : tx("حديقة", "Park"), a: ang, w: 600, halo: BG });
     }
   }
+  bands.forEach(q => out.splice(1, 0, q));
   /* the plot */
   out.push({ t: "poly", p: sp, fill: LU[u.ty] || "#EBEFF6", stroke: "#ffffff", sw: 1.8, shadow: 1 });
   dims.forEach(q => out.push(q));
@@ -115,7 +120,7 @@ function toCanvas(ctx, ps, X, Y, sc, font, W, H) {
   const poly = p => { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath() };
   for (const p of ps) {
     if (p.t === "rect") { ctx.fillStyle = p.fill; ctx.fillRect(0, 0, W, H) }
-    else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.shadow) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.fill(); ctx.restore() } else ctx.fill(); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke() }
+    else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.shadow) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.fill(); ctx.restore() } else ctx.fill(); if (p.sw > 0 && p.stroke && p.stroke !== "none") { ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke() } }
     else if (p.t === "line") { ctx.beginPath(); ctx.moveTo(p.p[0][0], p.p[0][1]); ctx.lineTo(p.p[1][0], p.p[1][1]); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineCap = "round"; ctx.stroke(); ctx.setLineDash([]) }
     else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; if (p.halo) { ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = p.halo; ctx.strokeText(p.txt, 0, 0) } ctx.globalAlpha = p.op || 1; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
     else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = "#1b3042"; ctx.fill(); ctx.strokeStyle = "#4f6a7d"; ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.moveTo(0, -8.5); ctx.lineTo(3.6, 4); ctx.lineTo(0, 2); ctx.lineTo(-3.6, 4); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -2.5); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 7.5px ${font}`; ctx.fillStyle = "#0B1F2F"; ctx.fillText("N", 0, 0); ctx.restore() }
@@ -180,56 +185,49 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
 async function sheet(u, link) {
   await load(); try { await document.fonts.ready } catch (e) { }
   const ar = AR(), font = getComputedStyle(document.body).fontFamily, x = u.x || {};
-  const Wc = 1080, Hc = 1920, M = 56, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
-  c.fillStyle = "#0B1F2F"; c.fillRect(0, 0, Wc, Hc);
-  c.direction = ar ? "rtl" : "ltr";
+  const Wc = 1240, Hc = 1754, M = 64, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
+  c.fillStyle = "#0B1F2F"; c.fillRect(0, 0, Wc, Hc); c.direction = ar ? "rtl" : "ltr";
   const S0 = ar ? Wc - M : M, E0 = ar ? M : Wc - M, al = ar ? "right" : "left", alO = ar ? "left" : "right";
   const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
   const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
   const HERO = { V: "use_villas", M: "use_apart", C: "use_comm", X: "gal_mall" }[u.ty] || "use_villas";
   const [lk, wh, hero, mz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`), img("img/malaz_white.png")]);
-  /* hero render */
-  const HH = 600;
-  if (hero) { const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, (HH - h) / 2, w, h) }
-  let g = c.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, "rgba(8,23,34,.86)"); g.addColorStop(.28, "rgba(8,23,34,.15)"); g.addColorStop(.5, "rgba(11,31,47,.25)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, 0, Wc, HH);
   /* brand bar */
-  if (lk) { const h = 78, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 46, w, h) }
-  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } };
-    put(mz, 58, 56); if (mz) { if (ar) { xx += 22; c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(xx, 58, 2, 56); xx += 24 } else { xx -= 24; c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(xx, 58, 2, 56); xx -= 22 } } put(wh, 60, 54) }
-  /* title block */
-  T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, 452, 96, 700);
-  T(USE[u.ty][ar ? 1 : 0], S0, 512, 38, 500, "#d9e2e8");
-  T(`${tx("بلوك", "Block")} ${x.b} · ${u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")} · ${tx("مخطط 4068", "Plan 4068")}`, S0, 560, 27, 500, "#8fb3c7");
-  /* status + price pills */
-  { c.font = `600 26px ${font}`; const t1 = tx("متاحة", "Available"), w1 = c.measureText(t1).width + 70, X1 = ar ? M : Wc - M - w1; RR(X1, 392, w1, 56, 28, "rgba(11,31,47,.72)", "rgba(255,255,255,.22)"); c.beginPath(); c.arc(ar ? X1 + w1 - 30 : X1 + 30, 420, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill(); T(t1, ar ? X1 + w1 - 50 : X1 + 50, 430, 26, 600, "#EBEFF6", al);
-    T(tx("السعر عند الطلب", "Price on request"), E0, 504, 28, 600, "#EBEFF6", alO) }
-  /* key facts */
-  const d = x.d || [], KF = [[fmt(u.area, u.area < 1000 ? 1 : 0), tx("م²", "m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)}` : "—", tx("م", "m"), tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", "", tx("الواجهة", "Facing")], [u.front ? String(u.front) : "—", u.front ? tx("م", "m") : "", tx("الشارع الرئيسي", "Main street")]];
-  const gap = 16, tw = (Wc - 2 * M - 3 * gap) / 4, ty = 612;
-  KF.forEach((k, i) => { const X = ar ? Wc - M - (i + 1) * tw - i * gap : M + i * (tw + gap); RR(X, ty, tw, 150, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.10)"); const cx0 = X + tw / 2;
-    c.font = `600 38px ${font}`; let s = 38; while (c.measureText(k[0] + (k[1] ? " " + k[1] : "")).width > tw - 28 && s > 24) { s -= 2; c.font = `600 ${s}px ${font}` } T(k[0] + (k[1] ? " " + k[1] : ""), cx0, ty + 72, s, 600, "#EBEFF6", "center"); T(k[2], cx0, ty + 116, 23, 500, "#8fb3c7", "center") });
+  c.fillStyle = "#081826"; c.fillRect(0, 0, Wc, 132);
+  if (lk) { const h = 80, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 26, w, h) }
+  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return 0; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } return w };
+    put(mz, 62, 35); const gap = () => { c.fillStyle = "rgba(255,255,255,.28)"; if (ar) { xx += 26; c.fillRect(xx, 36, 2, 60); xx += 28 } else { xx -= 28; c.fillRect(xx, 36, 2, 60); xx -= 26 } }; gap(); put(wh, 64, 34) }
+  /* hero */
+  const HY = 132, HH = 440;
+  if (hero) { c.save(); c.beginPath(); c.rect(0, HY, Wc, HH); c.clip(); const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, HY + (HH - h) / 2, w, h); c.restore() }
+  let g = c.createLinearGradient(0, HY, 0, HY + HH); g.addColorStop(0, "rgba(11,31,47,0)"); g.addColorStop(.45, "rgba(11,31,47,.15)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, HY, Wc, HH);
+  T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, HY + HH - 96, 112, 700);
+  T(USE[u.ty][ar ? 1 : 0], S0, HY + HH - 38, 40, 500, "#dbe4ea");
+  { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 70;
+    pills.forEach((p, i) => { c.font = `600 26px ${font}`; const w = c.measureText(p).width + (i ? 44 : 70); const X = ar ? px : px - w; RR(X, py - 40, w, 58, 29, i ? "rgba(11,31,47,.7)" : "rgba(111,207,151,.18)", "rgba(255,255,255,.22)"); if (!i) { c.beginPath(); c.arc(ar ? X + w - 30 : X + 30, py - 11, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill() } T(p, X + w / 2 + (i ? 0 : (ar ? -12 : 12)), py - 2, 26, 600, "#EBEFF6", "center"); px = ar ? px + w + 12 : px - w - 12 });
+    T(tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, 30, 600, "#cfe6f3", alO) }
   /* plan */
-  const py = 790, ph = 500, pw = Wc - 2 * M; const ps = prims(u.n, u, 476, Math.round(476 * ph / pw));
-  c.save(); c.beginPath(); c.roundRect(M, py, pw, ph, 28); c.clip(); toCanvas(c, ps, M, py, pw / 476, font, 476, Math.round(476 * ph / pw)); c.restore(); RR(M, py, pw, ph, 28, null, "rgba(255,255,255,.14)");
-  /* streets + nearby cards */
-  const cy = 1318, ch = 330, cw = (pw - 20) / 2;
-  const card = (i, title, rows) => { const X = ar ? Wc - M - (i + 1) * cw - i * 20 : M + i * (cw + 20); RR(X, cy, cw, ch, 26, "rgba(255,255,255,.045)", "rgba(255,255,255,.09)");
-    const a = ar ? X + cw - 30 : X + 30, b = ar ? X + 30 : X + cw - 30; T(title, a, cy + 56, 26, 700, "#9fd0e0");
-    rows.slice(0, 5).forEach((r, j) => { const yy = cy + 106 + j * 48; T(r[0], a, yy, 25, 500, "#EBEFF6"); T(r[1], b, yy, 25, 600, "#cfdbe3", ar ? "left" : "right"); if (j < Math.min(rows.length, 5) - 1) { c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(X + 30, yy + 16, cw - 60, 1) } }) };
+  const py = HY + HH + 26, ph = 520, pw = Wc - 2 * M, Hp = Math.round(476 * ph / pw), ps = prims(u.n, u, 476, Hp);
+  c.save(); c.beginPath(); c.roundRect(M, py, pw, ph, 30); c.clip(); toCanvas(c, ps, M, py, pw / 476, font, 476, Hp); c.restore(); RR(M, py, pw, ph, 30, null, "rgba(255,255,255,.12)");
+  /* key facts */
+  const d = x.d || [], KF = [[fmt(Math.round(u.area)) + " " + tx("م²", "m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)} ${tx("م", "m")}` : "—", tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", tx("الواجهة", "Facing")], [u.front ? `${u.front} ${tx("م", "m")}` : "—", tx("الشارع الرئيسي", "Main street")]];
+  const gap = 18, tw = (pw - 3 * gap) / 4, ty = py + ph + 26;
+  KF.forEach((k, i) => { const X = ar ? Wc - M - (i + 1) * tw - i * gap : M + i * (tw + gap); RR(X, ty, tw, 132, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.09)"); let s = 38; c.font = `600 ${s}px ${font}`; while (c.measureText(k[0]).width > tw - 30 && s > 22) { s -= 2; c.font = `600 ${s}px ${font}` } T(k[0], X + tw / 2, ty + 64, s, 600, "#EBEFF6", "center"); T(k[1], X + tw / 2, ty + 104, 22, 500, "#8fb3c7", "center") });
+  /* streets + nearby */
+  const cy = ty + 132 + 24, ch = 300, cw = (pw - 22) / 2;
+  const card = (i, title, rows) => { const X = ar ? Wc - M - (i + 1) * cw - i * 22 : M + i * (cw + 22); RR(X, cy, cw, ch, 26, "rgba(255,255,255,.04)", "rgba(255,255,255,.08)");
+    const a = ar ? X + cw - 30 : X + 30, b = ar ? X + 30 : X + cw - 30; T(title, a, cy + 54, 25, 700, "#9fd0e0");
+    rows.slice(0, 5).forEach((r, j) => { const yy = cy + 104 + j * 44; T(r[0], a, yy, 24, 500, "#EBEFF6"); T(r[1], b, yy, 24, 600, "#cfdbe3", ar ? "left" : "right") }) };
   const SR = (x.s || []).map(sq => [`${sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street")}${sq[1] ? " " + sq[1] + tx(" م", " m") : ""}`, FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""]);
-  if (u.corner) SR.push([tx("قطعة زاوية", "Corner plot"), "✓"]);
   const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة عامة", "Public park"), school: tx("مرفق تعليمي", "School site"), health: tx("المرفق الصحي", "Health facility"), mall: tx("المجمع التجاري", "Commercial complex") };
   const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).map(([k, m]) => [AMN[k] || k, `${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`]);
   card(0, tx("الشوارع المحيطة", "Streets around it"), SR); card(1, tx("الأقرب إليها", "Closest to it"), NR);
-  /* insights */
-  let y = 1708; insights(u).slice(0, 2).forEach(i => { const X = ar ? Wc - M - 14 : M + 14; c.beginPath(); c.arc(X, y - 9, 7, 0, 7); c.fillStyle = "#7fb3b9"; c.fill(); T(i[1], ar ? X - 24 : X + 24, y, 25, 500, "#dfe7ec"); y += 44 });
   /* footer */
-  c.fillStyle = "#071521"; c.fillRect(0, 1790, Wc, 130); c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, 1790, Wc, 1);
-  { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, "");
-  T(tx("للاستفسار", "Enquiries"), S0, 1828, 21, 500, "#8fb3c7"); T("920066268", S0, 1864, 32, 700, "#EBEFF6");
-  T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, 1828, 21, 600, "#9fd0e0", alO);
-  c.save(); c.direction = "ltr"; let fs = 20; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 640 && fs > 13) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, 1862); const lw = c.measureText(lk_).width; c.fillStyle = "rgba(159,208,224,.6)"; c.fillRect(ar ? E0 : E0 - lw, 1867, lw, 1.5); c.restore();
-  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر: وهيج العقارية · مدير الصندوق: ملاذ كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer: Waheej · Fund manager: Malaz Capital"), Wc / 2, 1904, 16, 500, "#6f8ea3", "center") }
+  const fy = Hc - 128; c.fillStyle = "#081826"; c.fillRect(0, fy, Wc, 128);
+  { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 30px ${font}`; const w = c.measureText(t1).width + 56; RR(ar ? Wc - M - w : M, fy + 26, w, 60, 30, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 66, 30, 700, "#0B1F2F", "center") }
+  { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, ""); T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, fy + 48, 21, 600, "#9fd0e0", alO);
+    c.save(); c.direction = "ltr"; let fs = 19; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 600 && fs > 12) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 80); c.restore() }
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر: وهيج العقارية · مدير الصندوق: ملاذ كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 16, 16, 500, "#6f8ea3", "center");
   return cv;
 }
 
@@ -265,7 +263,7 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 #dsh .hd .lk{display:flex;align-items:center;gap:12px;flex:1}#dsh .hd .lk img{height:30px;width:auto}#dsh .hd .lk img+img{height:24px}#dsh .hd .lk i{width:1px;height:24px;background:#ffffff38}
 #dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
-#dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:9/16;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+#dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:1240/1754;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
 #dsh .pv .ld{position:absolute;inset:0;background:linear-gradient(90deg,#16293a,#1d3447,#16293a);background-size:200% 100%;animation:shim 1.2s linear infinite}
 #dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
