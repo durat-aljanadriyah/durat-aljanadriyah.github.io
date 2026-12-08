@@ -621,7 +621,7 @@ footer .reg dd{font-size:15px!important;color:#EBEFF6}footer .reg dd a{min-heigh
 <a class="pwc glass dark powered" href="https://yovistudios.com" target="_blank" rel="noopener">POWERED BY <img src="img/yovilogo.png" alt="YOVI"></a>
 <div id="toast" class="glass dark"></div>
 <script src="c.js?v=d18"></script>
-<script src="strings.js?v=d18"></script>
+<script src="strings.js?v=d18h"></script>
 <script src="share.js?v=d18h"></script>
 <script src="home.js?v=d18g"></script>
 <script>(function(){
@@ -644,7 +644,7 @@ function txt(){const A=ar();document.querySelectorAll("#models .mb").forEach(b=>
  document.querySelectorAll("[data-l-ar]").forEach(e=>e.textContent=A?e.dataset.lAr:e.dataset.lEn);try{dmDraw()}catch(e){}try{khDraw()}catch(e){}}
 const ORD=[...document.querySelectorAll("#models .mb")].map(b=>b.dataset.g),DUR=5200;let hold=0,t0=performance.now();
 function next(){const L=imgs(cur);if(ix+1<L.length)show(cur,ix+1);else show(ORD[(ORD.indexOf(cur)+1)%ORD.length],0);t0=performance.now()}
-function loop(now){const vis=g.getBoundingClientRect(),on=vis.bottom>0&&vis.top<innerHeight&&!document.hidden;if(on&&now>hold){const p=Math.min(1,(now-t0)/DUR);const b=document.querySelector('#models .mb[aria-selected="true"] .pg');if(b){const L=imgs(cur);b.style.transform=`scaleX(${(ix+p)/L.length})`}if(p>=1)next()}else t0=now-Math.min(now-t0,DUR);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(now){const vis=g.getBoundingClientRect(),on=vis.bottom>0&&vis.top<innerHeight&&!document.hidden;if(on&&now>hold){const p=Math.min(1,(now-t0)/DUR);const b=document.querySelector('#models .mb[aria-selected="true"] .pg');if(b){const L=imgs(cur);b.style.transform=`scaleX(${(ix+p)/L.length})`}if(p>=1)next()}else t0=now;requestAnimationFrame(loop)}requestAnimationFrame(loop);
 const pause=()=>{hold=performance.now()+9000;t0=performance.now()};g.addEventListener("pointerdown",pause);document.querySelector("#models .mdl").addEventListener("click",pause);
 let sx=null;g.addEventListener("pointerdown",e=>sx=e.clientX);g.addEventListener("pointerup",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)show(cur,ix+(e.clientX<sx?1:-1)*(ar()?-1:1));sx=null});
 /* Khurais Road label on the location teaser */
