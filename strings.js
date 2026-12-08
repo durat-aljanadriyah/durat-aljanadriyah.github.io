@@ -47,7 +47,7 @@ const TOUR_A="../";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let lang=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ar")return q;const s=localStorage.getItem("duj-lang");if(s==="en"||s==="ar")return s}catch(e){}return "ar"})();
 const t=k=>T[lang][k];
-const BV="d7";const href=k=>k==="mp"?`app.html?lang=${lang}&v=${BV}#view=masterplan&lang=${lang}`:k==="loc"?`location.html?lang=${lang}&v=${BV}`:k==="home"?`./?lang=${lang}&v=${BV}`:k==="tourA"?`./?lang=${lang}&v=${BV}#models`:"#";
+const BV="d8";const href=k=>k==="mp"?`app.html?lang=${lang}&v=${BV}#view=masterplan&lang=${lang}`:k==="loc"?`location.html?lang=${lang}&v=${BV}`:k==="home"?`./?lang=${lang}&v=${BV}`:k==="tourA"?`./?lang=${lang}&v=${BV}#models`:"#";
 const NF=new Intl.NumberFormat("en-US");
 
 Object.assign(T.ar,{locPT:"الموقع | أنارا من شركة سمو العقارية",heroLoc:"طريق الدمام، شرق الرياض",dmm:"طريق الدمام",toDmm:"إلى الدمام",toRyd:"إلى الرياض",locTeaser:"على طريق الدمام في شرق الرياض، وعلى بعد دقائق من المطار والجامعات والوجهات الكبرى. استكشف المسارات الفعلية على صورة فضائية مرخّصة.",
