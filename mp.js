@@ -60,7 +60,7 @@ let saved=(()=>{try{return JSON.parse(localStorage.getItem("duj-saved")||"[]")}c
 
 /* view */
 const map=$("#map"),world=$("#world"),cv=$("#cv"),ctx=cv.getContext("2d"),hit=document.createElement("canvas").getContext("2d");
-const IW=8000,IH=4500;const view={s:.2,x:0,y:0};let minS=.1,maxS=1.4,anim=0,need=1;
+const IW=8000,IH=4500;const view={s:.2,x:0,y:0};let minS=.1,maxS=.8,anim=0,need=1;
 const vp=()=>({w:map.clientWidth,h:map.clientHeight});
 const mob=()=>innerWidth<=860;
 function setMin(){const {w,h}=vp();minS=Math.max(w/IW,h/IH);if(view.s<minS)view.s=minS}
@@ -87,7 +87,7 @@ function tiles(){const s=view.s*(Math.min(devicePixelRatio||1,2));const L=s>.6?3
   const {w,h}=vp(),need3=L===3;
   [2,need3?3:0].forEach(Lv=>{if(!Lv)return;const f=Lv===3?1:2,T=512*f;
     const x0=Math.max(0,Math.floor(-view.x/view.s/T)),y0=Math.max(0,Math.floor(-view.y/view.s/T)),x1=Math.min(Math.ceil(IW/T)-1,Math.floor((w-view.x)/view.s/T)),y1=Math.min(Math.ceil(IH/T)-1,Math.floor((h-view.y)/view.s/T));
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=VW+"_"+Lv+"_"+x+"_"+y+NP();if(TL[id])continue;const el=new Image();el.decoding="async";el.style.cssText=`left:${x*T}px;top:${y*T}px;width:${Math.min(T,IW-x*T)}px;height:${Math.min(T,IH-y*T)}px;z-index:${Lv};visibility:hidden`;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(Lv===3&&(!S.l3||x<S.l3[0]||x>S.l3[2]||y<S.l3[1]||y>S.l3[3]))continue;const id=VW+"_"+Lv+"_"+x+"_"+y+NP();if(TL[id])continue;const el=new Image();el.decoding="async";el.style.cssText=`left:${x*T}px;top:${y*T}px;width:${Math.min(T,IW-x*T)}px;height:${Math.min(T,IH-y*T)}px;z-index:${Lv};visibility:hidden`;
       el._r=[x*T,y*T,Math.min(T,IW-x*T),Math.min(T,IH-y*T),Lv];el.onload=()=>{el.style.visibility="";if(!T3){lastV="";frame()}};el.src=`mp/${VW}/${NP()}${Lv}/${x}_${y}.webp`;$("#tiles").appendChild(el);TL[id]=el}});prune()}
 const TCAP=matchMedia("(pointer:coarse)").matches?36:110;
 function prune(){const ks=Object.keys(TL);if(ks.length<=TCAP)return;const {w,h}=vp();ks.forEach(id=>{const [vw_,Lv,x,y]=id.split("_").map(Number),T=512*(Lv===3?1:2),m=T*view.s;const X=x*T*view.s+view.x,Y=y*T*view.s+view.y;if(X>w+m||Y>h+m||X+2*m<0||Y+2*m<0){TL[id].remove();delete TL[id]}})}
