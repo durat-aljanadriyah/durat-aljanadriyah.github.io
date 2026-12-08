@@ -73,7 +73,7 @@ function prims(n, u, W, H) {
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
       const txt = nm + wtxt, tw = txt.length * 5.9, ar_ = ang * Math.PI / 180, hx = Math.abs(Math.cos(ar_)) * tw / 2 + Math.abs(Math.sin(ar_)) * 8 + 4, hy = Math.abs(Math.sin(ar_)) * tw / 2 + Math.abs(Math.cos(ar_)) * 8 + 4;
-      let off = Math.max(14, Math.min(bw / 2, 40)), lx = mx + nx * off, ly = my + ny * off;
+      let off = Math.max(14, Math.min(bw / 2, 40)); while (off > 12 && (my + ny * off > H - hy || my + ny * off < hy || mx + nx * off > W - hx || mx + nx * off < hx)) off -= 2; let lx = mx + nx * off, ly = my + ny * off;
       /* keep inside the sheet by sliding along the street, never into the plot */
       const sx = Math.max(hx, Math.min(W - hx, lx)) - lx, sy = Math.max(hy, Math.min(H - hy, ly)) - ly; const tdot = sx * ux + sy * uy; lx += ux * tdot; ly += uy * tdot;
       if (lx < hx - 2 || lx > W - hx + 2 || ly < hy - 2 || ly > H - hy + 2 || inPoly(lx, ly)) continue;
