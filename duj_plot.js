@@ -151,7 +151,7 @@ function insights(u) {
   /* only statements that come straight from the approved plan data: no interpretation, no promises */
   const st = stats(), x = u.x || {}, s = st[u.ty + u.z] || { areas: [], fronts: [] }, out = [], ph = u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2");
   const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع السكني التجاري", "residential-commercial plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
-  const N0 = v => fmt(v, v % 1 ? 1 : 0), dir = d => FACEN[d] ? FACEN[d][AR() ? 1 : 0] : d;
+  const N0 = v => fmt(v, v % 1 ? 1 : 0), DA = { N: ["north", "الشمال"], NE: ["north-east", "الشمال الشرقي"], E: ["east", "الشرق"], SE: ["south-east", "الجنوب الشرقي"], S: ["south", "الجنوب"], SW: ["south-west", "الجنوب الغربي"], W: ["west", "الغرب"], NW: ["north-west", "الشمال الغربي"] }, dir = d => DA[d] ? DA[d][AR() ? 1 : 0] : d;
   if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`أصغر من ${100 - p}% من ${usePl} في ${ph}`, `Smaller than ${100 - p}% of ${usePl} in ${ph}`)]) }
   const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${N0(fr)} م، والوسيط في فئتها ${N0(mf)} م`, `${N0(fr)} m frontage; the median for its type is ${N0(mf)} m`)]);
   const ss = (x.s || []).filter(q => q[0] === "s"), wk = (x.s || []).filter(q => q[0] === "w");
