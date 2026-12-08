@@ -177,7 +177,7 @@ function fill(u) {
 
 /* ---------- branded share sheet ---------- */
 const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
-async function sheet(u) {
+async function sheet(u, link) {
   await load(); try { await document.fonts.ready } catch (e) { }
   const ar = AR(), font = getComputedStyle(document.body).fontFamily, x = u.x || {};
   const Wc = 1080, Hc = 1920, M = 56, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
@@ -187,14 +187,15 @@ async function sheet(u) {
   const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
   const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
   const HERO = { V: "use_villas", M: "use_apart", C: "use_comm", X: "gal_mall" }[u.ty] || "use_villas";
-  const [lk, wh, hero] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`)]);
+  const [lk, wh, hero, mz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`), img("img/malaz_white.png")]);
   /* hero render */
   const HH = 600;
   if (hero) { const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, (HH - h) / 2, w, h) }
   let g = c.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, "rgba(8,23,34,.86)"); g.addColorStop(.28, "rgba(8,23,34,.15)"); g.addColorStop(.5, "rgba(11,31,47,.25)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, 0, Wc, HH);
   /* brand bar */
   if (lk) { const h = 78, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 46, w, h) }
-  if (wh) { const h = 66, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 52, w, h) }
+  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } };
+    put(mz, 58, 56); if (mz) { if (ar) { xx += 22; c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(xx, 58, 2, 56); xx += 24 } else { xx -= 24; c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(xx, 58, 2, 56); xx -= 22 } } put(wh, 60, 54) }
   /* title block */
   T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, 452, 96, 700);
   T(USE[u.ty][ar ? 1 : 0], S0, 512, 38, 500, "#d9e2e8");
@@ -224,14 +225,16 @@ async function sheet(u) {
   let y = 1708; insights(u).slice(0, 2).forEach(i => { const X = ar ? Wc - M - 14 : M + 14; c.beginPath(); c.arc(X, y - 9, 7, 0, 7); c.fillStyle = "#7fb3b9"; c.fill(); T(i[1], ar ? X - 24 : X + 24, y, 25, 500, "#dfe7ec"); y += 44 });
   /* footer */
   c.fillStyle = "#071521"; c.fillRect(0, 1790, Wc, 130); c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, 1790, Wc, 1);
-  T(tx("للاستفسار", "Enquiries"), S0, 1836, 22, 500, "#8fb3c7"); T("920066268", S0, 1876, 34, 700, "#EBEFF6");
-  T("durrat.waheejsa.com", E0, 1876, 26, 600, "#EBEFF6", alO); T(tx("الموقع الإلكتروني", "Website"), E0, 1836, 22, 500, "#8fb3c7", alO);
-  T(tx("ترخيص الإعلان العقاري 7201245176 · رخصة فال 1200024739 · المطوّر والمسوّق: شركة وهيج العقارية", "REGA ad licence 7201245176 · FAL 1200024739 · Developer: Waheej Real Estate"), Wc / 2, 1906, 17, 500, "#6f8ea3", "center");
+  { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, "");
+  T(tx("للاستفسار", "Enquiries"), S0, 1828, 21, 500, "#8fb3c7"); T("920066268", S0, 1864, 32, 700, "#EBEFF6");
+  T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, 1828, 21, 600, "#9fd0e0", alO);
+  c.save(); c.direction = "ltr"; let fs = 20; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 640 && fs > 13) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, 1862); const lw = c.measureText(lk_).width; c.fillStyle = "rgba(159,208,224,.6)"; c.fillRect(ar ? E0 : E0 - lw, 1867, lw, 1.5); c.restore();
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر: وهيج العقارية · مدير الصندوق: ملاذ كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer: Waheej · Fund manager: Malaz Capital"), Wc / 2, 1904, 16, 500, "#6f8ea3", "center") }
   return cv;
 }
 
 /* ---------- share sheet: branded preview + image, PDF, WhatsApp, email, X, LinkedIn, link ---------- */
-function pdfFromJpeg(b64, w, h) {
+function pdfFromJpeg(b64, w, h, url) {
   const bin = atob(b64), n = bin.length, PW = 595.28, PH = PW * h / w; const enc = new TextEncoder(); const parts = []; const offs = []; let pos = 0;
   const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); pos += b.length };
   const img = new Uint8Array(n); for (let i = 0; i < n; i++) img[i] = bin.charCodeAt(i);
@@ -239,11 +242,12 @@ function pdfFromJpeg(b64, w, h) {
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
   offs[1] = pos; push("1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n");
   offs[2] = pos; push("2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n");
-  offs[3] = pos; push(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+  offs[3] = pos; push(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R${url ? "/Annots[6 0 R]" : ""}>>endobj\n`);
   offs[4] = pos; push(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${n}>>stream\n`); push(img); push("\nendstream endobj\n");
   offs[5] = pos; push(`5 0 obj<</Length ${content.length}>>stream\n${content}\nendstream endobj\n`);
-  const xref = pos; let x = "xref\n0 6\n0000000000 65535 f \n"; for (let i = 1; i <= 5; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
-  push(x + `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  const N = url ? 6 : 5; if (url) { offs[6] = pos; push(`6 0 obj<</Type/Annot/Subtype/Link/Rect[0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}]/Border[0 0 0]/A<</S/URI/URI(${url.replace(/[()\\]/g, "")})>>>>endobj\n`) }
+  const xref = pos; let x = `xref\n0 ${N + 1}\n0000000000 65535 f \n`; for (let i = 1; i <= N; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(x + `trailer<</Size ${N + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts, { type: "application/pdf" });
 }
 const SHI = { wa: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.4l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.3 0 .5.5.9 1.2 1.6 2.1 2.1.2.1.3.1.5 0l.7-.6c.2-.1.4-.2.6 0l1.5.8c.3.1.3.3.3.5 0 .7-.6 1.5-1.4 1.6-.9.1-2.6-.3-4.4-2-1.8-1.6-2.5-3.4-2.4-4.3 0-.6.3-1.1.6-1.5z" fill="currentColor" stroke="none"/>',
@@ -259,7 +263,7 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .bx{width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(170deg,#133853,#0c2536 70%);box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px #bcc4ca3a;color:#eaedf0;transform:translateY(16px);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
 #dsh.on .bx{transform:none}
 #dsh .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-#dsh .hd .lk{display:flex;align-items:center;gap:12px;flex:1}#dsh .hd .lk img{height:30px;width:auto}#dsh .hd .lk img+img{height:26px}#dsh .hd .lk i{width:1px;height:24px;background:#ffffff38}
+#dsh .hd .lk{display:flex;align-items:center;gap:12px;flex:1}#dsh .hd .lk img{height:30px;width:auto}#dsh .hd .lk img+img{height:24px}#dsh .hd .lk i{width:1px;height:24px;background:#ffffff38}
 #dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
 #dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:9/16;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
@@ -281,14 +285,14 @@ async function share(u) {
   let d = document.getElementById("dsh"); if (!d) { d = document.createElement("div"); d.id = "dsh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) shClose() }); document.addEventListener("keydown", e => { if (e.key === "Escape") shClose() }) }
   const B = (k, l) => `<button class="${k}" data-k="${k}"><svg viewBox="0 0 24 24">${SHI[k]}</svg>${l}</button>`;
   d.dir = ar ? "rtl" : "ltr";
-  d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_h.png" alt="Waheej"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_h.png" alt="Waheej"><i></i><img src="img/malaz_white.png" alt="Malaz Capital"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="pv"><div class="ld"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
    <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", tx("صورة البطاقة", "Card image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
    <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
   requestAnimationFrame(() => d.classList.add("on"));
   SH = { u, url, t, cv: null, png: null, pdf: null };
-  const ready = (async () => { const cv = await sheet(u); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
-    SH.png = await new Promise(r => cv.toBlob(r, "image/png")); SH.pdf = pdfFromJpeg(jpg.split(",")[1], cv.width, cv.height) })().catch(e => console.warn(e));
+  const ready = (async () => { const cv = await sheet(u, url); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
+    SH.png = await new Promise(r => cv.toBlob(r, "image/png")); SH.pdf = pdfFromJpeg(jpg.split(",")[1], cv.width, cv.height, url) })().catch(e => console.warn(e));
   const msg = `${t}\n${sub}\n${url}`, file = (b, ext, type) => new File([b], `DUJ-plot-${u.n}.${ext}`, { type });
   const dl = (b, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2500) };
   const nshare = async f => { if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: t, text: msg }); return 1 } catch (e) { if (e && e.name === "AbortError") return 1 } } return 0 };

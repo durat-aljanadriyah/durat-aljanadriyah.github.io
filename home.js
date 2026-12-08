@@ -53,7 +53,7 @@ function roadLabel(t,path,off,str,ar){/* Arabic: HTML label (correct letter join
  h.style.fontSize=px.toFixed(1)+"px";h.style.opacity=t.style.opacity===""?1:t.style.opacity;h.style.transition=t.style.transition||"";if(h.textContent!==str)h.textContent=str;
  const nx=-Math.sin(g*Math.PI/180),ny=Math.cos(g*Math.PI/180),dy=px*.45;const hr=h.parentElement.getBoundingClientRect();h.style.transform=`translate(${(p[0]+nx*dy-hr.left).toFixed(1)}px,${(p[1]+ny*dy-hr.top).toFixed(1)}px) translate(-50%,-50%) rotate(${g.toFixed(1)}deg)`;
 }
-function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getElementById("dmr");if(!t||!pa)return;roadLabel(t,pa,innerWidth<=900?1000:1010,T[lang].dmm,lang==="ar")}dmDraw();addEventListener("resize",dmDraw);
+function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getElementById("dmr");if(!t||!pa)return;roadLabel(t,pa,innerWidth<=900?1000:1440,T[lang].dmm,lang==="ar")}dmDraw();addEventListener("resize",dmDraw);
 /* keep full screen when moving between pages: while full screen, open location/masterplan in an in-page layer */
 (function(){const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);let fr=null;
  const close=()=>{if(!fr)return;fr.style.opacity=0;setTimeout(()=>{fr&&fr.remove();fr=null;document.documentElement.style.overflow=""},350)};
@@ -63,4 +63,4 @@ function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getE
  const ex=()=>{if(!fsOn()&&fr){location.href=fr.contentWindow.location.href}};document.addEventListener("fullscreenchange",ex);document.addEventListener("webkitfullscreenchange",ex)})();
 
 (function(){const b=document.getElementById("shH");if(!b)return;b.onclick=()=>{const ar=document.documentElement.lang==="ar";const u=location.origin+location.pathname.replace(/index\.html$/,"")+"?lang="+(ar?"ar":"en");
- AnaraShare({url:u,title:ar?"أنارا من شركة سمو العقارية · فلل في شرق الرياض":"Anara by Sumou · Villas in east Riyadh",text:ar?"أنارا من شركة سمو العقارية: مجتمع متكامل على طريق الدمام. استكشف المخطط واختر فيلتك.":"Anara by Sumou: an integrated community on Dammam Road. Explore the masterplan and find your villa.",img:"img/og_brand.jpg"})}})();
+  AnaraShare({url:u,title:ar?"درّة الجنادرية من وهيج العقارية · أراضٍ في شرق الرياض":"Durat Al Janadriyah by Waheej · Land in east Riyadh",text:ar?"درّة الجنادرية: مخطط متكامل بمساحة 1.5 مليون م² على طريق خريص شرق الرياض، بإدارة صندوق ملاذ كابيتال. استكشف المخطط التفاعلي واختر قطعتك:":"Durat Al Janadriyah: a 1.5 million m² master-planned community on Khurais Road, east Riyadh, fund managed by Malaz Capital. Explore the interactive masterplan and pick your plot:",img:"img/hero.webp"})}})();
