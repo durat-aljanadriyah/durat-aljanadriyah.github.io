@@ -1,7 +1,7 @@
 const T3=false;/* canvas everywhere: a huge GPU layer glitches Chrome (black tiles) */
 "use strict";
 /* Durat Al Janadriyah masterplan · canvas-drawn plot shells over deep-zoom renders */
-const TOUR_A="",TEL="920066268";window.DUJ_LU={V:"#7fb3b9",M:"#a0aeb8",C:"#9fb4d6",X:"#b9a3d6"};
+const TOUR_A="",TEL="920066268";window.DUJ_LU={V:"#38c2b8",M:"#f0a64a",C:"#4f8cf5",X:"#b06cf2"};
 const V={V:{ar:"فلل",en:"Villas",L:["Villa plot","أرض فيلا سكنية"],img:"use_villas"},M:{ar:"مختلط",en:"Mixed-use",L:["Mixed-use plot (residential and commercial)","أرض سكنية تجارية (مختلط)"],img:"use_apart"},C:{ar:"تجاري",en:"Commercial",L:["Commercial plot","أرض تجارية"],img:"use_comm"},X:{ar:"مجمع تجاري",en:"Complex",L:["Commercial complex plot","أرض مجمع تجاري"],img:"use_comm"}};
 const FACE={N:["North","الشمال"],NE:["North-east","الشمال الشرقي"],E:["East","الشرق"],SE:["South-east","الجنوب الشرقي"],S:["South","الجنوب"],SW:["South-west","الجنوب الغربي"],W:["West","الغرب"],NW:["North-west","الشمال الغربي"]};
 const ZN={P1:["Phase 1","المرحلة الأولى"],P2:["Phase 2 · coming soon","المرحلة الثانية · قريبًا"]};
@@ -115,7 +115,7 @@ function shells(c,k,ox,oy,px,clip){/* fills go to opaque offscreen layers (far t
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=hz?.07:.1;c.drawImage(OCs[1],0,0);
   if(PAINT){/* paint: the status hue is laid on the villa's own surfaces, the render keeps its light and shade */
     if(c===lctx){c.globalAlpha=1;c.drawImage(OCs[0],0,0)}else{c.globalCompositeOperation="color";c.globalAlpha=hz?.85:(NIGHT?.36:PAINT_A);c.drawImage(OCs[0],0,0);c.globalCompositeOperation="multiply";/* sunlit paving would stay white under a colour blend: a light multiply carries the status onto it */c.globalAlpha=TINT;c.drawImage(OCs[0],0,0);c.globalAlpha=.5;edges(c,k,ox,oy,px,clip,2.2);c.globalCompositeOperation="source-over"}}
-  else{c.globalAlpha=hz?.62:.5;c.drawImage(OCs[0],0,0);c.globalAlpha=.32;c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";c.lineWidth=px*1.1;c.strokeStyle="#ffffff";for(const u of list)c.stroke(u.p)}c.restore();
+  else{c.globalAlpha=hz?.78:.64;c.drawImage(OCs[0],0,0);c.globalAlpha=.42;c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";c.lineWidth=px*1.1;c.strokeStyle="#ffffff";for(const u of list)c.stroke(u.p)}c.restore();
   c.setTransform(k,0,0,k,ox,oy);c.lineJoin="round";
   c.globalAlpha=1;saved.forEach(n=>{const u=byN[n];if(u&&u.p){c.strokeStyle="#d6dbde";c.lineWidth=px*1.4;c.setLineDash([px*4,px*3]);c.stroke(u.p);c.setLineDash([])}})}
 function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}

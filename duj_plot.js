@@ -7,7 +7,7 @@
 "use strict";
 const VER = (document.currentScript && (document.currentScript.src.match(/v=([\w.]+)/) || [])[1]) || "1";
 const C = { bg: "#0B1F2F", road: "#16293a", roadEdge: "#2a4256", block: "#20384b", blockEdge: "#36536a", walk: "#26403a", park: "#2c4d3c", parkEdge: "#3f6b52", ink: "#EBEFF6", ink2: "#A8B2B6", ink3: "#6f8592", teal: "#467B83" };
-const LU = { V: "#7fb3b9", M: "#c9b78f", C: "#9fb4d6", X: "#b9a3d6" };          /* land-use hues, shared with the map shells */
+const LU = { V: "#38c2b8", M: "#f0a64a", C: "#4f8cf5", X: "#b06cf2" };          /* land-use hues, shared with the map shells */
 const LUD = { V: "#2f5f66", M: "#6d5d3a", C: "#3d5478", X: "#5a4678" };
 window.DUJ_LU = LU;
 let G = null, GP = null;
