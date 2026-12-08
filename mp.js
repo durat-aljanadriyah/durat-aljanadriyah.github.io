@@ -449,7 +449,7 @@ addEventListener("resize",()=>{setMin();frame()});
 (function(){const f=$("#sForm"),i=$("#sIn");if(!f)return;f.addEventListener("click",e=>{if(!mob())return;if(!f.classList.contains("open")){e.preventDefault();f.classList.add("open");setTimeout(()=>i.focus(),50)}},true);
  i.addEventListener("blur",()=>{if(mob()&&!i.value)setTimeout(()=>f.classList.remove("open"),150)})})();
 
-function goZone(k){if(k&&!U.some(u=>u.z===k&&u.p)){setView(k==="P1"?"02":"04").then(()=>goZone(k));return}hz=null;window.track&&track("zone_select",{zone:k||"all"});F.zn=k||"";try{vbDraw()}catch(_){}if(sel)deselect&&deselect();chips();applyF();if(k)go(fitBox(bbox(U.filter(u=>u.z===k&&u.p)),.9),1300);else{fitSite(1000);flashTags()}}
+function goZone(k){if(k&&U.filter(u=>u.z===k&&u.p).length*2<U.filter(u=>u.z===k).length){setView(k==="P1"?"02":"04").then(()=>goZone(k));return}hz=null;window.track&&track("zone_select",{zone:k||"all"});F.zn=k||"";try{vbDraw()}catch(_){}if(sel)deselect&&deselect();chips();applyF();if(k)go(fitBox(bbox(U.filter(u=>u.z===k&&u.p)),.9),1300);else{fitSite(1000);flashTags()}}
 
 function mNZ(u){const z=F.zn;F.zn="";const r=match(u);F.zn=z;return r}
 
