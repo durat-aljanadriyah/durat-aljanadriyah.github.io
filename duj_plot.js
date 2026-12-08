@@ -38,7 +38,7 @@ function prims(n, u, W, H) {
   const R = q => [q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs];
   const rp = pts.map(R);
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of rp) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]) }
-  const sz = Math.max(c - a, d - b), pad = Math.max(5, sz * .13, Math.min(mw > 0 ? mw : 12, 18) * .62 + 1.5);
+  const sz = Math.max(c - a, d - b), pad = Math.max(5, sz * .19, Math.min(mw > 0 ? mw : 12, 18) * .62 + 1.5);
   const cx = (a + c) / 2, cy = (b + d) / 2; let hw = (c - a) / 2 + pad, hh = (d - b) / 2 + pad;
   if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
   const k = W / (2 * hw);
@@ -69,11 +69,11 @@ function prims(n, u, W, H) {
       [a1, b1].forEach(q => dims.push({ t: "line", p: [[q[0] - (ux + nx) * 2.6, q[1] - (uy + ny) * 2.6], [q[0] + (ux + nx) * 2.6, q[1] + (uy + ny) * 2.6]], stroke: "#c9d3d8", sw: 1 }));
       dims.push({ t: "text", x: mx + nx * o, y: my + ny * o, s: 9.5, fill: "#EBEFF6", txt: fmt(WL, 2), a: ang, w: 600, halo: BG }) }
     if (e[0] === "s" && L >= 14) {
-      const half = Math.max(8, (e[1] || 12) * k / 2), px_ = mx + nx * half, py_ = my + ny * half;
+      const half = Math.max(8, (e[1] || 12) * k / 2), lo = Math.max(half, 23), px_ = mx + nx * half, py_ = my + ny * half, qx = mx + nx * lo, qy = my + ny * lo;
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
       out.push({ t: "line", p: [[px_ - ux * 900, py_ - uy * 900], [px_ + ux * 900, py_ + uy * 900]], stroke: "#4f6a7d", sw: .9, dash: "7 6" });
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
-      let lx = Math.max(70, Math.min(W - 70, px_)), ly = Math.max(40, Math.min(H - 12, py_));
+      let lx = Math.max(70, Math.min(W - 70, qx)), ly = Math.max(11, Math.min(H - 11, qy));
       lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt: nm + wtxt, a: ang, w: 600, halo: BG });
     } else if ((e[0] === "w" || e[0] === "g") && L >= 14) {
       const key = "w" + Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
@@ -171,7 +171,7 @@ function fill(u) {
   load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 256, ps = prims(u.n, u, W, H); if (!ps) { pl.innerHTML = ""; return }
     const dpr = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "display:block;width:100%;height:auto";
     const font = getComputedStyle(document.body).fontFamily; toCanvas(cv.getContext("2d"), ps, 0, 0, dpr, font, W, H);
-    pl.innerHTML = ""; pl.appendChild(cv); const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · dimensions in metres"); pl.appendChild(cap) });
+    pl.innerHTML = ""; pl.appendChild(cv); requestAnimationFrame(() => { const w = pl.closest(".wrap") || pl.parentNode; w.style.display = "none"; void w.offsetHeight; w.style.display = ""; }); const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · dimensions in metres"); pl.appendChild(cap) });
   if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("لماذا هذه القطعة", "Why this plot")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
 }
 
@@ -217,18 +217,81 @@ async function sheet(u) {
   T(tx("ترخيص الإعلان العقاري 7201245176 · رخصة فال 1200024739 · مخطط معتمد 4068", "REGA ad licence 7201245176 · FAL 1200024739 · Approved plan 4068"), R_, 1596, 18, 500, "#A8B2B6");
   return cv;
 }
-async function share(u) {
-  const ar = AR(), url = `${location.origin}${location.pathname}?plot=${u.n}&lang=${ar ? "ar" : "en"}`;
-  const t = tx(`قطعة ${u.n} · ${USE[u.ty][1]} · درّة الجنادرية`, `Plot ${u.n} · ${USE[u.ty][0]} · Durat Al Janadriyah`);
-  let cv; try { cv = await sheet(u) } catch (e) { console.warn(e) }
-  if (cv) {
-    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const file = new File([blob], `DUJ-plot-${u.n}.png`, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: t, text: t + "\n" + url }); return } catch (e) { if (e && e.name === "AbortError") return } }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000);
-  }
-  try { await navigator.clipboard.writeText(url) } catch (e) { }
-  try { typeof toast === "function" && toast(tx("حُفظت بطاقة القطعة ونُسخ الرابط", "Plot sheet saved and link copied")) } catch (e) { }
+/* ---------- share sheet: branded preview + image, PDF, WhatsApp, email, X, LinkedIn, link ---------- */
+function pdfFromJpeg(b64, w, h) {
+  const bin = atob(b64), n = bin.length, PW = 595.28, PH = PW * h / w; const enc = new TextEncoder(); const parts = []; const offs = []; let pos = 0;
+  const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); pos += b.length };
+  const img = new Uint8Array(n); for (let i = 0; i < n; i++) img[i] = bin.charCodeAt(i);
+  const content = `q ${PW.toFixed(2)} 0 0 ${PH.toFixed(2)} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  offs[1] = pos; push("1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n");
+  offs[2] = pos; push("2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n");
+  offs[3] = pos; push(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+  offs[4] = pos; push(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${n}>>stream\n`); push(img); push("\nendstream endobj\n");
+  offs[5] = pos; push(`5 0 obj<</Length ${content.length}>>stream\n${content}\nendstream endobj\n`);
+  const xref = pos; let x = "xref\n0 6\n0000000000 65535 f \n"; for (let i = 1; i <= 5; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(x + `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
 }
+const SHI = { wa: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.4l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.3 0 .5.5.9 1.2 1.6 2.1 2.1.2.1.3.1.5 0l.7-.6c.2-.1.4-.2.6 0l1.5.8c.3.1.3.3.3.5 0 .7-.6 1.5-1.4 1.6-.9.1-2.6-.3-4.4-2-1.8-1.6-2.5-3.4-2.4-4.3 0-.6.3-1.1.6-1.5z" fill="currentColor" stroke="none"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>', x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  li: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  pdf: '<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  more: '<path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>' };
+function shCss() { if (document.getElementById("dshCss")) return; const st = document.createElement("style"); st.id = "dshCss"; st.textContent = `
+#dsh{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;background:#06111ac7;opacity:0;pointer-events:none;transition:opacity .25s}
+#dsh.on{opacity:1;pointer-events:auto}
+#dsh .bx{width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(170deg,#133853,#0c2536 70%);box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px #bcc4ca3a;color:#eaedf0;transform:translateY(16px);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+#dsh.on .bx{transform:none}
+#dsh .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#dsh .hd .lk{display:flex;align-items:center;gap:12px;flex:1}#dsh .hd .lk img{height:30px;width:auto}#dsh .hd .lk img+img{height:26px}#dsh .hd .lk i{width:1px;height:24px;background:#ffffff38}
+#dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
+#dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:2/3;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+#dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
+#dsh .pv .ld{position:absolute;inset:0;background:linear-gradient(90deg,#16293a,#1d3447,#16293a);background-size:200% 100%;animation:shim 1.2s linear infinite}
+#dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
+#dsh .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#dsh .gr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:0;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;color:#eaedf0;font:inherit;font-size:11.5px;cursor:pointer}
+#dsh .gr button:hover{background:#ffffff1a}
+#dsh .gr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dsh .gr .wa svg{color:#5fd38d}#dsh .gr .pdf svg{color:#f19c8f}#dsh .gr .img svg{color:#9fd0e0}
+#dsh .lnk{display:flex;align-items:center;gap:8px;margin-top:12px;padding:6px 6px 6px 12px;border-radius:12px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff17;font-size:12px;color:#eaedf0b3;direction:ltr}
+#dsh .lnk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dsh .lnk button{height:30px;padding:0 12px;border:0;border-radius:9px;background:#EBEFF6;color:#0B1F2F;font:inherit;font-weight:600;font-size:12px;cursor:pointer}`; document.head.appendChild(st) }
+let SH = null;
+async function share(u) {
+  shCss(); const ar = AR(), url = `${location.origin}${location.pathname}?plot=${u.n}&lang=${ar ? "ar" : "en"}`;
+  const t = tx(`قطعة ${u.n} · ${USE[u.ty][1]} · درّة الجنادرية`, `Plot ${u.n} · ${USE[u.ty][0]} · Durat Al Janadriyah`);
+  const sub = tx(`${fmt(u.area, u.area < 1000 ? 1 : 0)} م² · بلوك ${(u.x || {}).b || ""} · ${u.z === "P1" ? "المرحلة الأولى" : "المرحلة الثانية"}`, `${fmt(u.area, u.area < 1000 ? 1 : 0)} m² · Block ${(u.x || {}).b || ""} · ${u.z === "P1" ? "Phase 1" : "Phase 2"}`);
+  let d = document.getElementById("dsh"); if (!d) { d = document.createElement("div"); d.id = "dsh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) shClose() }); document.addEventListener("keydown", e => { if (e.key === "Escape") shClose() }) }
+  const B = (k, l) => `<button class="${k}" data-k="${k}"><svg viewBox="0 0 24 24">${SHI[k]}</svg>${l}</button>`;
+  d.dir = ar ? "rtl" : "ltr";
+  d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_white.png" alt="Waheej"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+   <div class="pv"><div class="ld"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
+   <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", tx("صورة البطاقة", "Card image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
+   <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
+  requestAnimationFrame(() => d.classList.add("on"));
+  SH = { u, url, t, cv: null, png: null, pdf: null };
+  const ready = (async () => { const cv = await sheet(u); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
+    SH.png = await new Promise(r => cv.toBlob(r, "image/png")); SH.pdf = pdfFromJpeg(jpg.split(",")[1], cv.width, cv.height) })().catch(e => console.warn(e));
+  const msg = `${t}\n${sub}\n${url}`, file = (b, ext, type) => new File([b], `DUJ-plot-${u.n}.${ext}`, { type });
+  const dl = (b, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2500) };
+  const nshare = async f => { if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: t, text: msg }); return 1 } catch (e) { if (e && e.name === "AbortError") return 1 } } return 0 };
+  const note = s => { try { typeof toast === "function" && toast(s) } catch (e) { } };
+  d.onclick = async e => { const b = e.target.closest("[data-k]"); if (!b) { return } const k = b.dataset.k; window.track && track("share_" + k, { plot: u.n });
+    if (k === "x0") return shClose();
+    if (k === "wa") return window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    if (k === "mail") return location.href = `mailto:?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(msg)}`;
+    if (k === "x") return window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(t)}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+    if (k === "li") return window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "_blank", "noopener");
+    if (k === "copy") { try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } return }
+    await ready;
+    if (k === "img") { if (SH.png) dl(SH.png, `DUJ-plot-${u.n}.png`); note(tx("تم حفظ بطاقة القطعة", "Plot card saved")); return }
+    if (k === "pdf") { if (!SH.pdf) return; if (!(await nshare(file(SH.pdf, "pdf", "application/pdf")))) { dl(SH.pdf, `DUJ-plot-${u.n}.pdf`); note(tx("تم حفظ ملف PDF", "PDF saved")) } return }
+    if (k === "more") { if (SH.png && await nshare(file(SH.png, "png", "image/png"))) return; if (navigator.share) { try { await navigator.share({ title: t, text: msg, url }) } catch (er) { } return } try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } } };
+}
+function shClose() { const d = document.getElementById("dsh"); if (d) d.classList.remove("on") }
 window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG };
 })();

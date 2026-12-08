@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#0a1c2a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="loc/loc.json?v=d17" as="fetch" crossorigin>
-<link rel="stylesheet" href="a.css?v=d17">
+<link rel="preload" href="loc/loc.json?v=d18" as="fetch" crossorigin>
+<link rel="stylesheet" href="a.css?v=d18">
 <style>
 html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
 body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -275,10 +275,10 @@ html #pcard.side-r.on .w{transform:translate(40px,-50%)!important}
 <div class="lctrl"><div id="lcmp" class="glass dark start" role="img"></div><div class="zb glass dark"><button class="ib" id="lzI" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib" id="lzO" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="ib" id="lzA" aria-label="Durat Al Janadriyah"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="ib" id="lzF" aria-label="Show the area"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button><button class="ib" id="fsB" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
 <div class="lnote" data-t="mapNote"></div>
 <a class="pwc glass dark powered" href="https://yovistudios.com" target="_blank" rel="noopener">POWERED BY <img src="img/yovilogo.png" alt="YOVI"></a>
-<script src="c.js?v=d17"></script>
-<script src="strings.js?v=d17"></script>
-<script src="share.js?v=d17"></script>
-<script src="loc.js?v=d17"></script>
+<script src="c.js?v=d18"></script>
+<script src="strings.js?v=d18"></script>
+<script src="share.js?v=d18"></script>
+<script src="loc.js?v=d18"></script>
 <style>/* place card: same family as the plot card on the masterplan — eyebrow, light title, a divided stat row (no boxes), one gold action */
 #pcard{width:312px}
 #pcard .w{padding:18px 18px 16px!important;border-radius:22px}
@@ -298,6 +298,15 @@ html #pcard.side-r.on .w{transform:translate(40px,-50%)!important}
 #pcard .gm{height:46px!important;border-radius:14px!important;padding:0 14px!important;font-size:13.5px!important;font-weight:500!important;background:linear-gradient(180deg,#c7d4de,#91a4b2)!important;box-shadow:inset 0 1px 0 #fff9,0 14px 28px -14px #91a4b299}
 #pcard .x{top:10px!important;inset-inline-end:10px!important;width:30px!important;height:30px!important;border-radius:10px}
 @media (max-width:860px){#pcard{width:min(300px,calc(100vw - 28px))!important}#pcard .w{padding:14px 14px 12px!important}#pcard h4{font-size:17px!important}#pcard .r b{font-size:19px!important}#pcard .gm{height:42px!important}#pcard .hd{margin-bottom:10px}#pcard .r{margin-bottom:10px!important}#pcard .r>div{padding:9px 2px!important}}
+/*d18loc*/
+.rdl{position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 12.5px var(--f);color:#EBEFF6;padding:5px 12px;border-radius:999px;background:#0b1f2fd1;box-shadow:inset 0 0 0 1px #b9cad655,0 6px 18px -8px #000;letter-spacing:0}
+.ahome .hc{display:grid!important;grid-template-columns:auto auto;align-items:center;column-gap:14px!important;row-gap:10px!important;padding:12px 14px 12px!important;border-radius:18px!important;width:max-content}
+.ahome .hc .logo{width:76px!important;height:auto!important;grid-column:1}
+.ahome .hc img{grid-column:2;height:30px!important;padding-inline-start:14px!important;border-inline-start:1px solid #ffffff38;opacity:1!important}
+.ahome .hc small{grid-column:1/-1;display:flex!important;justify-content:center;align-items:center;gap:8px;height:34px;margin:0!important;border-radius:11px;background:#EBEFF6;color:#0B1F2F!important;font-size:12.5px!important;font-weight:600;direction:rtl}
+html:not([dir=rtl]) .ahome .hc small{direction:ltr}
+.ahome .hc small svg{width:14px;height:14px;stroke:currentColor}
+@media (max-width:860px){.ahome .hc .logo{width:62px!important}.ahome .hc img{height:24px!important}}
 </style>
 
 </body>

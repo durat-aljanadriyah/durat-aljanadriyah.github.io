@@ -61,10 +61,11 @@ function tiles(){const s=v.s*(Math.min(devicePixelRatio||1,2));const L=s>.55?3:s
 const LCAP=matchMedia("(pointer:coarse)").matches?36:110;
 function lprune(){const ks=Object.keys(TL);if(ks.length<=LCAP)return;const vw=map.clientWidth,vh=map.clientHeight;ks.forEach(id=>{const [L,x,y]=id.split("_").map(Number),T=512*(L===3?1:L===2?2:4),m=T*v.s;const X=x*T*v.s+v.x,Y=y*T*v.s+v.y;if(X>vw+m||Y>vh+m||X+2*m<0||Y+2*m<0){TL[id].remove();delete TL[id]}})}
 const P=p=>[p[0]*v.s+v.x,p[1]*v.s+v.y];
-const pd=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+const KHR=[[9384,2300],[9256,2620],[9096,3020],[8944,3460],[8800,3900]];const pd=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
 let DM=[],DMat=0,rname,rtD,rtR;
 function build(){svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
   D.roads[1].r.forEach(p=>s+=`<path d="${pd(p)}" fill="none" stroke="#d6dbde" stroke-opacity=".35" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`);
+  /*d18rd*/s+=`<path d="${pd(KHR)}" fill="none" stroke="#aac2d4" stroke-opacity=".22" stroke-width="12" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><path d="${pd(KHR)}" fill="none" stroke="#b1c9da" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
   D.roads[0].r.forEach(p=>s+=`<path d="${pd(p)}" fill="none" stroke="#aac2d4" stroke-opacity=".22" stroke-width="12" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><path d="${pd(p)}" fill="none" stroke="#b1c9da" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`);
   s+=`<defs><filter id="sg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter></defs>`;D.site.o.forEach(p=>s+=`<path d="${pd(p)}Z" fill="#aac2d4" fill-opacity=".35" filter="url(#sg)"/>`);
   
@@ -78,7 +79,10 @@ function build(){svg.setAttribute("width",W);svg.setAttribute("height",H);svg.se
    s+=`<path id="dmp" d="${pd(a)}" fill="none" stroke="none"/><text id="dmt" dy=".35em" style="font-family:var(--f);font-weight:600;letter-spacing:.06em" fill="#bdd1df" stroke="#0d2537" stroke-opacity=".85" stroke-linejoin="round" paint-order="stroke"><textPath href="#dmp" text-anchor="middle"></textPath></text>`}
   svg.innerHTML=s;
   ov.innerHTML="";D.places.forEach((p,i)=>{const d=document.createElement("div");d.className="poi";d.dataset.i=i;d.innerHTML=`<div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${ICO[p.k]||ICO.landmark}</svg></div><div class="hv glass card"><span class="ic"><svg viewBox="0 0 24 24">${ICO[p.k]||ICO.landmark}</svg></span><span><b></b><small></small></span></div>`;d.onclick=e=>{e.stopPropagation();pick(i)};ov.appendChild(d);p.el=d});
-  const h=document.createElement("div");h.className="ahome";h.innerHTML=`<span class="pulse"></span><span class="beam"></span><a class="hc glass card">${$(".hdr .home .logo").outerHTML}<img src="img/waheej_h.png" alt=""><small><span data-x="openPlan"></span><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></small><span class="tl"></span></a>`;ov.appendChild(h);D.homeEl=h;
+  const h=document.createElement("div");h.className="ahome";h.innerHTML=`<span class="pulse"></span><span class="beam"></span><a class="hc glass card">${$(".hdr .home .logo").outerHTML}<img src="img/waheej_h.png" alt=""><small><span data-x="openPlan"></span><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></small><span class="tl"></span></a>`;ov.appendChild(h);D.homeEl=h;{const R0=D.roads[0].r[0],near=(L,q)=>{let bi=1,bd=1e18;for(let i=1;i<L.length-1;i++){const d=(L[i][0]-q[0])**2+(L[i][1]-q[1])**2;if(d<bd){bd=d;bi=i}}return[L[bi-1],L[bi],L[bi+1]]};
+  const RL=[{t:["Khurais Road","طريق خريص"],s:[KHR[1],KHR[2],KHR[3]]},{t:["Dammam Road","طريق الدمام"],s:near(R0,[10900,1650])},{t:["Dammam Road","طريق الدمام"],s:near(R0,[6400,3900])}];
+  RL.forEach(r=>{r.el=document.createElement("div");r.el.className="rdl";ov.appendChild(r.el)});
+  const tick=()=>{RL.forEach(r=>{const a=P(r.s[0]),m=P(r.s[1]),b=P(r.s[2]);let g=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(g>90)g-=180;if(g<-90)g+=180;const tx=r.t[lang==="ar"?1:0];if(r.el.textContent!==tx)r.el.textContent=tx;r.el.style.transform=`translate(${m[0].toFixed(1)}px,${m[1].toFixed(1)}px) translate(-50%,-50%) rotate(${g.toFixed(1)}deg)`});requestAnimationFrame(tick)};requestAnimationFrame(tick)}
   rname=document.createElement("div");rname.className="rname";rname.innerHTML='<div class="in"></div>';ov.appendChild(rname);
   rtD=document.createElement("div");rtD.className="rtag";rtD.innerHTML='<div class="in"></div>';ov.appendChild(rtD);
   rtR=document.createElement("div");rtR.className="rtag";rtR.innerHTML='<div class="in"></div>';ov.appendChild(rtR)}
@@ -169,7 +173,7 @@ addEventListener("resize",()=>dirty=1);
 const fsT=()=>{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||(()=>{})).call(document.documentElement)};$("#fsB").onclick=fsT;document.addEventListener("fullscreenchange",()=>{$("#fsB").setAttribute("aria-pressed",!!document.fullscreenElement);setTimeout(()=>dirty=1,100)});
 $$(".lang .chip").forEach(b=>b.onclick=()=>{if(lang===b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem("duj-lang",lang)}catch(e){}render();setTimeout(()=>dirty=1,50)});
 addEventListener("keydown",e=>{if(e.key==="Escape")unpick()});
-(async()=>{render();const bi=$("#boot .bar i");bi.style.width="40%";D=await (await fetch("loc/loc.json?v=d17")).json();W=D.w;H=D.h;w.style.width=W+"px";w.style.height=H+"px";
+(async()=>{render();const bi=$("#boot .bar i");bi.style.width="40%";D=await (await fetch("loc/loc.json?v=d18")).json();W=D.w;H=D.h;w.style.width=W+"px";w.style.height=H+"px";
   const b=$("#lb0");b.style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;await new Promise(r=>{b.onload=r;b.onerror=r;b.src="loc/b.webp"});bi.style.width="100%";
   build();render();C=Compass($("#lcmp"),{lang:()=>lang,onMode:c=>{dirty=1;c._was=c._prev>0;c._prev=c.mode;document.body.classList.toggle("cmpon",c.mode>0);if(c.mode>0&&!c._was){if(sel>=0)unpick(1);const vw=map.clientWidth,vh=map.clientHeight;go({s:v.s,x:vw*.46-D.site.p[0]*v.s,y:vh*.44-D.site.p[1]*v.s},800)}}});
   {const f=firstView(),k=1.15,S=D.site.p,sx=S[0]*f.s+f.x,sy=S[1]*f.s+f.y;Object.assign(v,{s:f.s*k,x:sx-S[0]*f.s*k,y:sy-S[1]*f.s*k})}clamp();dirty=1;frame();
