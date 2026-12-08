@@ -66,14 +66,14 @@ function prims(n, u, W, H) {
     const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
     if (inPoly(mx + nx * 3, my + ny * 3)) { nx = -nx; ny = -ny }   /* n points away from the plot */
     let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    if (L >= 22) dims.push({ t: "text", x: mx - nx * 10, y: my - ny * 10, s: 9.5, fill: "#0B1F2F", op: .78, txt: fmt(WL, WL < 100 ? 2 : 1), a: ang, w: 600 });
+    if (L >= 22) dims.push({ t: "text", x: mx + nx * 9, y: my + ny * 9, s: 9.5, fill: "#cfd9e0", txt: fmt(WL, WL < 100 ? 2 : 1), a: ang, w: 600, halo: e[0] === "s" ? "#13243a" : "#223b4f" });
     if (e[0] === "s" && L >= 14) {
       const bw = Math.max(14, (e[1] || 12) * k);
       bands.push({ t: "poly", p: [A, B, [B[0] + nx * bw, B[1] + ny * bw], [A[0] + nx * bw, A[1] + ny * bw]], fill: "#13243a", stroke: "none", sw: 0 });
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
       const txt = nm + wtxt, tw = txt.length * 5.9, ar_ = ang * Math.PI / 180, hx = Math.abs(Math.cos(ar_)) * tw / 2 + Math.abs(Math.sin(ar_)) * 8 + 4, hy = Math.abs(Math.sin(ar_)) * tw / 2 + Math.abs(Math.cos(ar_)) * 8 + 4;
-      let off = Math.max(14, Math.min(bw / 2, 40)); while (off > 12 && (my + ny * off > H - hy || my + ny * off < hy || mx + nx * off > W - hx || mx + nx * off < hx)) off -= 2; let lx = mx + nx * off, ly = my + ny * off;
+      let off = Math.max(27, Math.min(bw / 2, 40)); while (off > 22 && (my + ny * off > H - hy || my + ny * off < hy || mx + nx * off > W - hx || mx + nx * off < hx)) off -= 2; let lx = mx + nx * off, ly = my + ny * off;
       /* keep inside the sheet by sliding along the street, never into the plot */
       const sx = Math.max(hx, Math.min(W - hx, lx)) - lx, sy = Math.max(hy, Math.min(H - hy, ly)) - ly; const tdot = sx * ux + sy * uy; lx += ux * tdot; ly += uy * tdot;
       if (lx < hx - 2 || lx > W - hx + 2 || ly < hy - 2 || ly > H - hy + 2 || inPoly(lx, ly)) continue;
@@ -123,7 +123,7 @@ function toCanvas(ctx, ps, X, Y, sc, font, W, H) {
     else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.shadow) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.fill(); ctx.restore() } else ctx.fill(); if (p.sw > 0 && p.stroke && p.stroke !== "none") { ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke() } }
     else if (p.t === "line") { ctx.beginPath(); ctx.moveTo(p.p[0][0], p.p[0][1]); ctx.lineTo(p.p[1][0], p.p[1][1]); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineCap = "round"; ctx.stroke(); ctx.setLineDash([]) }
     else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; if (p.halo) { ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = p.halo; ctx.strokeText(p.txt, 0, 0) } ctx.globalAlpha = p.op || 1; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
-    else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = "#1b3042"; ctx.fill(); ctx.strokeStyle = "#4f6a7d"; ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.moveTo(0, -8.5); ctx.lineTo(3.6, 4); ctx.lineTo(0, 2); ctx.lineTo(-3.6, 4); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -2.5); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 7.5px ${font}`; ctx.fillStyle = "#0B1F2F"; ctx.fillText("N", 0, 0); ctx.restore() }
+    else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = "#13243a"; ctx.fill(); ctx.strokeStyle = "#4f6a7d"; ctx.lineWidth = .8; ctx.stroke(); ctx.save(); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.moveTo(0, -13.5); ctx.lineTo(3.4, -7.5); ctx.lineTo(-3.4, -7.5); ctx.closePath(); ctx.fillStyle = "#f6a770"; ctx.fill(); ctx.restore(); ctx.font = `700 9px ${font}`; ctx.fillStyle = "#EBEFF6"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N", 0, .5); ctx.restore() }
     else if (p.t === "scale") { ctx.strokeStyle = "#9fb0ba"; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.len, p.y); ctx.moveTo(p.x, p.y - 3); ctx.lineTo(p.x, p.y + 3); ctx.moveTo(p.x + p.len, p.y - 3); ctx.lineTo(p.x + p.len, p.y + 3); ctx.stroke(); ctx.save(); ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.font = `500 9px ${font}`; ctx.fillStyle = "#9fb0ba"; ctx.fillText(p.txt, p.x + p.len + 6, p.y); ctx.restore() }
   }
   ctx.restore();
@@ -202,10 +202,9 @@ async function sheet(u, link) {
   const HY = 132, HH = 440;
   if (hero) { c.save(); c.beginPath(); c.rect(0, HY, Wc, HH); c.clip(); const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, HY + (HH - h) / 2, w, h); c.restore() }
   let g = c.createLinearGradient(0, HY, 0, HY + HH); g.addColorStop(0, "rgba(11,31,47,0)"); g.addColorStop(.45, "rgba(11,31,47,.15)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, HY, Wc, HH);
-  c.fillStyle = "#081826"; c.fillRect(0, HY - 2, Wc, 18); band(HY - 2, 18, .5);
   T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, HY + HH - 96, 112, 700);
   T(USE[u.ty][ar ? 1 : 0], S0, HY + HH - 38, 40, 500, "#dbe4ea");
-  { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 70;
+  { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 104;
     pills.forEach((p, i) => { c.font = `600 26px ${font}`; const w = c.measureText(p).width + (i ? 44 : 70); const X = ar ? px : px - w; RR(X, py - 40, w, 58, 29, i ? "rgba(11,31,47,.7)" : "rgba(111,207,151,.18)", "rgba(255,255,255,.22)"); if (!i) { c.beginPath(); c.arc(ar ? X + w - 30 : X + 30, py - 11, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill() } T(p, X + w / 2 + (i ? 0 : (ar ? -12 : 12)), py - 2, 26, 600, "#EBEFF6", "center"); px = ar ? px + w + 12 : px - w - 12 });
     T(tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, 30, 600, "#cfe6f3", alO) }
   /* plan */
@@ -215,17 +214,15 @@ async function sheet(u, link) {
   const d = x.d || [], KF = [[fmt(Math.round(u.area)) + " " + tx("م²", "m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)} ${tx("م", "m")}` : "—", tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", tx("الواجهة", "Facing")], [u.front ? `${u.front} ${tx("م", "m")}` : "—", tx("الشارع الرئيسي", "Main street")]];
   const gap = 18, tw = (pw - 3 * gap) / 4, ty = py + ph + 26;
   KF.forEach((k, i) => { const X = ar ? Wc - M - (i + 1) * tw - i * gap : M + i * (tw + gap); RR(X, ty, tw, 132, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.09)"); let s = 38; c.font = `600 ${s}px ${font}`; while (c.measureText(k[0]).width > tw - 30 && s > 22) { s -= 2; c.font = `600 ${s}px ${font}` } T(k[0], X + tw / 2, ty + 64, s, 600, "#EBEFF6", "center"); T(k[1], X + tw / 2, ty + 104, 22, 500, "#8fb3c7", "center") });
-  /* streets + nearby */
-  const cy = ty + 132 + 24, ch = 300, cw = (pw - 22) / 2;
-  const card = (i, title, rows) => { const X = ar ? Wc - M - (i + 1) * cw - i * 22 : M + i * (cw + 22); RR(X, cy, cw, ch, 26, "rgba(255,255,255,.04)", "rgba(255,255,255,.08)");
-    const a = ar ? X + cw - 30 : X + 30, b = ar ? X + 30 : X + cw - 30; T(title, a, cy + 54, 25, 700, "#9fd0e0");
-    rows.slice(0, 5).forEach((r, j) => { const yy = cy + 104 + j * 44; T(r[0], a, yy, 24, 500, "#EBEFF6"); T(r[1], b, yy, 24, 600, "#cfdbe3", ar ? "left" : "right") }) };
-  const SR = (x.s || []).map(sq => [`${sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street")}${sq[1] ? " " + sq[1] + tx(" م", " m") : ""}`, FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""]);
-  const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة عامة", "Public park"), school: tx("مرفق تعليمي", "School site"), health: tx("المرفق الصحي", "Health facility"), mall: tx("المجمع التجاري", "Commercial complex") };
-  const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).map(([k, m]) => [AMN[k] || k, `${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`]);
-  card(0, tx("الشوارع المحيطة", "Streets around it"), SR); card(1, tx("الأقرب إليها", "Closest to it"), NR);
+  /* streets (chips) + closest amenities (tiles) */
+  const sy0 = ty + 132 + 34; T(tx("الشوارع المحيطة", "Streets around it"), S0, sy0, 25, 700, "#9fd0e0");
+  { let cx = S0; const cyy = sy0 + 22; (x.s || []).slice(0, 4).forEach(sq => { const nm = sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street"); const t1 = `${nm}${sq[1] ? " " + sq[1] + tx(" م", " m") : ""}  ·  ${FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""}`; c.font = `600 23px ${font}`; const w = c.measureText(t1).width + 40; if (ar ? cx - w < M : cx + w > Wc - M) return; RR(ar ? cx - w : cx, cyy, w, 52, 26, "rgba(168,214,240,.10)", "rgba(168,214,240,.22)"); T(t1, ar ? cx - w / 2 : cx + w / 2, cyy + 34, 23, 600, "#EBEFF6", "center"); cx = ar ? cx - w - 12 : cx + w + 12 }) }
+  const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة", "Park"), school: tx("مدرسة", "School"), health: tx("مرفق صحي", "Health"), mall: tx("المجمع التجاري", "Mall") };
+  const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  const ny0 = sy0 + 116; T(tx("الأقرب إليها", "Closest to it"), S0, ny0, 25, 700, "#9fd0e0");
+  { const n = Math.max(1, NR.length), g2 = 14, w2 = (pw - g2 * (n - 1)) / n; NR.forEach(([k, m], i) => { const X = ar ? Wc - M - (i + 1) * w2 - i * g2 : M + i * (w2 + g2), Y = ny0 + 20; RR(X, Y, w2, 104, 20, "rgba(255,255,255,.05)", "rgba(255,255,255,.09)"); T(`${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`, X + w2 / 2, Y + 50, 32, 600, "#EBEFF6", "center"); T(AMN[k] || k, X + w2 / 2, Y + 84, 21, 500, "#8fb3c7", "center") }) }
   /* footer */
-  const fy = Hc - 128; c.fillStyle = "#081826"; c.fillRect(0, fy, Wc, 128); band(fy - 15, 30, .55);
+  const fy = Hc - 128; c.fillStyle = "#081826"; c.fillRect(0, fy, Wc, 128);
   { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 30px ${font}`; const w = c.measureText(t1).width + 56; RR(ar ? Wc - M - w : M, fy + 26, w, 60, 30, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 66, 30, 700, "#0B1F2F", "center") }
   { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, ""); T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, fy + 48, 21, 600, "#9fd0e0", alO);
     c.save(); c.direction = "ltr"; let fs = 19; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 600 && fs > 12) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 80); c.restore() }
