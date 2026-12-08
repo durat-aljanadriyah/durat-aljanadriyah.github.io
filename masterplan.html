@@ -666,8 +666,24 @@ html.kiosk #fp{top:178px!important;right:100px!important;max-height:calc((100vh 
 .zl.zp.hold .in{opacity:.78;cursor:default}.zl.zp.hold .dn{background:#5f6f7a!important}.zl.zp.hold .ch{display:none}
 .ddb .dl{max-width:230px!important;text-overflow:ellipsis!important}
 #fAct{background:#EBEFF6!important;color:#0B1F2F!important;font-weight:600;gap:6px}#fAct[hidden]{display:none!important}#tyc .chip{padding-inline:12px}#tyc .chip small{opacity:.7;margin-inline-start:4px}
-/*d18css*/
-#cPlan .ld{height:256px;background:url(img/fence_h.png) left center/auto 46px repeat-x,#13243a!important;animation:fzSlide 1.6s linear infinite!important;opacity:.55}@keyframes fzSlide{to{background-position-x:-71px}}
+/*d18css*//* fence pattern motion system: one vocabulary everywhere */
+@keyframes fzSheen{from{transform:translateX(-120%)}to{transform:translateX(220%)}}
+@keyframes fzSheenR{from{transform:translateX(120%)}to{transform:translateX(-220%)}}
+/* section separator: draws out from the centre, two lights run to the ends, then rests */
+.fzsep{position:relative;height:18px;margin:10px auto;width:min(1100px,calc(100% - 48px));background:url(img/fence_h.png) center/auto 100% round;opacity:.34;clip-path:inset(0 50% 0 50%);-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);transition:clip-path 1.8s cubic-bezier(.45,0,.25,1),opacity 1.8s ease}
+.fzsep::before,.fzsep::after{content:"";position:absolute;top:50%;left:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,#ffe2c8 0,#f6a770aa 30%,#f6a77000 70%);opacity:0;pointer-events:none}
+.fzsep.go{clip-path:inset(0 0 0 0);opacity:.42}
+.fzsep.go::before{animation:fzRunL 1.8s cubic-bezier(.45,0,.25,1) forwards}
+.fzsep.go::after{animation:fzRunR 1.8s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes fzRunL{0%{left:50%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:4%;opacity:0}}
+@keyframes fzRunR{0%{left:50%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:96%;opacity:0}}
+/* loaders: faint pattern with a soft light passing over it */
+.fzload{position:relative;overflow:hidden;background:url(img/fence_h.png) center/auto 44px round,#13243a}
+.fzload::before{content:"";position:absolute;inset:0;background:#13243a;opacity:.72}
+.fzload::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(246,167,112,.18),rgba(235,239,246,.22),transparent);animation:fzSheen 1.6s cubic-bezier(.45,0,.25,1) infinite}
+@media (prefers-reduced-motion:reduce){.fzsep{clip-path:none;transition:none}.fzsep::before,.fzsep::after,.fzload::after{animation:none!important;display:none}}
+
+#cPlan .ld{height:256px;animation:none!important}
 /* copilot spotlight: beacon + live thumbnail card */
 #copVeil:after{background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),#06121a00 0,#06121a00 150px,#06121a99 380px)!important;transition:opacity .9s ease!important}
 #pins .am.copOn .dot{background:linear-gradient(180deg,#e9f3f9,#b9d3e3)!important;box-shadow:0 0 0 1.5px #ffffffcc,0 6px 18px -4px #000b!important;transition:transform .6s cubic-bezier(.22,1,.36,1)!important}
@@ -699,7 +715,7 @@ html.kiosk #fp{top:178px!important;right:100px!important;max-height:calc((100vh 
 #cMore .stags{display:flex!important;flex-wrap:wrap;gap:6px;padding:12px 0 4px!important;background:none!important;height:auto!important}
 #cMore .stags::before{display:none!important}
 #cMore .stags span{padding:5px 10px;border-radius:999px;background:#c9b78f24;color:#e8dcc0;font-size:11.5px}
-#cIns{margin-top:14px!important;padding-top:12px;border-top:1px solid #ffffff12}
+#cIns{margin-top:16px!important;padding-top:22px;border-top:0;position:relative}#cIns::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background:url(img/fence_h.png) center/auto 100% round;opacity:.28}
 
 @media (max-width:1100px){#vBtn .vt{display:none!important}}@media (max-width:1100px) and (min-width:861px){.hdr .steps{display:none!important}}#vBtn.ddb{max-width:240px!important;width:auto!important;padding:0 10px!important;gap:6px!important}@media (max-width:860px){#vBtn .vt{display:none}#vBtn .dl{max-width:120px!important}}
 #card *,#card *::before,#card *::after,#card .wrap::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -817,8 +833,8 @@ html.kiosk #fp{top:178px!important;right:100px!important;max-height:calc((100vh 
 <script src="c.js?v=d18"></script>
 <script src="share.js?v=d18l"></script>
 
-<script src="mp.js?v=d18p"></script>
-<script src="duj_plot.js?v=d18p"></script>
+<script src="mp.js?v=d18q"></script>
+<script src="duj_plot.js?v=d18q"></script>
 <script src="cop.js?v=d18"></script>
 <style>
 #todB{position:fixed;z-index:44;top:calc(14px + 56px + 50px);inset-inline-end:var(--g);width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:var(--ink);cursor:pointer;isolation:isolate}

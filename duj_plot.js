@@ -172,7 +172,7 @@ const insHTML = L => L.map(([k, t]) => `<div class="ins"><svg viewBox="0 0 24 24
 /* ---------- card hook ---------- */
 function fill(u) {
   const pl = document.getElementById("cPlan"), ins = document.getElementById("cIns"); if (!pl) return;
-  pl.innerHTML = `<div class="ld"></div>`; pl.dataset.n = u.n;
+  pl.innerHTML = `<div class="ld fzload"></div>`; pl.dataset.n = u.n;
   load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 256, ps = prims(u.n, u, W, H); if (!ps) { pl.innerHTML = ""; return }
     const dpr = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "display:block;width:100%;height:auto";
     const font = getComputedStyle(document.body).fontFamily; toCanvas(cv.getContext("2d"), ps, 0, 0, dpr, font, W, H);
@@ -264,7 +264,7 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
 #dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:1240/1754;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
-#dsh .pv .ld{position:absolute;inset:0;background:url(img/fence_h.png) left center/auto 56px repeat-x,#0f2435;opacity:.6;animation:fzSlide2 1.6s linear infinite}@keyframes fzSlide2{to{background-position-x:-87px}}
+#dsh .pv .ld{position:absolute;inset:0}
 #dsh .hd{position:relative;padding-bottom:14px}#dsh .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.45}
 #dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
 #dsh .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -284,7 +284,7 @@ async function share(u) {
   const B = (k, l) => `<button class="${k}" data-k="${k}"><svg viewBox="0 0 24 24">${SHI[k]}</svg>${l}</button>`;
   d.dir = ar ? "rtl" : "ltr";
   d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_h.png" alt="Waheej"><i></i><img src="img/malaz_white.png" alt="Malaz Capital"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-   <div class="pv"><div class="ld"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
+   <div class="pv"><div class="ld fzload"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
    <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", tx("صورة البطاقة", "Card image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
    <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
   requestAnimationFrame(() => d.classList.add("on"));
