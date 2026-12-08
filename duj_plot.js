@@ -180,43 +180,56 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
 async function sheet(u) {
   await load(); try { await document.fonts.ready } catch (e) { }
   const ar = AR(), font = getComputedStyle(document.body).fontFamily, x = u.x || {};
-  const Wc = 1080, Hc = 1620, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
-  const g = c.createLinearGradient(0, 0, 0, Hc); g.addColorStop(0, "#0B1F2F"); g.addColorStop(1, "#102c40"); c.fillStyle = g; c.fillRect(0, 0, Wc, Hc);
+  const Wc = 1080, Hc = 1920, M = 56, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
+  c.fillStyle = "#0B1F2F"; c.fillRect(0, 0, Wc, Hc);
   c.direction = ar ? "rtl" : "ltr";
-  const M = 64, R_ = ar ? Wc - M : M, al = ar ? "right" : "left", alO = ar ? "left" : "right", L_ = ar ? M : Wc - M;
-  const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y) };
-  const [lk, wh] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_white.png")]);
-  if (lk) { const h = 74, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 56, w, h) }
-  if (wh) { const h = 70, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 58, w, h) }
-  c.fillStyle = "#ffffff1f"; c.fillRect(M, 160, Wc - 2 * M, 1);
-  T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), R_, 240, 64, 700);
-  T(USE[u.ty][ar ? 1 : 0], R_, 292, 34, 500, "#A8B2B6");
-  T(`${tx("بلوك", "Block")} ${x.b} · ${u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")} · ${tx("متاحة", "Available")}`, R_, 338, 26, 500, "#7fb3b9");
-  T(tx("السعر عند الطلب", "Price on request"), L_, 240, 28, 600, "#EBEFF6", alO);
-  /* plan */
-  const ps = prims(u.n, u, 476, 300); c.save(); c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.clip(); toCanvas(c, ps, M, 380, (Wc - 2 * M) / 476, font, 476, 300); c.restore();
-  c.strokeStyle = "#ffffff24"; c.lineWidth = 2; c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.stroke();
+  const S0 = ar ? Wc - M : M, E0 = ar ? M : Wc - M, al = ar ? "right" : "left", alO = ar ? "left" : "right";
+  const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
+  const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
+  const HERO = { V: "use_villas", M: "use_apart", C: "use_comm", X: "gal_mall" }[u.ty] || "use_villas";
+  const [lk, wh, hero] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`)]);
+  /* hero render */
+  const HH = 600;
+  if (hero) { const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, (HH - h) / 2, w, h) }
+  let g = c.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, "rgba(8,23,34,.86)"); g.addColorStop(.28, "rgba(8,23,34,.15)"); g.addColorStop(.5, "rgba(11,31,47,.25)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, 0, Wc, HH);
+  /* brand bar */
+  if (lk) { const h = 78, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 46, w, h) }
+  if (wh) { const h = 66, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 52, w, h) }
+  /* title block */
+  T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, 452, 96, 700);
+  T(USE[u.ty][ar ? 1 : 0], S0, 512, 38, 500, "#d9e2e8");
+  T(`${tx("بلوك", "Block")} ${x.b} · ${u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")} · ${tx("مخطط 4068", "Plan 4068")}`, S0, 560, 27, 500, "#8fb3c7");
+  /* status + price pills */
+  { c.font = `600 26px ${font}`; const t1 = tx("متاحة", "Available"), w1 = c.measureText(t1).width + 70, X1 = ar ? M : Wc - M - w1; RR(X1, 392, w1, 56, 28, "rgba(11,31,47,.72)", "rgba(255,255,255,.22)"); c.beginPath(); c.arc(ar ? X1 + w1 - 30 : X1 + 30, 420, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill(); T(t1, ar ? X1 + w1 - 50 : X1 + 50, 430, 26, 600, "#EBEFF6", al);
+    T(tx("السعر عند الطلب", "Price on request"), E0, 504, 28, 600, "#EBEFF6", alO) }
   /* key facts */
-  const d = x.d || [];
-  const KF = [[fmt(u.area, u.area < 1000 ? 1 : 0) + tx(" م²", " m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)} ${tx("م", "m")}` : "—", tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", tx("الواجهة", "Facing")], [u.front ? `${u.front} ${tx("م", "m")}` : "—", tx("الشارع الرئيسي", "Main street")]];
-  const cw = (Wc - 2 * M) / 4; KF.forEach((k, i) => { const cx0 = ar ? Wc - M - cw * i - cw / 2 : M + cw * i + cw / 2; T(k[0], cx0, 1060, 34, 600, "#EBEFF6", "center"); T(k[1], cx0, 1100, 22, 500, "#A8B2B6", "center") });
-  c.fillStyle = "#ffffff1f"; c.fillRect(M, 1134, Wc - 2 * M, 1);
-  /* streets + nearby, two columns */
-  const colA = ar ? Wc - M : M, colB = ar ? Wc / 2 - 20 : Wc / 2 + 20;
-  T(tx("الشوارع المحيطة", "Streets around it"), colA, 1184, 24, 700, "#7fb3b9");
-  let y = 1226; (x.s || []).slice(0, 5).forEach(sq => { const nm = sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street"); T(`${nm} ${sq[1] ? sq[1] + tx(" م", " m") : ""} · ${FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""}`, colA, y, 25, 500); y += 38 });
-  if (u.corner) { T(tx("قطعة زاوية", "Corner plot"), colA, y, 25, 600, "#c9b78f"); y += 38 }
-  T(tx("بالقرب (بخط مستقيم)", "Nearby (straight line)"), colB, 1184, 24, 700, "#7fb3b9");
+  const d = x.d || [], KF = [[fmt(u.area, u.area < 1000 ? 1 : 0), tx("م²", "m²"), tx("المساحة", "Area")], [d[0] && d[1] ? `${fmt(d[0], 1)} × ${fmt(d[1], 1)}` : "—", tx("م", "m"), tx("الأبعاد", "Dimensions")], [u.face ? FACEN[u.face][ar ? 1 : 0] : "—", "", tx("الواجهة", "Facing")], [u.front ? String(u.front) : "—", u.front ? tx("م", "m") : "", tx("الشارع الرئيسي", "Main street")]];
+  const gap = 16, tw = (Wc - 2 * M - 3 * gap) / 4, ty = 612;
+  KF.forEach((k, i) => { const X = ar ? Wc - M - (i + 1) * tw - i * gap : M + i * (tw + gap); RR(X, ty, tw, 150, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.10)"); const cx0 = X + tw / 2;
+    c.font = `600 38px ${font}`; let s = 38; while (c.measureText(k[0] + (k[1] ? " " + k[1] : "")).width > tw - 28 && s > 24) { s -= 2; c.font = `600 ${s}px ${font}` } T(k[0] + (k[1] ? " " + k[1] : ""), cx0, ty + 72, s, 600, "#EBEFF6", "center"); T(k[2], cx0, ty + 116, 23, 500, "#8fb3c7", "center") });
+  /* plan */
+  const py = 790, ph = 500, pw = Wc - 2 * M; const ps = prims(u.n, u, 476, Math.round(476 * ph / pw));
+  c.save(); c.beginPath(); c.roundRect(M, py, pw, ph, 28); c.clip(); toCanvas(c, ps, M, py, pw / 476, font, 476, Math.round(476 * ph / pw)); c.restore(); RR(M, py, pw, ph, 28, null, "rgba(255,255,255,.14)");
+  /* streets + nearby cards */
+  const cy = 1318, ch = 330, cw = (pw - 20) / 2;
+  const card = (i, title, rows) => { const X = ar ? Wc - M - (i + 1) * cw - i * 20 : M + i * (cw + 20); RR(X, cy, cw, ch, 26, "rgba(255,255,255,.045)", "rgba(255,255,255,.09)");
+    const a = ar ? X + cw - 30 : X + 30, b = ar ? X + 30 : X + cw - 30; T(title, a, cy + 56, 26, 700, "#9fd0e0");
+    rows.slice(0, 5).forEach((r, j) => { const yy = cy + 106 + j * 48; T(r[0], a, yy, 25, 500, "#EBEFF6"); T(r[1], b, yy, 25, 600, "#cfdbe3", ar ? "left" : "right"); if (j < Math.min(rows.length, 5) - 1) { c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(X + 30, yy + 16, cw - 60, 1) } }) };
+  const SR = (x.s || []).map(sq => [`${sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street")}${sq[1] ? " " + sq[1] + tx(" م", " m") : ""}`, FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""]);
+  if (u.corner) SR.push([tx("قطعة زاوية", "Corner plot"), "✓"]);
   const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة عامة", "Public park"), school: tx("مرفق تعليمي", "School site"), health: tx("المرفق الصحي", "Health facility"), mall: tx("المجمع التجاري", "Commercial complex") };
-  y = 1226; Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).slice(0, 5).forEach(([k, m]) => { T(`${AMN[k] || k} · ${fmt(m)} ${tx("م", "m")}`, colB, y, 25, 500); y += 38 });
-  /* insights strip */
-  const L = insights(u).slice(0, 2); y = 1440; L.forEach(i => { T("• " + i[1], R_, y, 24, 500, "#EBEFF6"); y += 36 });
-  /* footer: licence line is required on every real-estate ad */
-  c.fillStyle = "#ffffff1f"; c.fillRect(M, 1520, Wc - 2 * M, 1);
-  T(tx("الرقم الموحد 920066268 · durrat.waheejsa.com", "Unified number 920066268 · durrat.waheejsa.com"), R_, 1562, 22, 600, "#EBEFF6");
-  T(tx("ترخيص الإعلان العقاري 7201245176 · رخصة فال 1200024739 · مخطط معتمد 4068", "REGA ad licence 7201245176 · FAL 1200024739 · Approved plan 4068"), R_, 1596, 18, 500, "#A8B2B6");
+  const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).map(([k, m]) => [AMN[k] || k, `${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`]);
+  card(0, tx("الشوارع المحيطة", "Streets around it"), SR); card(1, tx("الأقرب إليها", "Closest to it"), NR);
+  /* insights */
+  let y = 1708; insights(u).slice(0, 2).forEach(i => { const X = ar ? Wc - M - 14 : M + 14; c.beginPath(); c.arc(X, y - 9, 7, 0, 7); c.fillStyle = "#7fb3b9"; c.fill(); T(i[1], ar ? X - 24 : X + 24, y, 25, 500, "#dfe7ec"); y += 44 });
+  /* footer */
+  c.fillStyle = "#071521"; c.fillRect(0, 1790, Wc, 130); c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, 1790, Wc, 1);
+  T(tx("للاستفسار", "Enquiries"), S0, 1836, 22, 500, "#8fb3c7"); T("920066268", S0, 1876, 34, 700, "#EBEFF6");
+  T("durrat.waheejsa.com", E0, 1876, 26, 600, "#EBEFF6", alO); T(tx("الموقع الإلكتروني", "Website"), E0, 1836, 22, 500, "#8fb3c7", alO);
+  T(tx("ترخيص الإعلان العقاري 7201245176 · رخصة فال 1200024739 · المطوّر والمسوّق: شركة وهيج العقارية", "REGA ad licence 7201245176 · FAL 1200024739 · Developer: Waheej Real Estate"), Wc / 2, 1906, 17, 500, "#6f8ea3", "center");
   return cv;
 }
+
 /* ---------- share sheet: branded preview + image, PDF, WhatsApp, email, X, LinkedIn, link ---------- */
 function pdfFromJpeg(b64, w, h) {
   const bin = atob(b64), n = bin.length, PW = 595.28, PH = PW * h / w; const enc = new TextEncoder(); const parts = []; const offs = []; let pos = 0;
@@ -248,7 +261,7 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 #dsh .hd .lk{display:flex;align-items:center;gap:12px;flex:1}#dsh .hd .lk img{height:30px;width:auto}#dsh .hd .lk img+img{height:26px}#dsh .hd .lk i{width:1px;height:24px;background:#ffffff38}
 #dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
-#dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:2/3;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+#dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:9/16;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
 #dsh .pv .ld{position:absolute;inset:0;background:linear-gradient(90deg,#16293a,#1d3447,#16293a);background-size:200% 100%;animation:shim 1.2s linear infinite}
 #dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
@@ -268,7 +281,7 @@ async function share(u) {
   let d = document.getElementById("dsh"); if (!d) { d = document.createElement("div"); d.id = "dsh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) shClose() }); document.addEventListener("keydown", e => { if (e.key === "Escape") shClose() }) }
   const B = (k, l) => `<button class="${k}" data-k="${k}"><svg viewBox="0 0 24 24">${SHI[k]}</svg>${l}</button>`;
   d.dir = ar ? "rtl" : "ltr";
-  d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_white.png" alt="Waheej"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_h.png" alt="Waheej"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="pv"><div class="ld"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
    <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", tx("صورة البطاقة", "Card image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
    <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
