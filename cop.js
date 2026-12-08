@@ -138,7 +138,7 @@ function slots(n0){const s={plots:[],bad:[],ty:new Set(),st:new Set(),zn:"",fc:n
  return s}
 
 /* ---------- facts ---------- */
-const TYN={V:["أراضي الفلل","villa plots"],M:["الأراضي السكنية التجارية (مختلط)","mixed-use plots"],C:["الأراضي التجارية","commercial plots"],X:["أرض المجمع التجاري","the commercial complex plot"]};
+const TYN={V:["أراضي الفلل","villa plots"],M:["الأراضي السكنية التجارية","mixed-use plots"],C:["الأراضي التجارية","commercial plots"],X:["أرض المجمع التجاري","the commercial complex plot"]};
 const TYL=k=>V[k]?V[k].L[L==="ar"?1:0]:k;
 const RN={khurais:["طريق خريص","Khurais Road"],litani:["طريق الليطاني","Al-Litani Road"]};
 const AMA={mosque:"مسجد",jami:"الجامع",park:"حديقة عامة",school:"موقع تعليمي",health:"المرفق الصحي",mall:"المجمع التجاري",municipal:"الموقع البلدي"};
@@ -169,7 +169,7 @@ function arR(k){const a=U.filter(u=>!k||u.ty===k).map(u=>u.area).filter(x=>x>0);
 function useLine(k){const c=cntBy("ty",k);if(!c)return "";const [a,b]=arR(k);const ar=L==="ar";
  if(k==="X")return tr(`أرض مجمع تجاري واحدة مساحتها ${N(Math.round(b))} م²`,`one commercial complex plot of ${N(Math.round(b))} m²`);
  let most="";if(k==="V"){const v=U.filter(u=>u.ty==="V"),m=v.filter(u=>u.area>=250&&u.area<=500).length;if(m/v.length>=.5)most=tr("، وأغلبها بين 250 و500 م²",", most between 250 and 500 m²")}
- const nm={V:["أرض فلل سكنية","villa plots"],M:["أرض سكنية تجارية (مختلط)","mixed-use plots"],C:["أرض تجارية","commercial plots"]}[k];
+ const nm={V:["أرض فلل سكنية","villa plots"],M:["أرض سكني تجاري","mixed-use plots"],C:["أرض تجارية","commercial plots"]}[k];
  return tr(`${N(c)} ${nm[0]} (من ${fA(a)} إلى ${fA(b)} م²${most})`,`${N(c)} ${nm[1]} (${fA(a)} to ${fA(b)} m²${most})`)}
 function useSummary(ks){ks=(ks&&ks.length?ks:["V","M","C","X"]).filter(k=>cntBy("ty",k));return tr("في درّة الجنادرية ","Durat Al Janadriyah has ")+ks.map(useLine).join(tr("، و",", "))+"."}
 function fDesc(){const p=[];const ar=L==="ar";

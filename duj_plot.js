@@ -22,7 +22,7 @@ const AR = () => (typeof lang !== "undefined" ? lang : document.documentElement.
 const tx = (ar, en) => AR() ? ar : en;
 const fmt = (x, d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const FACEN = { N: ["North", "شمال"], NE: ["North-east", "شمال شرق"], E: ["East", "شرق"], SE: ["South-east", "جنوب شرق"], S: ["South", "جنوب"], SW: ["South-west", "جنوب غرب"], W: ["West", "غرب"], NW: ["North-west", "شمال غرب"] };
-const USE = { V: ["Villa plot", "أرض فيلا سكنية"], M: ["Mixed-use plot", "أرض سكنية تجارية (مختلط)"], C: ["Commercial plot", "أرض تجارية"], X: ["Commercial complex", "أرض مجمع تجاري"] };
+const USE = { V: ["Villa plot", "أرض فيلا سكنية"], M: ["Mixed-use plot", "أرض سكني تجاري"], C: ["Commercial plot", "أرض تجارية"], X: ["Commercial complex", "أرض مجمع تجاري"] };
 const RN = { khurais: ["Khurais Road", "طريق خريص"], litani: ["Al-Litani Road", "طريق الليطاني"] };
 
 /* ---------- geometry → primitives ---------- */
@@ -149,7 +149,7 @@ const pct = (arr, v) => { let i = 0; while (i < arr.length && arr[i] < v) i++; r
 const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : 0;
 function insights(u) {
   const st = stats(), x = u.x || {}, s = st[u.ty + u.z] || { areas: [], fronts: [] }, out = [], ph = u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2");
-  const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع المختلط", "mixed-use plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
+  const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع السكني التجاري", "mixed-use plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
   if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`من أصغر ${usePl} في ${ph}، بتكلفة أرض أقل`, `Among the smaller ${usePl} in ${ph}, a lower land outlay`)]) }
   const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${fmt(fr, 1)} م، أعرض من المعتاد (${fmt(mf, 1)} م)`, `${fmt(fr, 1)} m frontage, wider than typical (${fmt(mf, 1)} m)`)]);
   const ss = (x.s || []).filter(q => q[0] === "s"), wk = (x.s || []).filter(q => q[0] === "w");

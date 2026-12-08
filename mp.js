@@ -2,7 +2,7 @@ const T3=false;/* canvas everywhere: a huge GPU layer glitches Chrome (black til
 "use strict";
 /* Durat Al Janadriyah masterplan · canvas-drawn plot shells over deep-zoom renders */
 const TOUR_A="",TEL="920066268";window.DUJ_LU={V:"#38c2b8",M:"#f0a64a",C:"#4f8cf5",X:"#b06cf2"};
-const V={V:{ar:"فلل",en:"Villas",L:["Villa plot","أرض فيلا سكنية"],img:"use_villas"},M:{ar:"مختلط",en:"Mixed-use",L:["Mixed-use plot (residential and commercial)","أرض سكنية تجارية (مختلط)"],img:"use_apart"},C:{ar:"تجاري",en:"Commercial",L:["Commercial plot","أرض تجارية"],img:"use_comm"},X:{ar:"مجمع تجاري",en:"Complex",L:["Commercial complex plot","أرض مجمع تجاري"],img:"use_comm"}};
+const V={V:{ar:"فلل",en:"Villas",L:["Villa plot","أرض فيلا سكنية"],img:"use_villas"},M:{ar:"سكني تجاري",en:"Mixed-use",L:["Mixed-use plot (residential and commercial)","أرض سكني تجاري"],img:"use_apart"},C:{ar:"تجاري",en:"Commercial",L:["Commercial plot","أرض تجارية"],img:"use_comm"},X:{ar:"مجمع تجاري",en:"Complex",L:["Commercial complex plot","أرض مجمع تجاري"],img:"use_comm"}};
 const FACE={N:["North","الشمال"],NE:["North-east","الشمال الشرقي"],E:["East","الشرق"],SE:["South-east","الجنوب الشرقي"],S:["South","الجنوب"],SW:["South-west","الجنوب الغربي"],W:["West","الغرب"],NW:["North-west","الشمال الغربي"]};
 const ZN={P1:["Phase 1","المرحلة الأولى"],P2:["Phase 2 · coming soon","المرحلة الثانية · قريبًا"]};
 const ST={a:"#4fbf7a",r:"#f2b544",s:"#e0604f"};/* one colour code at a time: the map is coloured either by land use or by status (toggle in the bar) */let CM=(()=>{try{return localStorage.getItem("duj-cm")||"ty"}catch(e){return"ty"}})();
