@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>try{var _q=new URLSearchParams(location.search).get("lang"),_s=localStorage.getItem("duj-lang"),_l=_q==="en"||_q==="ar"?_q:_s==="en"||_s==="ar"?_s:"ar";document.documentElement.lang=_l;document.documentElement.dir=_l==="ar"?"rtl":"ltr"}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المخطط العام | درّة الجنادرية من وهيج العقارية</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="theme-color" content="#0b2131">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DURAT AL JANADRIYAH by WAHEEJ | درّة الجنادرية من وهيج العقارية"><meta property="og:title" content="Masterplan · Durat Al Janadriyah by Waheej | المخطط العام · درّة الجنادرية"><meta property="og:description" content="Explore all 2,073 plots on the interactive masterplan: area, streets, facing and what is nearby. استكشف قطع درّة الجنادرية على المخطط التفاعلي."><meta property="og:image" content="https://osamahhassan0000-eng.github.io/durrat-aljanadriyah"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://osamahhassan0000-eng.github.io/durrat-aljanadriyah">
+<meta name="description" content="المخطط العام التفاعلي لدرّة الجنادرية: اختر قطعتك واطّلع على مساحتها وأبعادها والشوارع المحيطة بها وواجهتها.">
+<meta name="theme-color" content="#0a1c2a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="mp/units.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="a.css?v=d10">
+<style>
+html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#map{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#11334a}
+#map.drag{cursor:grabbing}#map.hot{cursor:pointer}
+#world{position:absolute;left:0;top:0;width:8000px;height:4500px;transform-origin:0 0}
+#world{visibility:hidden;width:1px!important;height:1px!important;overflow:hidden}
+#world img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#base,#base2{left:0;top:0;width:8000px;height:4500px;transition:opacity .5s}
+#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins{position:absolute;inset:0;pointer-events:none}
+.am{position:absolute;left:0;top:0;pointer-events:auto;transition:opacity .3s}
+.am .dot{transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0b2131d9;box-shadow:0 0 0 1.5px #d6dbde99,0 6px 16px -4px #000c;transition:transform .35s var(--swell)}
+.am .dot svg,.am .ic svg{width:15px;height:15px;stroke:#d6dbde;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.am{width:0;height:0}
+.am .hc{position:absolute;left:var(--hx,0px);bottom:var(--hb,24px);transform:translateX(-50%) translateY(8px) scale(.9);opacity:0;pointer-events:none;width:250px;padding:6px;white-space:nowrap;font-size:13px;transition:opacity .25s,transform .4s var(--swell);transform-origin:50% 100%}
+.am .hc img{width:238px;height:147px;object-fit:cover;border-radius:14px;display:block;background:#102f45}
+.am .hc .t{display:flex;align-items:center;gap:8px;padding:8px 6px 4px}
+.am .hc b{font-weight:500}
+.am .ic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#ffffff1f}
+.am:hover .dot{transform:translate(-50%,-50%) scale(1.15)}.am:hover .hc{opacity:1;transform:translateX(-50%)}
+.am .dot{border-radius:11px}
+.zl{position:absolute;left:0;top:0;width:0;height:0;white-space:nowrap;transition:opacity .8s var(--ease)}
+.zl .in{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;height:56px;padding:0 14px 0 9px;border-radius:18px;cursor:pointer;pointer-events:auto;transition:transform .45s var(--swell)}
+[dir=rtl] .zl .in{padding:0 9px 0 14px}
+.zl .in:hover{transform:translate(-50%,-50%) scale(1.05)}
+.zl .dn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.zl .dn i{width:28px;height:28px;border-radius:50%;background:#0d2638}
+.zl .tx{display:flex;flex-direction:column;line-height:1.25}
+.zl .tx b{font-size:14.5px;font-weight:500}
+.zl .tx small{font-size:12px;color:var(--ink-2)}.zl .tx .sl{color:var(--ink-3)}
+.zl .ch{width:16px;height:16px;color:var(--gold-300);opacity:.8}[dir=rtl] .zl .ch{transform:scaleX(-1)}
+#bar .zchip{background:#ffffff24}
+/* header */
+.hdr .views{position:fixed;top:72px;inset-inline-start:var(--g);display:flex;gap:2px;padding:4px}
+.hdr .views .chip{height:38px;font-size:13px;border-radius:12px}
+@media (min-width:861px){.hdr .views{top:70px;height:46px;align-items:center}}
+.search{display:flex;align-items:center;gap:6px;height:48px;padding:0 6px 0 16px;width:230px}
+[dir=rtl] .search{padding:0 16px 0 6px}
+.search input{flex:1;min-width:0;height:100%;outline:0;font-size:14px;direction:inherit}
+.search input::placeholder{color:var(--ink-3)}
+.search .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f}
+
+/* bottom bar */
+#bar{position:fixed;z-index:40;bottom:var(--g);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;max-width:calc(100% - 2*var(--g) - 150px);overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar .sep{width:1px;height:22px;background:#ffffff26;margin:0 4px;flex:none}
+#bar .chip[aria-pressed=false]{opacity:.5}
+#bar .chip[aria-pressed=false] .dot{background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor}
+#bar .chip.tool b{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ffffff33;font-size:11px;display:grid;place-items:center}
+#bar .chip.tool b:empty{display:none}
+
+#ctrl{position:fixed;z-index:40;bottom:var(--g);inset-inline-end:var(--g);display:flex;flex-direction:column;gap:10px;align-items:center}
+#ctrl .zb{display:flex;flex-direction:column;padding:4px;border-radius:26px}
+
+/* filters panel */
+#fp{position:fixed;z-index:45;top:124px;inset-inline-start:var(--g);bottom:78px;width:320px;display:flex;flex-direction:column;transition:transform .55s var(--ease),opacity .3s}
+#fp.hide{opacity:0;pointer-events:none;transform:translateX(-24px)}
+[dir=rtl] #fp.hide{transform:translateX(24px)}
+#fp .hd{padding:18px 20px 8px;display:flex;align-items:flex-start;gap:10px}
+#fp .hd h2{margin:0;font-size:17px;font-weight:500}
+#fp .hd p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+#fp .bd{flex:1;overflow:auto;padding:0 20px 12px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+.fg{padding:12px 0;border-top:1px solid var(--rule)}
+.fg h3{margin:0 0 9px;font-size:12px;font-weight:500;color:var(--ink-3)}
+.fg .row{display:flex;flex-wrap:wrap;gap:6px}
+.fg .chip{background:#ffffff0f;height:32px;font-size:12.5px}
+.rng{position:relative;height:28px;margin:2px 6px 0}
+.rng .tr{position:absolute;left:0;right:0;top:12px;height:3px;border-radius:2px;background:#ffffff24}
+.rng .fl{position:absolute;top:12px;height:3px;border-radius:2px;background:var(--gold-300)}
+.rng input{position:absolute;left:-9px;width:calc(100% + 18px);top:0;height:28px;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;direction:ltr}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#eaedf0;box-shadow:0 2px 8px #000a;cursor:grab}
+.rng input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border:0;border-radius:50%;background:#eaedf0;box-shadow:0 2px 8px #000a}
+.rv2{direction:ltr;display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:2px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:13.5px;cursor:pointer}
+.tg input{appearance:none;-webkit-appearance:none;width:36px;height:22px;border-radius:999px;background:#ffffff24;position:relative;cursor:pointer;transition:background .2s;flex:none}
+.tg input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset .25s var(--ease)}
+.tg input:checked{background:var(--olive-600)}.tg input:checked::after{inset-inline-start:17px}
+#fp .ft{padding:12px 20px 16px;display:flex;gap:8px;border-top:1px solid var(--rule)}
+#fp .ft .btn{flex:1;height:42px}
+#list{display:flex;flex-direction:column;gap:2px}
+#list button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-align:start;font-size:13px}
+#list button:hover{background:#ffffff14}
+#list .d{width:8px;height:8px;border-radius:50%;flex:none}
+#list .p{flex:1}#list .p small{display:block;color:var(--ink-3);font-size:11.5px}
+#list .pr{font-size:12.5px;color:var(--ink-2)}
+.empty{color:var(--ink-2);font-size:13.5px;padding:8px 0}
+
+/* plot card: pops out of the plot */
+#card{position:fixed;z-index:50;left:0;top:0;width:330px;opacity:0;pointer-events:none;transform-origin:50% 100%;transition:opacity .25s}
+#card.on{opacity:1;pointer-events:auto}
+#card .wrap{transform:scale(.86) translateY(10px);transition:transform .5s var(--swell)}
+#card.on .wrap{transform:none}
+#card .tip{position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#113148e6;border-right:1px solid #ffffff22;border-bottom:1px solid #ffffff22;border-radius:0 0 3px 0}
+#card.below .tip{bottom:auto;top:-7px;transform:translateX(-50%) rotate(225deg)}
+#card .ph{position:relative;height:132px;border-radius:24px 24px 0 0;overflow:hidden}
+#card .ph img{width:100%;height:100%;object-fit:cover}
+#card .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a1c2a8c,#0a1c2a00 40%,#0a1c2a00 55%,#0a1c2ae6)}
+#card .tl{position:absolute;z-index:2;top:10px;inset-inline:10px;display:flex;gap:6px;justify-content:flex-end}
+#card .tl .ib{width:34px;height:34px}
+#card .tl .ib svg{width:16px;height:16px}
+#card .badges{position:absolute;z-index:2;bottom:10px;inset-inline-start:14px;display:flex;gap:6px}
+.pill{height:26px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500}
+.pill i{width:7px;height:7px;border-radius:50%}
+#card .ct{padding:14px 18px 4px}
+#card .ey{font-size:12px;color:var(--ink-3)}
+#card h3{margin:2px 0 0;font-weight:400;font-size:21px;line-height:1.3;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#card .price{font-size:15px;color:var(--gold-200);white-space:nowrap}
+#card .price small{font-size:11.5px;color:var(--ink-3);margin-inline-start:3px}
+.kf{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:12px 0 6px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kf div{padding:9px 2px;text-align:center}
+.kf div+div{border-inline-start:1px solid var(--rule)}
+.kf b{display:block;font-size:14px;font-weight:500;line-height:1.2}
+.kf span{font-size:10.5px;color:var(--ink-3)}
+#card .more{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-2);margin:4px 0 2px}
+#card .acts{padding:10px 14px 14px;display:flex;flex-direction:column;gap:7px}
+#card .acts .r{display:flex;gap:7px}
+#card .acts .r .btn{flex:1;height:38px;font-size:13px;padding:0 10px}
+#card .acts .btn.big{height:44px}
+
+/* compare tray & modal */
+#tray{position:fixed;z-index:46;left:50%;bottom:calc(var(--g) + 62px);transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;padding:5px;transition:transform .45s var(--ease),opacity .3s}
+#tray.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#tray .t{font-size:13px;padding:0 10px}
+#tray .c{height:32px;padding:0 4px 0 11px;display:flex;align-items:center;gap:2px;border-radius:999px;background:#ffffff1a;font-size:12.5px}
+[dir=rtl] #tray .c{padding:0 11px 0 4px}
+#tray .c button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+#tray .btn{height:36px;font-size:13px;padding:0 16px}
+#modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:#061119a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#modal.on{opacity:1;visibility:visible;transition:opacity .3s}
+#modal .box{width:min(820px,100%);max-height:min(88svh,900px);display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px) scale(.98);transition:transform .5s var(--swell)}
+#modal.on .box{transform:none}
+#modal .mh{display:flex;align-items:center;gap:10px;padding:16px 18px 8px 22px}
+[dir=rtl] #modal .mh{padding:16px 22px 8px 18px}
+#modal .mh h3{flex:1;margin:0;font-weight:400;font-size:19px}
+#modal .mb{overflow:auto;padding:4px 22px 22px;-webkit-user-select:text;user-select:text}
+table.cmpT{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cmpT th,table.cmpT td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:start;vertical-align:top}
+table.cmpT th{color:var(--ink-3);font-weight:400;font-size:12.5px;width:140px}
+table.cmpT thead td{font-size:16px}
+table.cmpT thead td small{display:block;font-size:12px;color:var(--ink-3)}
+table.cmpT img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:8px}
+table.cmpT td.best{color:var(--gold-200)}
+.svl{display:flex;flex-direction:column;gap:6px}
+.svl .it{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:#ffffff0d}
+.svl .it img{width:80px;height:52px;object-fit:cover;border-radius:10px}
+.svl .go{flex:1;text-align:start;display:flex;align-items:center;gap:12px;font-size:14px}
+.svl .go small{display:block;color:var(--ink-3);font-size:12px}
+.svf{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.svf .btn{flex:1;min-width:150px}.svf .btn svg{width:16px;height:16px}.svf .btn[disabled]{opacity:.65;cursor:default}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{font-size:12.5px;color:var(--ink-2)}
+.form input{width:100%;height:46px;border-radius:14px;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff24;padding:0 14px;outline:0;font-size:15px;margin-top:5px;-webkit-user-select:text;user-select:text}
+.form input:focus{box-shadow:inset 0 0 0 1px var(--gold-300)}
+.form .row{display:flex;gap:6px;flex-wrap:wrap}
+.form .row .chip{background:#ffffff10}
+.form .err{color:#ffb4a0;font-size:13px;margin:0}
+.form .acts{display:flex;gap:8px;flex-wrap:wrap}.form .acts .btn{flex:1}
+
+#sug{position:absolute;top:56px;inset-inline:0;min-width:260px;padding:8px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .3s var(--ease);z-index:70}
+#sug.on{opacity:1;pointer-events:auto;transform:none}
+#sug .sh{font-size:11.5px;color:var(--ink-3);padding:4px 10px 6px}
+#sug button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:12px;text-align:start;font-size:13px}
+#sug button:hover{background:#ffffff17}
+#sug i{width:8px;height:8px;border-radius:50%;flex:none}
+#sug b{font-weight:500;min-width:38px}#sug span{flex:1;color:var(--ink-2)}#sug small{color:var(--gold-200)}
+#hint{position:fixed;z-index:55;top:80px;left:50%;transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 16px;font-size:14px;transition:opacity .3s,transform .45s var(--swell)}
+[dir=rtl] #hint{padding:0 16px 0 6px}
+#hint.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#hint>svg{color:var(--gold-300)}
+#card .wrap{transform:scale(.6) translateY(40px);opacity:0;transition:transform .6s cubic-bezier(.2,1.3,.3,1),opacity .3s}
+#card.on .wrap{transform:none;opacity:1}
+/* mobile */
+@media (max-width:860px){
+  #hint{top:auto;bottom:80px;max-width:calc(100% - 24px);font-size:13px}
+  .hdr .views{position:fixed;top:62px;inset-inline-start:var(--g);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+  .hdr .views .chip{height:32px;font-size:12.5px;padding:0 11px}
+  .search{width:auto;flex:1;max-width:190px;height:44px}
+  #bar{left:auto;inset-inline-start:var(--g);transform:none;max-width:calc(100% - 2*var(--g) - 66px)}
+  #ctrl{bottom:calc(var(--g) + 2px)}
+  #ctrl .cmp{width:54px;height:54px}#ctrl .cmp svg.dial{width:48px;height:48px}
+  #fp{top:auto;bottom:0;inset-inline:0;width:auto;max-height:78svh;border-radius:24px 24px 0 0}
+  #fp.hide{transform:translateY(105%)!important}
+  #card{left:0!important;top:auto!important;bottom:0;width:100%;transform:none!important}
+  #card .wrap{border-radius:24px 24px 0 0}#card .tip{display:none}
+  #card .ph{height:120px}
+  #tray{bottom:calc(var(--g) + 60px)}
+  body.sel #bar,body.sel #ctrl,body.sel #tray{opacity:0;pointer-events:none}
+  /* an open Type/Status list takes the corner: the zoom controls step out instead of sitting under it */
+  body:has(#bdMenu.on) #ctrl{opacity:0;pointer-events:none}
+}
+@media (max-width:420px){.search{max-width:140px}}
+
+@media (max-width:860px){.zl .in{height:44px;gap:8px;padding:0 10px 0 6px;border-radius:14px}[dir=rtl] .zl .in{padding:0 6px 0 10px}.zl .dn{width:30px;height:30px}.zl .dn i{width:22px;height:22px}.zl .tx b{font-size:12.5px}.zl .tx small{font-size:11px}.zl .ch{width:13px;height:13px}
+ .am .dot{transform:translate(-50%,-50%) scale(.82)}}
+@media (max-width:860px){
+ :root{--g:10px}
+ .hdr{top:8px!important;gap:6px}
+ .hdr .home.lock{height:38px!important;padding:0 10px!important;gap:7px!important}.hdr .home.lock .logo{width:36px!important;height:25px!important}.hdr .home.lock .by{height:6.5px!important;padding-inline-start:7px!important}
+ .search{height:38px!important;width:38px!important;max-width:none!important;flex:none!important;padding:0 3px!important;justify-content:center;transition:width .35s var(--ease)}
+ .search input{width:0;min-width:0;padding:0;opacity:0;transition:opacity .2s}
+ .search.open{width:min(170px,42vw)!important;padding:0 3px 0 12px!important}[dir=rtl] .search.open{padding:0 12px 0 3px!important}.search.open input{flex:1;width:auto;opacity:1}
+ .search .go{width:32px;height:32px}
+ .lang{height:38px!important;padding:3px!important}.lang .chip{height:32px!important;padding:0 9px!important;font-size:11.5px!important}
+ .hdr .views{top:54px!important;padding:3px!important;height:auto!important}.hdr .views .chip{height:28px!important;font-size:11.5px!important;padding:0 9px!important;border-radius:9px!important}
+ #bar{padding:3px!important;bottom:10px!important;border-radius:14px}#bar .chip{height:30px!important;font-size:12px!important;padding:0 9px!important;border-radius:10px!important;gap:5px}#bar .chip small{font-size:10.5px}#bar .sep{height:16px;margin:0 2px}#bar .chip .dot{width:7px;height:7px}
+ #ctrl{gap:6px!important;bottom:10px!important}#ctrl .cmp{width:40px!important;height:40px!important}#ctrl .cmp svg.dial{width:36px!important;height:36px!important}
+ #ctrl .zb{padding:2px!important;border-radius:14px!important}#ctrl .zb .ib{width:34px;height:34px}#ctrl .zb .ib svg{width:15px;height:15px}#fsB{display:none!important}
+ #bar{max-width:calc(100% - 2*var(--g) - 52px)!important}
+ .zl .in{height:34px!important;gap:6px!important;padding:0 10px 0 4px!important;border-radius:12px!important}[dir=rtl] .zl .in{padding:0 4px 0 10px!important}
+ .zl .dn{width:26px!important;height:26px!important}.zl .dn i{width:19px!important;height:19px!important}.zl .tx b{font-size:11.5px!important}.zl .tx small{font-size:10px!important}.zl .ch{display:none}
+ .am .dot{transform:translate(-50%,-50%) scale(.72)!important}
+ .pwc{display:none!important}
+}
+#zsw{position:fixed;z-index:65;top:128px;inset-inline-start:var(--g);display:flex;gap:2px;padding:4px;border-radius:14px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+#zsw.on{opacity:1;transform:none;pointer-events:auto}
+@media (max-width:860px){body:has(#fp:not(.hide)) #zsw{opacity:0!important;pointer-events:none!important;visibility:hidden!important}}
+body:has(#modal.on) #zsw,body.sel #zsw{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+#zsw .chip{height:32px;border-radius:10px;font-size:12.5px}
+@media (max-width:860px){#zsw{top:92px;padding:3px}#zsw .chip{height:28px;font-size:11.5px;padding:0 10px}
+ #bar{background:#102f45d9!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}#bar::before,#bar::after{display:none}}
+@media (min-width:861px){
+ #fp{transform-origin:var(--tx,50%) 100%}
+ #fp.hide,[dir=rtl] #fp.hide{transform:translateY(10px) scale(.97)!important}
+ #fp::before{border-radius:inherit}
+ #fp .tip{display:block;position:absolute;left:var(--tx,50%);bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#0e283bf2;border-right:1px solid #ffffff22;border-bottom:1px solid #ffffff22;border-radius:0 0 3px 0;z-index:2}
+ #fOpen.on{background:#ffffff2b;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #ffffff26}
+}
+#fp .tip{display:none}
+#card{visibility:hidden;transition:opacity .25s,visibility 0s .3s}#card.on{visibility:visible;transition:opacity .25s}
+#fp.hide{visibility:hidden;transition:transform .55s var(--ease),opacity .3s,visibility 0s .4s}
+#zsw{visibility:hidden;transition:opacity .3s,transform .4s var(--ease),visibility 0s .3s}#zsw.on{visibility:visible;transition:opacity .3s,transform .4s var(--ease)}
+.am .hc{visibility:hidden}.am:hover .hc{visibility:visible}
+#tray:not(.on){visibility:hidden}#hint:not(.on){visibility:hidden}
+/* villa card v3 */
+#card{width:340px}
+#card .ph{height:178px;border-radius:22px 22px 0 0}
+#card .ph::after{background:linear-gradient(180deg,#0a1c2a8c 0%,#0a1c2a00 34%,#0a1c2a00 48%,#0a1c2af2 100%)!important}
+#card .tl{top:10px;inset-inline:10px;align-items:center}
+#card .tl .sp{flex:1}
+#card .tl .badges{position:static;display:flex;gap:6px}
+#card .tl .ib{width:32px;height:32px;border-radius:10px}
+#card .ov{position:absolute;z-index:2;inset-inline:16px;bottom:12px}
+#card .ov .ey{font-size:11.5px;color:#eaedf0c0;letter-spacing:.02em}
+#card .ov h3{margin:2px 0 0;font-size:22px;font-weight:400;line-height:1.2;display:block}
+#card .ct{padding:12px 16px 2px}
+#card .pr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+#card .price{font-size:20px;color:var(--gold-200);font-weight:400}
+#card .price small{font-size:12px}
+#card .pr .st{font-size:11.5px;color:var(--ink-3)}
+#card .kf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;border:0}
+#card .kf div{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:#bcc4ca0d;box-shadow:inset 0 0 0 1px #bcc4ca1c;text-align:start}
+#card .kf div+div{border:0}
+#card .kf svg{width:16px;height:16px;flex:none;stroke:var(--gold-300);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#card .kf b{font-size:14px;font-weight:500;line-height:1.2;white-space:nowrap}
+#card .kf span{display:block;font-size:10.5px;color:var(--ink-3);line-height:1.25}
+#card .more{gap:5px;margin:0 0 2px}
+#card .more>span{gap:4px;height:24px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;background:#ffffff0c;font-size:11px;color:var(--ink-2)}
+#card .acts{padding:10px 16px 16px}
+#card .pill{height:24px;font-size:11.5px}
+@media (max-width:860px){#card{width:100%!important}#card .ph{height:150px}#card .ov h3{font-size:20px}}
+#fp .ft .btn.ic{flex:none;width:42px;padding:0}
+/* active filter factors stand out */
+#fp .row .chip[aria-pressed=true]:not([data-z=""]){background:linear-gradient(180deg,#b5c1ca,#8696a1)!important;color:#0b2131!important;font-weight:600;box-shadow:0 6px 16px -8px #000c,inset 0 1px 0 #ffffff80!important}
+#fp .row .chip[aria-pressed=true][data-z=""]{background:#ffffff1f!important}
+#fp .fg.act>h3,#fp .tg.act>span{color:var(--gold-300)!important}
+#fp .fg.act>h3::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold-300);margin-inline-start:8px;vertical-align:middle}
+#fp .fg.act .rv2{color:var(--gold-200);font-weight:600}
+#fp .tg{transition:background .25s,box-shadow .25s}#fp .tg.act{background:#bcc4ca14;border-radius:12px;box-shadow:inset 0 0 0 1px #bcc4ca40;padding-inline:12px;margin-inline:-12px}
+#fp .fg.act>h3{color:var(--gold-300)!important}
+#fShare{transition:opacity .25s,width .3s,margin .3s}
+#fShare.off{opacity:0;pointer-events:none;width:0!important;margin:0 -4px;overflow:hidden;border:0}
+#card.side .tip{display:none}
+@media (max-height:780px) and (min-width:861px){#card .ph{height:136px}#card .kf div{padding:6px 9px}#card .acts{padding:8px 16px 12px}#card .acts .btn.big{height:40px}#card .acts .r .btn{height:34px}}
+/* 360 points */
+.px{position:absolute;left:0;top:0;width:0;height:0;z-index:4;transition:opacity .3s}
+.px .st{position:absolute;left:0;top:calc(-1 * var(--st,18px));width:1px;height:var(--st,18px);background:#b9cad6aa;pointer-events:none;transition:height .3s,top .3s}
+.px .st::after{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:6px;height:6px;border-radius:50%;background:#b9cad6}
+.px .b{position:absolute;left:0;bottom:var(--st,18px);transform:translateX(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+ background:linear-gradient(160deg,#c4d2dc,#90a1ae);box-shadow:0 0 0 3px #0b213199,0 6px 16px -6px #000c;color:#0b2131;transition:transform .3s var(--swell),background .2s,bottom .3s}
+.px .b svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.px:hover .b{transform:translateX(-50%) scale(1.12)}.px .b::before{content:"";position:absolute;inset:-10px;border-radius:50%}.px .b:active{transform:translateX(-50%) scale(.92)}
+.px .pv{position:absolute;left:0;bottom:calc(var(--st,18px) + 40px);transform:translateX(-50%) translateY(6px) scale(.94);width:200px;padding:5px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .35s var(--swell)}
+.px:hover .pv{opacity:1;visibility:visible;transform:translateX(-50%)}
+.px .pv img{width:100%;height:86px;object-fit:cover;border-radius:11px;display:block}
+.px .pv .t{padding:7px 5px 3px;line-height:1.3}.px .pv b{display:block;font-size:12.5px;font-weight:500}.px .pv small{font-size:10.5px;color:var(--ink-3)}
+@media (max-width:860px){.px .b{width:28px;height:28px}.px .b svg{width:15px;height:15px}.px .pv{display:none}}
+
+@media (max-width:860px){
+ .hdr:has(.search.open) .home,.hdr:has(.search.open) .lang{display:none!important}
+ .hdr:has(.search.open) .search.open{width:auto!important;flex:1 1 auto!important;max-width:none!important}
+ body:has(.search.open) #zsw,body:has(.search.open) #views{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+}
+#sug{z-index:90}
+/* range sliders: big touch area, instant thumbs */
+.rng{height:36px!important;margin:0 11px!important;cursor:pointer;touch-action:none}
+.rng .tr,.rng .fl{top:16px!important;height:4px!important}
+.rng .th{position:absolute;top:18px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#eaedf0;box-shadow:0 2px 10px #000a,0 0 0 0 #b9cad600;cursor:grab;transition:box-shadow .2s,transform .2s;outline:none;z-index:2}
+.rng .th::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+.rng .th:focus-visible,.rng .th.on{box-shadow:0 2px 10px #000a,0 0 0 8px #b9cad633;transform:scale(1.1)}
+.rng.drag{cursor:grabbing}.rng.drag .th.on{cursor:grabbing}
+@media (pointer:coarse){.rng .th{width:28px;height:28px;margin:-14px 0 0 -14px}}
+/* ---- villa card v4 ---- */
+#card{width:352px}
+#card .wrap{border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#102f45f2,#0b202ff5);box-shadow:0 0 0 1px #b9cad62b,0 30px 60px -24px #000e,0 8px 24px -12px #000a}
+#card .wrap::after{display:none}
+#card .ph{height:168px;border-radius:0}
+#card .ph::after{background:linear-gradient(180deg,#08172180 0%,#08172100 30%,#08172100 52%,#0b202ff7 100%)!important}
+#card .tl{top:12px;inset-inline:12px}
+#card .tl .ib{width:34px;height:34px;border-radius:50%;background:#08172173!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px #ffffff26}
+#card .tl .ib::before,#card .tl .ib::after{display:none}
+#card .tl .badges{position:static}
+#card .pno{height:34px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;letter-spacing:.04em;color:#0b2131;background:linear-gradient(160deg,#c6d5df,#92a5b3);box-shadow:0 6px 16px -6px #000c}
+#card .ov{inset-inline:20px;bottom:14px}
+#card .ov .ey{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#b9cad6;opacity:.9}
+#card .ov .ey .num{letter-spacing:.04em}
+#card .ov h3{font-size:24px;font-weight:300;letter-spacing:.005em;margin-top:3px}
+#card .ct{padding:14px 20px 0}
+#card .pr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#card .price{font-size:22px;font-weight:300;color:#e6ebee;letter-spacing:.01em}
+#card .price small{font-size:11px;letter-spacing:.12em;color:#b9cad6b3;margin-inline-start:4px}
+#card .pr .st{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;font-size:11.5px;color:#eaedf0;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1a}
+#card .pr .st i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor}
+#card .kf{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 12px;padding:12px 0;border-top:1px solid #b9cad61f!important;border-bottom:1px solid #b9cad61f!important}
+#card .kf div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 4px;background:none;box-shadow:none;border-radius:0;text-align:center}
+#card .kf div+div{border-inline-start:1px solid #b9cad614!important}
+#card .kf b{font-size:16px;font-weight:400;color:#e6ebee;white-space:nowrap}
+#card .kf b small{font-size:10px;color:#b9cad6a6;margin-inline-start:2px;font-weight:400}
+#card .kf span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#eaedf080;white-space:nowrap}
+#card .more{gap:6px;margin:0 0 2px;justify-content:center}
+#card .more>span{height:auto;padding:0;background:none;font-size:11.5px;color:#eaedf099}
+#card .more>span+span::before{content:"·";margin-inline-end:6px;color:#b9cad666}
+#card .acts{padding:14px 20px 20px;gap:8px}
+#card .acts .btn.big{height:50px;border-radius:16px;font-size:14.5px;font-weight:500;gap:10px;letter-spacing:.01em;background:linear-gradient(180deg,#c7d4de,#91a4b2);color:#0b2131;box-shadow:inset 0 1px 0 #fff9,0 14px 28px -14px #91a4b299}
+#card .acts .btn.big svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#card .acts .r .btn{height:42px;border-radius:14px;font-size:13px;box-shadow:inset 0 0 0 1px #b9cad633;color:#eaedf0}
+#card .acts .r .btn:hover{background:#b9cad614}
+#card .tip{background:#0b202f!important;border-color:#b9cad62b!important}
+#card .kf b{display:inline-flex;align-items:baseline;gap:3px}#card .kf b small{margin:0}
+#card .ph::after{background:linear-gradient(180deg,#08172180 0%,#08172100 26%,#08172133 46%,#0b202ffa 92%)!important}
+#card .ov .ey,#card .ov h3{text-shadow:0 1px 10px #000c}
+#card .acts .btn.big[aria-disabled=true]{background:#ffffff0d;color:#eaedf0b3;box-shadow:inset 0 0 0 1px #b9cad633;cursor:default}
+@media (max-width:860px){
+ #card .wrap{border-radius:26px 26px 0 0;max-height:62svh;overflow:auto}
+ #card .wrap::before{content:"";position:absolute;z-index:5;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#ffffff59}
+ #card .ph{height:124px}#card .ov h3{font-size:21px}#card .ct{padding:12px 18px 0}#card .pr{margin-bottom:10px}#card .kf{padding:10px 0;margin-bottom:8px}#card .acts{padding:12px 18px calc(16px + env(safe-area-inset-bottom))}#card .acts .btn.big{height:48px}
+}
+
+/* ---- phone/tablet layout v2: one View button, tidy bottom bar ---- */
+.ddb,.ddm{display:none}
+@media (min-width:0px){
+ .hdr .views{display:none!important}#zsw{display:none!important}
+ .ddb{display:flex;align-items:center;justify-content:center;gap:2px;height:40px;width:50px;padding:0!important;border-radius:20px;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer;isolation:isolate;flex:none;max-width:118px}
+ .ddb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .ddb svg{width:15px;height:15px;fill:none;stroke:var(--gold-300,#bcc4ca);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+ .ddb .cv{width:13px;height:13px;opacity:.7;transition:transform .3s}.ddb[aria-expanded=true] .cv{transform:rotate(180deg)}
+ .ddb.act{box-shadow:inset 0 0 0 1.5px #a8c1d399}
+ .ddm{display:block;position:fixed;z-index:95;width:min(260px,calc(100vw - 16px));padding:6px;border-radius:18px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top center;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);isolation:isolate}
+ .ddm.on{opacity:1;transform:none;pointer-events:auto}
+ .ddm .mh{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:6px 10px}
+ .ddm button{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:12px;font:inherit;font-size:13.5px;color:var(--ink);text-align:start;background:none;border:0;cursor:pointer}
+ .ddm button[aria-checked=true]{background:#ffffff14}
+ .ddm img{width:64px;height:38px;border-radius:9px;object-fit:cover;flex:none}
+ .ddm button span{flex:1}.ddm .ok{width:16px;height:16px;fill:none;stroke:#a8c1d3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .hdr .lang .chip[aria-pressed=true]{display:none!important}.hdr .lang{padding:3px!important}
+ .hdr{gap:6px!important}
+
+}
+.ddb svg{width:17px!important;height:17px!important}.ddb .cv{width:11px!important;height:11px!important}
+@media (max-width:860px){.search:not(.open){display:grid!important;place-items:center!important}.search:not(.open) input{display:none!important}.search:not(.open) .go{margin:0!important;width:40px!important;height:40px!important;display:grid!important;place-items:center!important}.search .go svg{display:block;margin:auto}}
+@media (max-width:860px){
+ /* bottom bar: full width, no scrolling */
+ #bar{inset-inline:var(--g)!important;left:var(--g)!important;right:var(--g)!important;transform:none!important;max-width:none!important;width:auto!important;justify-content:space-between;overflow:visible!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:4px!important;border-radius:16px!important;gap:2px}
+ #bar{display:grid!important;grid-template-columns:1fr auto auto;grid-template-areas:"st st st" "ty fo sv";row-gap:3px}
+ #bar .sep{display:none!important}
+ #stc{grid-area:st;justify-content:space-between}#stc .chip{flex:1;justify-content:center}
+ #tyc{grid-area:ty;display:flex!important;gap:2px}#tyc .chip{flex:1;justify-content:center}
+ #fOpen{grid-area:fo}#svOpen{grid-area:sv}
+ #ctrl{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ #svOpen span{display:none}
+ #bar .chip{height:36px!important}
+ /* map controls: above the bar, compass + show all only (pinch to zoom) */
+ #ctrl{bottom:calc(112px + env(safe-area-inset-bottom))!important;gap:8px!important}
+ #zIn,#zOut{display:none!important}
+ #ctrl .zb{padding:3px!important;border-radius:14px!important}
+ /* search: one clean circle like the other header pills */
+ .search:not(.open){width:40px!important;height:40px!important;padding:0!important;border-radius:50%!important}
+ .search:not(.open) .go{background:none!important;width:40px!important;height:40px!important}
+ .search .go svg{width:18px;height:18px}
+}
+@media (max-width:430px){#stc .chip,#tyc .chip{padding:0 6px!important;gap:5px;font-size:12px!important}#fOpen span{display:none}#fOpen{padding:0 10px!important}}
+@media (max-width:860px){body:has(.search.open) #vBtn{opacity:0;pointer-events:none}}
+@media (max-width:860px){#sug{position:fixed!important;top:calc(env(safe-area-inset-top) + 62px)!important;left:8px!important;right:8px!important;width:auto!important;min-width:0!important;max-height:min(60svh,420px);overflow:auto}body:has(.search.open) .ddb{display:none!important}}
+.am:hover,.am:focus-within,.am.on{z-index:40!important}.px:hover{z-index:41!important}
+@media (max-width:860px){.hdr:has(.search.open) .search.open{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;min-width:0!important;flex:none!important}.hdr:has(.search.open)>*:has(.search.open){flex:none!important;min-width:0!important}}
+@media (min-width:600px) and (max-width:860px){#fp{max-height:calc(100svh - 140px)!important}}
+.px .st,.px .b{transition:none!important}.pxhide{opacity:0!important;pointer-events:none!important}
+
+/* laptops/desktops up to 1500: header uses the View/Zone buttons; tidy one-row bar */
+@media (min-width:861px){
+ .ddb{width:auto!important;padding:0 12px!important;gap:7px!important;height:46px!important;border-radius:16px!important;font-size:13px}
+ .ddb span{display:inline!important}
+ #svOpen span,#fOpen span{display:none}#fOpen,#svOpen{padding:0 12px!important}
+ #bar{max-width:calc(100% - 2*var(--g) - 150px)!important}
+ .pwc{display:none!important}
+}
+@media (min-width:861px) and (max-width:1180px){#stc .chip small,#tyc .chip small{display:none}}
+/* phone turned sideways: short screens */
+@media (max-height:500px) and (orientation:landscape){
+ #bar{display:flex!important;grid-template-areas:none!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100% - 140px)!important;bottom:8px!important;padding:3px!important;overflow-x:auto!important}
+ #stc,#tyc{display:flex!important;flex:none!important}#stc .chip,#tyc .chip{flex:none!important;height:32px!important;padding:0 9px!important;font-size:12px!important}
+ #stc .chip small,#tyc .chip small{display:none}#bar .sep{display:block!important}
+ #ctrl{bottom:8px!important;gap:6px!important}#ctrl .cmp{width:40px!important;height:40px!important}
+ .hdr{top:6px!important}.ddb{height:36px!important}.hdr .home{transform:scale(.85);transform-origin:left center}
+ #card .wrap{max-height:calc(100svh - 70px)!important;overflow:auto}
+ #card{width:min(380px,48vw)!important;left:auto!important;right:8px!important;bottom:8px!important}
+ #card .wrap{border-radius:22px!important}#card .ph{height:96px!important}
+ #fp{max-height:calc(100svh - 70px)!important;width:min(420px,60vw)!important;inset-inline-start:auto!important;right:8px!important;left:auto!important;border-radius:22px!important;bottom:8px!important}
+}
+
+/* short screens (phones / small tablets sideways): drop the step trail, keep the header to one tidy row, respect the notch */
+@media (max-height:600px){
+ .hdr .steps{display:none!important}
+ .hdr .search:not(.open){width:46px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+ .hdr .search:not(.open) input{display:none!important}
+ .ddb{width:auto!important}
+}
+@supports(padding:env(safe-area-inset-left)){
+ .hdr{left:max(var(--g),env(safe-area-inset-left))!important;right:max(var(--g),env(safe-area-inset-right))!important}
+ [dir=ltr] #ctrl{margin-right:env(safe-area-inset-right)}[dir=rtl] #ctrl{margin-left:env(safe-area-inset-left)}
+ #bar{margin-bottom:env(safe-area-inset-bottom)}
+}
+.ddb{width:auto!important;padding:0 10px 0 13px!important;gap:5px!important}[dir=rtl] .ddb{padding:0 13px 0 10px!important}
+.ddb .dl{display:inline!important;font-size:13px;font-weight:500;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.ddb .dl{font-size:12px;max-width:70px}.ddb{padding:0 8px 0 10px!important}}
+/* flyover: its own button; no 360 pins on the plan */
+.px{display:none!important}
+#flyB{position:fixed;z-index:44;top:calc(14px + 56px);inset-inline-end:var(--g);display:flex;align-items:center;gap:8px;height:42px;padding:0 15px 0 12px;border-radius:15px;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;isolation:isolate}
+[dir=rtl] #flyB{padding:0 12px 0 15px}
+#flyB svg{width:18px;height:18px;fill:none;stroke:#a8c1d3;stroke-width:1.5;stroke-linejoin:round}
+@media (max-width:860px){#flyB{top:auto;bottom:calc(122px + env(safe-area-inset-bottom));inset-inline-end:auto;inset-inline-start:var(--g);height:40px}}
+@media (max-height:500px) and (orientation:landscape){#flyB{bottom:auto;top:56px;inset-inline-start:auto;inset-inline-end:var(--g)}}
+body:has(#card.on) #flyB,body:has(#fp:not(.hide)) #flyB,body:has(.search.open) #flyB{opacity:0;pointer-events:none}
+@media (max-width:430px){.hdr{gap:5px!important}.ddb{padding:0 7px 0 9px!important;gap:3px!important;height:38px!important}[dir=rtl] .ddb{padding:0 9px 0 7px!important}.ddb .dl{font-size:12px!important;max-width:74px}.ddb .cv{width:10px!important}
+ .hdr .home{flex:none;transform:scale(.9);transform-origin:center}.hdr .lang,.hdr .search:not(.open){flex:none}}
+@media (max-width:370px){.hdr .home .by,.hdr .home .sep{display:none}}
+
+/* bottom stack: tray, hint and flyover sit above the bar's real top edge, never on it */
+#tray{bottom:calc(var(--barT,70px) + 10px)!important}
+@media (max-width:860px){
+ #tray{left:var(--g)!important;right:auto;transform:translate(0,30px)!important;max-width:calc(100% - 2*var(--g) - var(--ctrlW,56px) - 10px)}
+ [dir=rtl] #tray{left:auto!important;right:var(--g)!important}
+ #tray.on{transform:none!important}
+ #hint{bottom:calc(var(--barT,70px) + 10px)!important;top:auto!important;left:var(--g)!important;transform:translate(0,14px)!important;max-width:calc(100% - 2*var(--g) - var(--ctrlW,56px) - 10px)!important;height:auto!important;min-height:44px;padding-block:6px!important;line-height:1.3}
+ [dir=rtl] #hint{left:auto!important;right:var(--g)!important}
+ #hint.on{transform:none!important}
+ body:has(#tray.on) #hint{bottom:calc(var(--barT,70px) + 18px + var(--trayH,46px))!important}
+ #flyB{bottom:calc(var(--barT,70px) + 10px)!important}
+ #tray{overflow:hidden}#tray:has(.c + .c) .t{display:none}#tray .c{flex:none}#tray .btn{flex:none;white-space:nowrap}
+ #trayC{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
+ body:has(#tray.on) #flyB,body:has(#hint.on) #flyB{opacity:0!important;pointer-events:none!important}
+}
+
+/* modal: solid backdrop that hides what's behind; bottom sheet on phones */
+#modal{background:#061119d9;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body:has(#modal.on) #card,body:has(#modal.on) #tray,body:has(#modal.on) #hint,body:has(#modal.on) #flyB{opacity:0!important;pointer-events:none!important}
+@media (max-width:860px){
+ #modal{place-items:end stretch;padding:0}
+ #modal .box{width:100%;max-height:92svh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(40px)}
+ #modal.on .box{transform:none}
+}
+
+/* register form: same design as the form inside the villa tour */
+#modal.rg .box{width:min(380px,100%);border-radius:20px}
+#modal.rg .mh{padding:18px 18px 2px}#modal.rg .mh h3{font-size:15px;font-weight:600}#modal.rg #mX{display:none}
+#modal.rg .mb{padding:6px 18px 18px}
+.rgf{display:flex;flex-direction:column;gap:10px}
+.rgf p{margin:0}.rgf .sub{font-size:12.5px;line-height:1.5;color:#eaedf0a8}.rgf .pl{font-size:12.5px;color:#b9cad6}
+.rgf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500;color:#eaedf0a8}
+.rgf input{font:inherit;font-size:15px;font-weight:500;color:#eaedf0;padding:10px 12px;border-radius:12px;border:0;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e;outline:none;width:100%;box-sizing:border-box}
+.rgf input::placeholder{color:#eaedf066}.rgf input:focus{box-shadow:inset 0 0 0 1px #b9cad6,0 0 0 3px #b9cad62e}
+.rgf .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#ffffff14;margin-top:4px}
+.rgf .seg button{flex:1;height:40px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;color:#eaedf0b3;cursor:pointer;transition:background .2s,color .2s}
+.rgf .seg button[aria-pressed=true]{background:#ffffff29;color:#eaedf0;box-shadow:inset 0 1px 0 #ffffff33}
+.rgf .err{color:#e8a598;font-size:12.5px}
+.rgf .row{display:flex;gap:10px;margin-top:14px}
+.rgf .row>button,.rgf .row>a{text-decoration:none;flex:1 1 0;height:44px;border:0;border-radius:999px;font:inherit;font-size:15px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;cursor:pointer}
+.rgf .go{background:linear-gradient(180deg,#c0cdd6,#8999a5);color:#0b2131;font-weight:500;box-shadow:inset 0 1px 0 #ffffff80,0 10px 24px -12px #000c}
+.rgf .go:hover{background:linear-gradient(180deg,#ccd8e0,#95a5b1)}
+.rgf .cl{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffff40;color:#eaedf0;font-weight:600}
+.rgf .call{align-self:center;font-size:12.5px;color:#eaedf0a8;text-decoration:none;padding:4px 8px}.rgf .call:hover{color:#eaedf0}
+@media (max-width:860px){#modal.rg .box{width:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom));border-radius:20px;padding-bottom:0}}
+
+/* practicality: 16px fields on touch (no iPhone auto-zoom, so page zoom can stay on), no double-tap delay, minimum readable size */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+button,a,.chip,[role=button]{touch-action:manipulation}
+#bar .chip small,.kf span,#card .kf span,#card .kf b small,.zl .tx small,.px .pv small,#card .ov .ey,.ddm .mh{font-size:11.5px!important}
+@media (max-width:430px){#bar .chip small{font-size:11px!important}}
+#tip{position:fixed;z-index:47;left:50%;bottom:calc(var(--barT,70px) + 14px);transform:translate(-50%,10px);display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .4s,transform .5s var(--ease);white-space:nowrap;max-width:calc(100% - 2*var(--g))}
+#tip.on{opacity:1;transform:translate(-50%,0)}#tip svg{width:20px;height:20px;color:#b9cad6;flex:none;animation:tipT 1.6s ease-in-out infinite}
+@keyframes tipT{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+body:has(#card.on) #tip,body:has(#fp:not(.hide)) #tip{opacity:0}
+body:has(#tip.on) #flyB{opacity:0!important;pointer-events:none!important}#tip.glass::after{background:#0b2131f0}
+@media (max-width:860px){#tip{left:auto;right:auto;inset-inline-start:var(--g);inset-inline-end:calc(var(--g) + var(--ctrlW,56px) + 10px);transform:translate(0,10px);white-space:normal;justify-content:center}#tip.on{transform:none}}
+
+/* shape rule: rounded squares for anything you tap, pills only for small labels, circles only for the compass dial */
+.hdr a.home.lock,#vBtn,#zBtn,#sForm,.hdr .lang.glass,.hdr .lang .chip{border-radius:14px!important}
+#sForm .go{border-radius:11px!important}
+#ctrl .zb.glass,#ctrl .zb{border-radius:16px!important}#ctrl .zb .ib{border-radius:11px!important}
+#card .tl button,#card .tl .ib{border-radius:12px!important}
+.rgf .seg{border-radius:14px}.rgf .seg button{border-radius:10px}.rgf .row>button{border-radius:14px}
+
+.rgok{align-items:center;text-align:center;padding-top:6px}.rgok>svg{width:44px;height:44px;color:#b9cad6}.rgok h4{margin:4px 0 0;font-size:16px;font-weight:600}.rgok .row{width:100%}
+table.cmpT{table-layout:fixed}
+
+/* proximity: nearby amenities on the card, nearby filter, similar available villas for sold plots */
+#card .near{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 2px}#card .near>b{font-size:11px;font-weight:500;color:var(--ink-3);margin-inline-end:2px}
+#card .near>span{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:9px;background:#b9cad614;box-shadow:inset 0 0 0 1px #b9cad62b;font-size:11.5px;color:var(--ink-1,#eaedf0)}
+#card .near em{font-style:normal;color:#b9cad6}#card .near svg.ai,#fNr svg.ai{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#fNr .chip{gap:6px}
+#card .sim{margin:8px 0 2px}#card .sim>b{display:block;font-size:11.5px;font-weight:500;color:var(--ink-3);margin-bottom:6px}
+#card .sim>div{display:flex;gap:6px;flex-wrap:wrap}#card .sim button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;border-radius:12px;border:0;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff1f;color:var(--ink-1,#eaedf0);font:inherit;font-size:14px;cursor:pointer;min-width:64px}
+#card .sim button small{font-size:11px;color:var(--ink-3)}#card .sim button:hover{background:#b9cad61f}
+
+@media (min-width:861px){#card .wrap{max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none}#card .wrap::-webkit-scrollbar{display:none}}
+
+/* kiosk QA fixes: flyover clears the language switch, card and filter panel stay between header rows and the bottom bar */
+html.kiosk #flyB{zoom:var(--kz);top:78px}
+html.kiosk #card .wrap{max-height:calc((100vh - 230px*var(--kz))/var(--kz))!important;overflow-y:auto}
+html.kiosk #fp{top:178px!important;right:100px!important;max-height:calc((100vh - 280px*var(--kz))/var(--kz))!important}
+
+/* card: nearby + similar as aligned tile rows; whole card fits on phones */
+#card .near{display:block;margin:8px 0 2px}#card .near>b{display:block;font-size:11.5px;font-weight:500;color:var(--ink-3);margin:0 0 6px}
+#card .near>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#card .near>div>span{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;height:auto!important;padding:7px 9px!important;border-radius:12px!important;background:#b9cad612!important;box-shadow:inset 0 0 0 1px #b9cad626!important;min-width:0}
+#card .near>div>span i{display:flex;align-items:center;gap:5px;font-style:normal;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#card .near>div>span em{font-size:13.5px;color:#b9cad6}
+#card .sim>div{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}#card .sim button{min-width:0!important;padding:6px 9px!important}
+#card .sim button{font-size:14px}
+@media (max-width:860px){
+ #card .wrap{max-height:calc(100svh - 160px)!important}
+ #card .ph{height:92px!important}
+ #card .ct{padding-top:10px!important}#card .pr{margin-bottom:6px!important}#card .kf{padding:8px 0!important;margin-bottom:6px!important}
+ #card .near{margin-top:6px}#card .sim{margin:8px 0 0}
+ #card .acts{padding-top:10px!important}#card .acts .btn.big{height:46px!important}
+}
+
+@media (max-width:860px){
+ #card .near>b{display:none}
+ #card .near>div>span{padding:6px 8px!important}
+ #card .sim>b{margin-bottom:5px!important;font-size:11px!important}
+ #card .sim button{flex-direction:row!important;align-items:baseline!important;justify-content:center;gap:5px!important;padding:7px 6px!important;font-size:13.5px!important}
+ #card .sim button small{font-size:11px!important}
+ #card .pr:has(#cPrice:empty){margin-bottom:2px!important}
+}
+
+@media (max-width:860px) and (max-height:700px){#card .ph{height:74px!important}#card .ov h3{font-size:19px!important}#card .kf{padding:6px 0!important}#card .acts .btn.big{height:44px!important}#card .acts{padding-top:8px!important}}
+
+#card .near>div>span em{display:inline-flex;gap:3px;align-items:baseline;white-space:nowrap}#card .near>div>span em .num{all:unset;font:inherit}
+@media (max-width:860px){#card .ov .ey{display:none!important}}
+
+/* phone portrait: one-row bottom bar — Type, Status, Filters, Starred */
+.bdd{display:none!important}
+@media (max-width:860px) and (min-height:501px){
+ #bar{grid-template-columns:1fr 1fr auto auto!important;grid-template-areas:"ty2 st2 fo sv"!important;row-gap:0!important;gap:4px!important}
+ #stc,#tyc{display:none!important}
+ .bdd{display:flex!important;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px!important;padding:0 12px!important;border-radius:12px!important;opacity:1!important}
+ #tyDd{grid-area:ty2}#stDd{grid-area:st2}
+ .bdd .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .bdd svg.i{width:17px;height:17px;flex:none}.bdd .cv{width:15px;height:15px;flex:none;fill:none;stroke:#a8c1d3;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:1;transform:rotate(180deg);transition:transform .3s}.bdd[aria-expanded=true] .cv{transform:none}
+ .bdd .dots{display:flex;gap:3px;flex:none}.bdd .dot{width:7px;height:7px;border-radius:50%;background:var(--c)}.bdd .dot.off{background:transparent;box-shadow:inset 0 0 0 1.3px var(--c);opacity:.7}
+ .bdd.act{box-shadow:inset 0 0 0 1.5px #a8c1d399!important}
+ #fOpen,#svOpen{height:42px!important;width:46px;padding:0!important;justify-content:center;border-radius:12px!important;position:relative}#fOpen span,#svOpen span{display:none!important}
+ #fOpen b,#svOpen b{position:absolute;top:3px;inset-inline-end:3px;min-width:16px!important;height:16px!important;font-size:10px!important;padding:0 4px!important;background:#a8c1d3!important;color:#102f45}
+ #ctrl{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ #bdMenu{transform-origin:bottom center;transform:translateY(6px) scale(.98);width:min(250px,calc(100vw - 16px))}#bdMenu.on{transform:none}
+ #bdMenu button{padding:10px 12px;min-height:46px}
+ #bdMenu .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+ #bdMenu .tl{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:13px;background:#b9cad61f;color:#a8c1d3;flex:none}
+ #bdMenu .num{color:var(--ink-3);font-size:12px}
+ #bdMenu .cb{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #ffffff40;display:grid;place-items:center;flex:none}#bdMenu [aria-checked=true] .cb{background:#a8c1d326;box-shadow:inset 0 0 0 1.5px #a8c1d3}
+ #bdMenu [aria-checked=false] span,#bdMenu [aria-checked=false] .num{opacity:.55}
+ #bdMenu .all{justify-content:center;color:#a8c1d3;font-size:13px;margin-top:2px;border-top:1px solid #ffffff14;border-radius:0 0 12px 12px}
+}
+
+[dir=rtl] .ddm .mh,.ddm .mh:lang(ar){letter-spacing:0!important;text-transform:none!important;font-size:12px!important}
+
+@media (min-width:861px){#card .ph{height:132px!important}}
+@media (min-width:861px){body.sel #bar,body.sel #tray{opacity:0!important;pointer-events:none!important;transition:opacity .3s}}
+
+/* filter panel: two tabs (Filters / Results) and three named groups */
+#fp .ftabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 18px 6px;padding:4px;border-radius:14px;background:#ffffff0d}
+#fp .ftabs button{height:36px;border:0;border-radius:10px;background:none;color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+#fp .ftabs button[aria-selected=true]{background:#ffffff1f;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff1a}
+#fp .ftabs b{font-weight:500;font-size:11.5px;min-width:22px;height:20px;padding:0 6px;border-radius:7px;background:#b9cad62b;color:#a8c1d3;display:inline-grid;place-items:center}
+#fp:not([data-tab=l]) [data-pane=l],#fp[data-tab=l] [data-pane=f]{display:none}
+#fp .sh{margin:14px 0 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a8c1d3cc;font-weight:500;display:flex;align-items:center;gap:10px}
+#fp .sh::after{content:"";flex:1;height:1px;background:#b9cad626}
+[dir=rtl] #fp .sh{letter-spacing:0;text-transform:none;font-size:12.5px}
+#fp .sec>.sh:first-child{margin-top:4px}
+#fp [data-pane=l] #list{margin-top:4px}
+
+/* menu map thumbnails: two sizes (laptop / desktop), no district outlines */
+@media (min-width:861px){.ddm{width:300px!important}.ddm img{width:104px!important;height:62px!important;border-radius:10px!important}}
+@media (min-width:1501px){.ddm{width:340px!important}.ddm img{width:136px!important;height:81px!important;border-radius:12px!important}}
+
+#card .acts.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card .acts.two>.r{grid-column:1/-1}
+#card .acts.two .btn.big{font-size:13px!important;padding:0 10px;gap:6px}#card .acts.two .btn.big svg{width:18px;height:18px;flex:none}
+#cTour2[aria-disabled=true]{background:#ffffff0f!important;color:var(--ink-3)!important;box-shadow:inset 0 0 0 1px #ffffff1f!important;pointer-events:none}
+
+/* no render in plot card */
+#card .ph,#card .ph[style]{height:auto!important;min-height:0!important;background:none!important;border-radius:22px 22px 0 0;padding:10px 10px 4px;display:flex;flex-direction:column;gap:6px}
+#card .ph img{display:none!important}
+#card .ph::after{display:none!important}
+#card .tl{position:static!important}
+#card .ov{position:static!important;padding:0 6px 2px}
+#card .acts .btn.sim{margin:0!important}
+@media (max-width:900px){#zFit{min-width:40px;min-height:40px}.hdr .lang .chip{min-width:36px!important;min-height:36px!important}}body.noprice .fg:has(#rPr),body.noprice #vPr{display:none!important}
+</style>
+<style id="cardAnim">/* plot card: a calm rise, no bounce, no jitter (7 Dec) */
+#card{will-change:transform,opacity;backface-visibility:hidden}
+#card .wrap{transform:translate3d(0,14px,0) scale(.96)!important;opacity:0!important;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .28s ease!important;will-change:transform,opacity}
+#card.on .wrap{transform:none!important;opacity:1!important}
+@media (max-width:860px){#card .wrap{transform:translate3d(0,100%,0)!important;opacity:1!important;transition:transform .55s cubic-bezier(.22,1,.36,1)!important}#card.on .wrap{transform:none!important}#card{transition:opacity .2s,visibility 0s .55s!important}#card.on{transition:opacity .15s!important}}
+@media (prefers-reduced-motion:reduce){#card .wrap{transition:opacity .2s!important;transform:none!important}}
+</style><style>
+#todB,#cTour,.px,[data-tour]{display:none!important}
+.zl.zp .in{cursor:pointer}.zl.zp .tx b{white-space:nowrap}
+#cMore{display:flex;flex-wrap:wrap;gap:6px 14px}#cMore .sh{flex-basis:100%;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+[lang=ar] #cMore .sh{letter-spacing:0;text-transform:none}
+#cNear .nn{display:block;margin-top:6px;font-size:10.5px;color:var(--ink-3)}
+#cPrice .ppm{font-size:12px;color:var(--ink-2)}
+#card .acts .r{margin-top:0}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div class="b"><svg viewBox="0 0 959.95376 396.49" role="img" aria-label="Durat Al Janadriyah" class="logo"> <path transform="matrix(1,0,0,-1,0,396.49)" d="M32.98172 122.77612V96.02313H39.73373C43.58072 96.02313 46.42172 97.01013 48.25772 98.97412 50.44272 101.38013 51.53671 104.83215 51.53671 109.33612 51.53671 114.44714 50.0267 118.16113 47.01175 120.48212 44.95773 122.00812 42.24673 122.77612 38.88272 122.77612H32.98172M20.72073 132.8711H40.78275C47.64371 132.8711 52.99875 131.1211 56.84573 127.6261 61.60971 123.3421 63.99271 117.3761 63.99271 109.7301 63.99271 101.81812 61.76474 95.69812 57.30374 91.37109 53.59073 87.74213 48.05972 85.9281 40.71872 85.9281H20.72073V132.8711" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M103.72403 119.95361V85.92859H92.51401V90.5166C90.37204 86.84662 86.83102 85.01062 81.89304 85.01062 77.56601 85.01062 74.30905 86.42963 72.12405 89.27362 70.59201 91.23761 69.82901 94.36359 69.82901 98.64862V119.95361H80.97604V101.79663C80.97604 98.86761 81.25803 96.98364 81.82706 96.15662 82.70206 94.80164 84.18802 94.1236 86.285 94.1236 88.86404 94.1236 90.70004 95.19659 91.79404 97.33563 92.27402 98.33862 92.51401 100.17963 92.51401 102.84259V119.95361H103.72403" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M135.72159 120.151 135.65457 110.974C134.0386 111.45398 132.50656 111.69403 131.06656 111.69403 125.38358 111.69403 122.54257 108.04401 122.54257 100.745V85.92798H111.39658V119.95398H122.14761V114.12201C123.4606 118.62 127.10959 120.87701 133.09958 120.87701 133.79862 120.87701 134.67057 120.63098 135.72159 120.151" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M160.96439 101.4657 155.85037 100.35071C153.1824 99.74268 151.41336 99.12872 150.53836 98.51471 149.66336 97.90167 149.22641 96.9837 149.22641 95.76172 149.22641 93.09369 150.73636 91.76569 153.7504 91.76569 156.28537 91.76569 158.25437 92.65668 159.6514 94.44971 160.43839 95.41467 160.85239 96.94067 160.89737 99.0437L160.96439 101.4657M172.9614 85.92871H161.61838C161.2684 87.02173 161.07138 88.09473 161.02841 89.14069 158.93137 86.3877 155.21537 85.01068 149.88242 85.01068 145.90439 85.01068 142.84439 86.06171 140.70542 88.15869 138.82437 89.99371 137.8854 92.42169 137.8854 95.43671 137.8854 99.58771 139.72037 102.51672 143.39139 104.21869 144.96537 104.91772 148.19937 105.7287 153.09439 106.64673L160.83139 108.08667V110.11969C160.74338 112.61169 159.01639 113.86072 155.65238 113.86072 153.81742 113.86072 152.47238 113.53967 151.61942 112.91071 150.7684 112.2757 150.21036 111.14972 149.94937 109.53271H139.39237C139.78739 117.09369 145.24839 120.87671 155.78336 120.87671 161.37839 120.87671 165.57437 119.86871 168.37339 117.85669 169.6824 116.8537 170.57938 115.72772 171.05936 114.47968 171.5394 113.23572 171.78238 111.34772 171.78238 108.81268 171.78238 108.37567 171.75839 107.01971 171.71537 104.7467V104.02173L171.64939 98.38672V95.30267C171.64939 94.77972 171.62741 93.94769 171.58536 92.81171V91.37073C171.58536 88.92169 172.04337 87.10773 172.9614 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M199.18613 119.95361V112.61163H191.12113V98.58459C191.12113 95.43658 192.54312 93.86261 195.38413 93.86261 197.0441 93.86261 198.35611 94.18762 199.31711 94.8446L201.2861 86.84662C199.1431 85.92859 196.01712 85.4696 191.90811 85.4696 186.83914 85.4696 183.45114 86.5636 181.7471 88.74561 181.0021 89.70563 180.52213 90.75763 180.30313 91.89362 180.08414 93.0296 179.97812 94.90863 179.97812 97.53363V112.61163H174.27115V119.95361H179.97812V127.1676L191.12113 133.00464V119.95361H199.18613" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M240.29434 103.30109 238.06436 109.66107C236.75437 113.50806 235.74832 117.03009 235.04935 120.22009 234.17435 116.8111 233.10434 113.24707 231.83737 109.53308L229.67337 103.30109H240.29434M241.27835 132.8711 258.84934 85.9281H246.12937L243.11435 94.5191H226.85434L223.83634 85.9281H211.25034L228.82035 132.8711H241.27835" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M262.45573 85.92798H273.6017V132.87097H262.45573Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M286.77824 134.11963C288.22123 134.11963 289.44627 133.6286 290.45225 132.6416 291.45524 131.6596 291.95927 130.44861 291.95927 129.00263 291.95927 127.60461 291.45524 126.4046 290.45225 125.39563 289.44627 124.39264 288.22123 123.8916 286.77824 123.8916 285.38023 123.8916 284.19023 124.39264 283.2062 125.39563 282.22123 126.4046 281.73124 127.60461 281.73124 129.00263 281.73124 130.44861 282.22123 131.6596 283.2062 132.6416 284.19023 133.6286 285.38023 134.11963 286.77824 134.11963M292.41825 119.95361V86.32361C292.41825 83.17566 292.09025 80.81665 291.43327 79.24261 289.94725 75.91864 286.1882 74.25964 280.15623 74.25964 279.0632 74.25964 277.5132 74.30164 275.50126 74.38763V83.30365C275.8962 83.35162 276.70426 83.37262 277.92924 83.37262 279.67625 83.41565 280.70323 84.02863 281.01023 85.20764 281.18424 85.77362 281.27226 87.58765 281.27226 90.65063V119.95361H292.41825" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M320.8727 101.4657 315.7587 100.35071C313.09074 99.74268 311.3217 99.12872 310.4467 98.51471 309.5717 97.90167 309.13475 96.9837 309.13475 95.76172 309.13475 93.09369 310.64469 91.76569 313.65873 91.76569 316.1937 91.76569 318.1617 92.65668 319.55973 94.44971 320.3467 95.41467 320.7607 96.94067 320.8057 99.0437L320.8727 101.4657M332.86973 85.92871H321.5267C321.17674 87.02173 320.9797 88.09473 320.93675 89.14069 318.8397 86.3877 315.1237 85.01068 309.79075 85.01068 305.8127 85.01068 302.75273 86.06171 300.61375 88.15869 298.7327 89.99371 297.79374 92.42169 297.79374 95.43671 297.79374 99.58771 299.6287 102.51672 303.2997 104.21869 304.8737 104.91772 308.1077 105.7287 313.00273 106.64673L320.73973 108.08667V110.11969C320.6517 112.61169 318.9247 113.86072 315.5607 113.86072 313.72575 113.86072 312.3807 113.53967 311.52775 112.91071 310.67674 112.2757 310.11869 111.14972 309.8577 109.53271H299.3007C299.6957 117.09369 305.1567 120.87671 315.69169 120.87671 321.2867 120.87671 325.4827 119.86871 328.2817 117.85669 329.59074 116.8537 330.4877 115.72772 330.96769 114.47968 331.44773 113.23572 331.6907 111.34772 331.6907 108.81268 331.6907 108.37567 331.66673 107.01971 331.6237 104.7467V104.02173L331.5577 98.38672V95.30267C331.5577 94.77972 331.53575 93.94769 331.49369 92.81171V91.37073C331.49369 88.92169 331.9517 87.10773 332.86973 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M349.3248 119.95361V115.43463C352.0358 119.05762 355.7518 120.87659 360.4708 120.87659 365.0168 120.87659 368.3378 119.36664 370.43778 116.35162 371.79283 114.34064 372.4708 111.2356 372.4708 107.04163V85.92859H361.25779V105.20563C361.25779 106.99359 361.0848 108.32764 360.73478 109.20264 360.03379 110.90961 358.4838 111.75763 356.0798 111.75763 353.45683 111.75763 351.6218 110.75464 350.57078 108.74359 350.00279 107.69763 349.71983 106.14459 349.71983 104.09064V85.92859H338.57383V119.95361H349.3248" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M400.6641 101.4657 395.55009 100.35071C392.8821 99.74268 391.11308 99.12872 390.23808 98.51471 389.36308 97.90167 388.92613 96.9837 388.92613 95.76172 388.92613 93.09369 390.43608 91.76569 393.4501 91.76569 395.98509 91.76569 397.9531 92.65668 399.3511 94.44971 400.1381 95.41467 400.5521 96.94067 400.59709 99.0437L400.6641 101.4657M412.6611 85.92871H401.31809C400.9681 87.02173 400.7711 88.09473 400.72813 89.14069 398.63108 86.3877 394.91508 85.01068 389.58213 85.01068 385.6041 85.01068 382.5441 86.06171 380.40513 88.15869 378.52409 89.99371 377.5851 92.42169 377.5851 95.43671 377.5851 99.58771 379.42008 102.51672 383.0911 104.21869 384.66508 104.91772 387.89909 105.7287 392.7941 106.64673L400.5311 108.08667V110.11969C400.44309 112.61169 398.7161 113.86072 395.35209 113.86072 393.51713 113.86072 392.1721 113.53967 391.31913 112.91071 390.4681 112.2757 389.91007 111.14972 389.64909 109.53271H379.09208C379.4871 117.09369 384.9481 120.87671 395.48307 120.87671 401.0781 120.87671 405.27409 119.86871 408.0731 117.85669 409.3821 116.8537 410.27909 115.72772 410.75907 114.47968 411.2391 113.23572 411.4821 111.34772 411.4821 108.81268 411.4821 108.37567 411.4581 107.01971 411.41508 104.7467V104.02173L411.3491 98.38672V95.30267C411.3491 94.77972 411.32713 93.94769 411.28507 92.81171V91.37073C411.28507 88.92169 411.74308 87.10773 412.6611 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M434.55863 112.21692C432.4166 112.21692 430.7676 111.42194 429.60966 109.8269 428.44963 108.2309 427.87266 105.98993 427.87266 103.10394 427.87266 97.11694 430.10063 94.1239 434.55863 94.1239 436.70066 94.1239 438.37364 94.91895 439.57463 96.5199 440.77763 98.10992 441.3776 100.30792 441.3776 103.10394 441.3776 105.94794 440.76664 108.17792 439.5416 109.79492 438.3176 111.41089 436.6586 112.21692 434.55863 112.21692M452.13163 132.87091V85.92792H440.9186V89.92993C438.9526 86.64893 435.8716 85.01093 431.67466 85.01093 426.77964 85.01093 422.93266 86.86792 420.13664 90.58093 417.73063 93.86292 416.52964 98.05591 416.52964 103.17291 416.52964 108.89795 418.03666 113.37494 421.0546 116.61389 423.6766 119.49493 427.01963 120.94092 431.08464 120.94092 435.32463 120.94092 438.60264 119.30292 440.9186 116.02094V132.87091H452.13163" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M484.1265 120.151 484.05949 110.974C482.4435 111.45398 480.91148 111.69403 479.47148 111.69403 473.78849 111.69403 470.94749 108.04401 470.94749 100.745V85.92798H459.80149V119.95398H470.55253V114.12201C471.8655 118.62 475.5145 120.87701 481.5045 120.87701 482.20249 120.87701 483.07548 120.63098 484.1265 120.151" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M494.15745 134.11963C495.55546 134.11963 496.75846 133.6286 497.76445 132.6416 498.76744 131.6596 499.27146 130.44861 499.27146 129.00263 499.27146 127.60461 498.76744 126.4046 497.76445 125.39563 496.75846 124.39264 495.55546 123.8916 494.15745 123.8916 492.71446 123.8916 491.50346 124.39264 490.51847 125.39563 489.53446 126.4046 489.04344 127.60461 489.04344 129.00263 489.04344 130.44861 489.53446 131.6596 490.51847 132.6416 491.50346 133.6286 492.71446 134.11963 494.15745 134.11963M488.58445 85.92865H499.73045V119.95361H488.58445Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M539.3314 119.95361 527.00637 85.6026C525.3014 80.88062 523.46646 77.77563 521.4994 76.2926 519.53347 74.80359 516.29739 74.06165 511.7974 74.06165 509.3904 74.06165 506.65843 74.32361 503.6014 74.84662L505.3704 83.69861C506.3304 83.35162 507.5764 83.1756 509.1074 83.1756 511.51139 83.1756 513.04238 83.67664 513.6964 84.68561 514.3954 85.6886 514.74539 86.80359 514.74539 88.02563 514.74539 88.28662 514.6804 88.57458 514.5504 88.8786L502.9454 119.95361H514.8114L519.53347 104.87561C520.09939 102.99658 520.7124 100.35059 521.3694 96.94061 522.24136 100.83063 522.9404 103.6106 523.46646 105.26959L527.92337 119.95361H539.3314" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M563.52566 101.4657 558.4116 100.35071C555.74368 99.74268 553.9746 99.12872 553.0996 98.51471 552.2246 97.90167 551.7876 96.9837 551.7876 95.76172 551.7876 93.09369 553.2976 91.76569 556.31167 91.76569 558.8467 91.76569 560.8157 92.65668 562.2136 94.44971 562.99966 95.41467 563.4136 96.94067 563.4586 99.0437L563.52566 101.4657M575.5226 85.92871H564.1797C563.8296 87.02173 563.6327 88.09473 563.5896 89.14069 561.4927 86.3877 557.7766 85.01068 552.4436 85.01068 548.4656 85.01068 545.40567 86.06171 543.2667 88.15869 541.3856 89.99371 540.44668 92.42169 540.44668 95.43671 540.44668 99.58771 542.2816 102.51672 545.95266 104.21869 547.5266 104.91772 550.7606 105.7287 555.65567 106.64673L563.3926 108.08667V110.11969C563.3047 112.61169 561.5786 113.86072 558.2136 113.86072 556.37869 113.86072 555.0337 113.53967 554.18069 112.91071 553.3296 112.2757 552.7716 111.14972 552.5106 109.53271H541.9536C542.34866 117.09369 547.8097 120.87671 558.3446 120.87671 563.9396 120.87671 568.1356 119.86871 570.9347 117.85669 572.2446 116.8537 573.1406 115.72772 573.6206 114.47968 574.1006 113.23572 574.3436 111.34772 574.3436 108.81268 574.3436 108.37567 574.3196 107.01971 574.2766 104.7467V104.02173L574.2107 98.38672V95.30267C574.2107 94.77972 574.1886 93.94769 574.1466 92.81171V91.37073C574.1466 88.92169 574.6046 87.10773 575.5226 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M592.3727 132.8711V115.49811C595.0377 119.08411 598.62368 120.87708 603.12368 120.87708 607.7157 120.87708 611.0797 119.34509 613.2217 116.28308 614.57669 114.27112 615.25466 111.29907 615.25466 107.36707V85.9281H604.10867V105.33411C604.10867 107.56409 603.75869 109.11707 603.0597 109.99207 602.0967 111.17108 600.65676 111.75812 598.73269 111.75812 596.2407 111.75812 594.42666 110.75507 593.29067 108.7431 592.67666 107.69812 592.3727 105.77112 592.3727 102.97607V85.9281H581.2267V132.8711H592.3727" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M54.647 268.6903C56.72501 268.6903 58.48502 267.96833 59.93301 266.5163 61.38101 265.07133 62.10703 263.3353 62.10703 261.3223 62.10703 259.3093 61.38101 257.58033 59.93301 256.13633 58.48502 254.6843 56.72501 253.96231 54.647 253.96231 52.634 253.96231 50.91702 254.6843 49.50302 256.13633 48.08603 257.58033 47.379 259.3093 47.379 261.3223 47.379 263.4043 48.08603 265.14833 49.50302 266.56233 50.91702 267.9833 52.634 268.6903 54.647 268.6903M47.47098 236.2143C45.96103 236.5903 44.54398 236.77429 43.22202 236.77429 40.45303 236.77429 38.28201 235.83731 36.71103 233.9473 35.13602 232.05731 34.34799 229.44532 34.34799 226.11029 34.34799 222.96033 35.21298 220.37934 36.94498 218.36634 38.67801 216.35334 40.92502 215.34632 43.69498 215.34632 44.767 215.34632 46.02298 215.5003 47.47098 215.8233V236.2143M37.74802 268.6903C39.82602 268.6903 41.58603 267.96833 43.03403 266.5163 44.48203 265.07133 45.20401 263.3353 45.20401 261.3223 45.20401 259.3093 44.48203 257.58033 43.03403 256.13633 41.58603 254.6843 39.82602 253.96231 37.74802 253.96231 35.73099 253.96231 34.00302 254.6843 32.55399 256.13633 31.10599 257.58033 30.384 259.3093 30.384 261.3223 30.384 263.4043 31.10599 265.14833 32.55399 266.56233 34.00302 267.9833 35.73099 268.6903 37.74802 268.6903M62.10703 250.46631V217.98932C62.10703 217.61328 62.23001 217.29834 62.48398 217.04431 62.733 216.79132 63.11002 216.66834 63.61697 216.66834H66.82498V204.4903H59.36801C56.15701 204.4903 53.23001 205.7503 50.58701 208.27033 47.50198 205.18231 43.79099 203.63733 39.44601 203.63733H39.35397 39.16599C32.86899 203.63733 27.92902 206.2503 24.341 211.4743 21.44501 215.56934 20 220.4483 20 226.11029 20 233.0333 22.20102 238.76432 26.608 243.29032 30.57199 247.38532 35.51199 249.42932 41.42801 249.42932 44.63998 249.42932 47.81699 248.76831 50.96701 247.44632L54.83499 250.46631H62.10703" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M66.16776 204.48999H83.63175V216.66797H66.16776Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M82.97073 204.48999H100.43472V216.66797H82.97073Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M99.7767 204.48999H117.24069V216.66797H99.7767Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M141.12393 200.14948C143.14096 200.14948 144.86893 199.42749 146.3179 197.97547 147.76596 196.53046 148.48795 194.76349 148.48795 192.68946 148.48795 190.67646 147.76596 188.94745 146.3179 187.49549 144.86893 186.05146 143.14096 185.32849 141.12393 185.32849 139.04996 185.32849 137.30191 186.05146 135.88394 187.49549 134.46994 188.94745 133.76395 190.67646 133.76395 192.68946 133.76395 194.76349 134.46994 196.53046 135.88394 197.97547 137.30191 199.42749 139.04996 200.14948 141.12393 200.14948M124.22495 200.14948C126.24191 200.14948 127.97092 199.42749 129.41892 197.97547 130.86692 196.53046 131.58896 194.76349 131.58896 192.68946 131.58896 190.67646 130.86692 188.94745 129.41892 187.49549 127.97092 186.05146 126.24191 185.32849 124.22495 185.32849 122.15091 185.32849 120.40292 186.05146 118.98495 187.49549 117.57193 188.94745 116.86093 190.67646 116.86093 192.68946 116.86093 194.76349 117.57193 196.53046 118.98495 197.97547 120.40292 199.42749 122.15091 200.14948 124.22495 200.14948M148.11191 247.91547V216.19947C148.11191 213.42548 147.19693 210.94446 145.37296 208.7395 142.98294 205.90448 139.95993 204.49048 136.31095 204.49048H116.57993V216.66846H132.15793C132.5339 216.66846 132.8489 216.7605 133.0989 216.95246 133.41391 217.20545 133.57193 217.55146 133.57193 217.9895V247.91547H148.11191" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M189.18161 247.91522V208.07825C189.18161 199.51923 186.41159 192.9732 180.87259 188.44025 177.66062 185.7362 173.8536 183.84619 169.4476 182.7782 167.24662 182.27124 164.7916 182.01721 162.08359 182.01721L159.62863 182.20923 153.68161 189.67023V194.6712C153.87064 194.61023 154.2156 194.54822 154.71964 194.47925 156.35562 194.17224 157.80362 194.01026 159.06363 194.01026 164.2886 194.14124 168.15659 195.4242 170.6766 197.88324 173.25461 200.46424 174.54563 204.4292 174.54563 209.77625V247.91522H189.18161" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M208.91562 248.48377C210.54862 248.85977 212.8146 249.05277 215.71164 249.05277 223.45163 249.05277 229.68265 246.62476 234.40464 241.78376 238.62259 237.44275 240.7316 231.93476 240.7316 225.25775V216.19977C240.7316 212.73474 239.47159 209.86878 236.95462 207.60974 234.68863 205.52777 232.04563 204.49079 229.02262 204.49079H199.37662V216.66779H224.8696C225.7496 216.66779 226.19065 217.10578 226.19065 217.98975V224.12879C226.19065 227.96176 225.01163 231.11277 222.64859 233.57077 220.29062 236.02176 217.22061 237.25077 213.44461 237.25077 211.49362 237.25077 209.98361 237.12076 208.91562 236.87476V248.48377" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M267.44535 272.08619V217.9892C267.44535 217.86719 267.48033 217.6742 267.54136 217.4212L267.63737 217.32917C267.82536 216.89118 268.20237 216.66822 268.77037 216.66822H272.26237V204.49018H264.61436C261.52934 204.49018 258.82536 205.58917 256.49736 207.79419 254.10337 210.1222 252.90933 212.92621 252.90933 216.19916V272.08619H267.44535" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M295.67295 268.6903C297.75096 268.6903 299.49497 267.9833 300.91294 266.56233 302.32994 265.14833 303.03697 263.4043 303.03697 261.3223 303.03697 259.3093 302.32994 257.58033 300.91294 256.13633 299.49497 254.6843 297.75096 253.96231 295.67295 253.96231 293.65995 253.96231 291.92796 254.6843 290.47898 256.13633 289.0309 257.58033 288.30894 259.3093 288.30894 261.3223 288.30894 263.3353 289.0309 265.07133 290.47898 266.5163 291.92796 267.96833 293.65995 268.6903 295.67295 268.6903M303.03697 247.91532V217.5213C303.03697 217.26734 303.06797 216.98328 303.13298 216.66834H307.75798V204.4903H304.83097L300.67796 208.8313H300.48997C298.09696 205.9353 295.01194 204.4903 291.23594 204.4903H271.50596V216.66834H286.61094C287.17594 216.66834 287.61698 216.86029 287.93193 217.23633 288.30894 217.55133 288.49693 217.98932 288.49693 218.55829V247.91532H303.03697" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M334.7606 200.14948C336.77763 200.14948 338.50657 199.42749 339.95457 197.97547 341.40263 196.53046 342.1246 194.76349 342.1246 192.68946 342.1246 190.67646 341.40263 188.94745 339.95457 187.49549 338.50657 186.05146 336.77763 185.32849 334.7606 185.32849 332.6866 185.32849 330.93858 186.05146 329.5206 187.49549 328.1066 188.94745 327.4006 190.67646 327.4006 192.68946 327.4006 194.76349 328.1066 196.53046 329.5206 197.97547 330.93858 199.42749 332.6866 200.14948 334.7606 200.14948M319.6556 246.31748C325.63658 248.13849 331.14158 249.05249 336.17863 249.05249 343.6696 249.05249 349.99259 246.69348 355.1556 241.96848 359.9376 237.56647 362.33158 232.18048 362.33158 225.82648V217.52045C362.33158 217.26746 362.36259 216.98346 362.4236 216.66846H365.35063V204.49048H363.46458L359.9686 208.83148H359.68858C357.3566 205.93445 354.3066 204.49048 350.5306 204.49048H307.1016V216.66846H346.37358C347.2576 216.66846 347.6956 217.10645 347.6956 217.9895V224.22046C347.6956 227.80847 346.2656 230.78147 343.4006 233.14048 340.53459 235.50748 336.9656 236.68247 332.6866 236.68247 329.15959 236.68247 324.81858 236.02149 319.6556 234.70047V246.31748" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M364.59373 204.48999H382.0577V216.66797H364.59373Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M381.40074 204.48999H398.86473V216.66797H381.40074Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M429.73503 272.08619V216.19916C429.73503 213.42621 428.85105 210.94422 427.092 208.7392 424.699 205.90418 421.64903 204.49018 417.934 204.49018H398.204V216.66822H413.78105C414.158 216.66822 414.473 216.7602 414.72203 216.95221 415.03703 217.20618 415.19505 217.55121 415.19505 217.9892V272.08619H429.73503" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M457.3019 272.08619V208.07819L449.94194 202.1322H442.7659V272.08619H457.3019" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M521.0292 268.6903C523.04226 268.6903 524.7742 267.96833 526.22317 266.5163 527.66726 265.07133 528.3932 263.3353 528.3932 261.3223 528.3932 259.3093 527.66726 257.58033 526.22317 256.13633 524.7742 254.6843 523.04226 253.96231 521.0292 253.96231 518.9512 253.96231 517.20718 254.6843 515.7892 256.13633 514.3722 257.58033 513.66519 259.3093 513.66519 261.3223 513.66519 263.4043 514.3722 265.14833 515.7892 266.56233 517.20718 267.9833 518.9512 268.6903 521.0292 268.6903M513.85317 236.2143C512.0902 236.71332 510.64524 236.96732 509.51219 236.96732 506.86924 236.96732 504.7252 235.9603 503.09324 233.9473 501.45323 231.9343 500.6382 229.22232 500.6382 225.8263 500.6382 222.7453 501.29924 220.3023 502.6202 218.51233 503.94224 216.7143 505.67124 215.8233 507.8102 215.8233 509.63523 215.8233 511.1492 216.4143 512.34329 217.61328 513.3502 218.68134 513.85317 219.94129 513.85317 221.39331V236.2143M504.13023 268.6903C506.14323 268.6903 507.8762 267.96833 509.3242 266.5163 510.76823 265.07133 511.49424 263.3353 511.49424 261.3223 511.49424 259.3093 510.76823 257.58033 509.3242 256.13633 507.8762 254.6843 506.14323 253.96231 504.13023 253.96231 502.05223 253.96231 500.3082 254.6843 498.89024 256.13633 497.47319 257.58033 496.7662 259.3093 496.7662 261.3223 496.7662 263.4043 497.47319 265.14833 498.89024 266.56233 500.3082 267.9833 502.05223 268.6903 504.13023 268.6903M528.3932 250.46631V221.29334C528.3932 215.5003 526.18826 210.97528 521.78628 207.70233 518.19827 204.9903 513.5382 203.63733 507.8102 203.63733 500.2582 203.63733 494.4382 206.38031 490.3472 211.85132 487.7042 215.8233 486.38224 220.41028 486.38224 225.64234 486.38224 232.68732 488.74119 238.5423 493.4622 243.1983 497.67619 247.35431 502.7742 249.42932 508.75523 249.42932 511.84019 249.42932 514.67129 248.7373 517.2532 247.35431L521.21719 250.46631H528.3932" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M563.7086 247.91522V208.07825C563.7086 199.51923 560.9386 192.9732 555.39968 188.44025 552.1876 185.7362 548.3806 183.84619 543.9746 182.7782 541.7737 182.27124 539.3186 182.01721 536.6106 182.01721L534.15567 182.20923 528.2086 189.67023V194.6712C528.3977 194.61023 528.7427 194.54822 529.2467 194.47925 530.8827 194.17224 532.3307 194.01026 533.5907 194.01026 538.8157 194.14124 542.6836 195.4242 545.2036 197.88324 547.7816 200.46424 549.07266 204.4292 549.07266 209.77625V247.91522H563.7086" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M583.43887 248.48377C585.0719 248.85977 587.3379 249.05277 590.23489 249.05277 597.97488 249.05277 604.2058 246.62476 608.92788 241.78376 613.1459 237.44275 615.2549 231.93476 615.2549 225.25775V216.19977C615.2549 212.73474 613.9949 209.86878 611.4778 207.60974 609.2118 205.52777 606.56887 204.49079 603.5459 204.49079H573.8999V216.66779H599.3928C600.2728 216.66779 600.71389 217.10578 600.71389 217.98975V224.12879C600.71389 227.96176 599.5348 231.11277 597.17288 233.57077 594.81387 236.02176 591.7439 237.25077 587.9679 237.25077 586.01687 237.25077 584.50686 237.12076 583.43887 236.87476V248.48377" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M798.86807 178.01172 807.557 169.3227 816.2461 178.01172 807.557 186.70075 798.86807 178.01172" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M859.2157 228.00702H871.1487V239.94H859.2157Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M871.4087 240.18604H883.3417V252.11902H871.4087Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M732.4896 101.10999H744.4226V113.04297H732.4896Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M744.71267 113.34399H756.6456V125.27696H744.71267Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M859.2117 113.34399H871.14468V125.27696H859.2117Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M871.4297 101.08997H883.3627V113.02301H871.4297Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M732.51077 240.086H744.4437V252.01898H732.51077Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M744.71267 227.84302H756.6456V239.776H744.71267Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M898.7168 173.07398 893.9518 177.83795 893.78176 178.013 898.7168 182.95197 903.65579 178.013 898.7168 173.07398M807.0398 108.04895 806.86477 108.22296 806.6898 108.04895 736.9038 177.83399 737.07876 178.013 737.0748 178.01697 806.86087 247.80298 806.86477 247.79898 806.8688 247.80298 876.6548 178.01697 876.65078 178.013 876.82986 177.83399 807.0398 108.04895M811.80776 86.16095 806.86477 81.22198 801.9258 86.16095 806.6898 90.92596 806.86477 90.75098 807.0398 90.92596 811.80776 86.16095M715.01687 173.07398 710.07778 178.013 715.01687 182.95197 719.9518 178.01697 719.77676 177.83795 719.78079 177.83399 715.01687 173.07398M801.9258 269.86097 806.86477 274.8 811.80776 269.86097 806.8688 264.92597 806.86477 264.93 806.86087 264.92597 801.9258 269.86097M885.2178 186.57697 815.43276 256.36299 828.9308 269.86097 806.86477 291.92298 784.80288 269.86097 798.3008 256.36299 728.5148 186.57697 715.01687 200.07495 692.95486 178.013 715.01687 155.94696 728.3408 169.27497 798.13076 99.48499 784.80288 86.16095 806.86477 64.099 828.9308 86.16095 815.6028 99.48895 885.3888 169.27497 898.7168 155.94696 920.7788 178.013 898.7168 200.07495 885.2178 186.57697" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M685.49368 31.70502H928.2357V334.367H685.49368ZM673.7927 20H939.95376V346.07203H673.7927Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M914.7494 346.909 917.7744 352.148 920.79946 346.909H914.7494M877.78237 346.909 880.8074 352.148 883.8324 346.909H877.78237M840.8154 346.909 843.84048 352.148 846.86538 346.909H840.8154M803.8474 346.909 806.8734 352.148 809.89846 346.909H803.8474M766.8804 346.909 769.9054 352.148 772.9314 346.909H766.8804M729.91348 346.909 732.93838 352.148 735.9634 346.909H729.91348M692.9464 346.909 695.97146 352.148 698.99636 346.909H692.9464M932.56338 353.22599V360.62H925.16836V368.014H921.46939V376.49H914.07937V368.014H910.3804V360.62H902.98648V353.22599H895.59646V360.62H888.2014V368.014H884.50247V376.49H877.1124V368.014H873.41348V360.62H866.01846V353.22599H858.6284V360.62H851.2344V368.014H847.5394V376.49H840.1454V368.014H836.4464V360.62H829.0554V353.22599H821.6614V360.62H814.26736V368.014H810.5724V376.49H803.17739V368.014H799.4784V360.62H792.0884V353.22599H784.69448V360.62H777.3004V368.014H773.60537V376.49H766.2103V368.014H762.51138V360.62H755.12136V353.22599H747.7274V360.62H740.3324V368.014H736.6373V376.49H729.2434V368.014H725.54837V360.62H718.1544V353.22599H710.7594V360.62H703.36538V368.014H699.6704V376.49H692.27639V368.014H688.5814V360.62H681.1874V353.22599H673.79238V345.835H939.95339V353.22599H932.56338" fill="currentColor"/> </svg> <img class="by" src="img/waheej_h.png" alt="by Waheej"><div class="bar"><i></i></div></div></div>
+
+<div id="map" role="application">
+  <div id="world"><img id="base" alt="" draggable="false"><img id="base2" alt="" draggable="false" style="opacity:0"><div id="tiles"></div></div>
+  <canvas id="cv"></canvas>
+  <div id="pins"></div>
+</div>
+
+<header class="hdr">
+  <a class="home lock glass dark hov" href="./" aria-label="Durat Al Janadriyah by Waheej"><svg viewBox="0 0 959.95376 396.49" role="img" aria-label="Durat Al Janadriyah" class="logo"> <path transform="matrix(1,0,0,-1,0,396.49)" d="M32.98172 122.77612V96.02313H39.73373C43.58072 96.02313 46.42172 97.01013 48.25772 98.97412 50.44272 101.38013 51.53671 104.83215 51.53671 109.33612 51.53671 114.44714 50.0267 118.16113 47.01175 120.48212 44.95773 122.00812 42.24673 122.77612 38.88272 122.77612H32.98172M20.72073 132.8711H40.78275C47.64371 132.8711 52.99875 131.1211 56.84573 127.6261 61.60971 123.3421 63.99271 117.3761 63.99271 109.7301 63.99271 101.81812 61.76474 95.69812 57.30374 91.37109 53.59073 87.74213 48.05972 85.9281 40.71872 85.9281H20.72073V132.8711" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M103.72403 119.95361V85.92859H92.51401V90.5166C90.37204 86.84662 86.83102 85.01062 81.89304 85.01062 77.56601 85.01062 74.30905 86.42963 72.12405 89.27362 70.59201 91.23761 69.82901 94.36359 69.82901 98.64862V119.95361H80.97604V101.79663C80.97604 98.86761 81.25803 96.98364 81.82706 96.15662 82.70206 94.80164 84.18802 94.1236 86.285 94.1236 88.86404 94.1236 90.70004 95.19659 91.79404 97.33563 92.27402 98.33862 92.51401 100.17963 92.51401 102.84259V119.95361H103.72403" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M135.72159 120.151 135.65457 110.974C134.0386 111.45398 132.50656 111.69403 131.06656 111.69403 125.38358 111.69403 122.54257 108.04401 122.54257 100.745V85.92798H111.39658V119.95398H122.14761V114.12201C123.4606 118.62 127.10959 120.87701 133.09958 120.87701 133.79862 120.87701 134.67057 120.63098 135.72159 120.151" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M160.96439 101.4657 155.85037 100.35071C153.1824 99.74268 151.41336 99.12872 150.53836 98.51471 149.66336 97.90167 149.22641 96.9837 149.22641 95.76172 149.22641 93.09369 150.73636 91.76569 153.7504 91.76569 156.28537 91.76569 158.25437 92.65668 159.6514 94.44971 160.43839 95.41467 160.85239 96.94067 160.89737 99.0437L160.96439 101.4657M172.9614 85.92871H161.61838C161.2684 87.02173 161.07138 88.09473 161.02841 89.14069 158.93137 86.3877 155.21537 85.01068 149.88242 85.01068 145.90439 85.01068 142.84439 86.06171 140.70542 88.15869 138.82437 89.99371 137.8854 92.42169 137.8854 95.43671 137.8854 99.58771 139.72037 102.51672 143.39139 104.21869 144.96537 104.91772 148.19937 105.7287 153.09439 106.64673L160.83139 108.08667V110.11969C160.74338 112.61169 159.01639 113.86072 155.65238 113.86072 153.81742 113.86072 152.47238 113.53967 151.61942 112.91071 150.7684 112.2757 150.21036 111.14972 149.94937 109.53271H139.39237C139.78739 117.09369 145.24839 120.87671 155.78336 120.87671 161.37839 120.87671 165.57437 119.86871 168.37339 117.85669 169.6824 116.8537 170.57938 115.72772 171.05936 114.47968 171.5394 113.23572 171.78238 111.34772 171.78238 108.81268 171.78238 108.37567 171.75839 107.01971 171.71537 104.7467V104.02173L171.64939 98.38672V95.30267C171.64939 94.77972 171.62741 93.94769 171.58536 92.81171V91.37073C171.58536 88.92169 172.04337 87.10773 172.9614 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M199.18613 119.95361V112.61163H191.12113V98.58459C191.12113 95.43658 192.54312 93.86261 195.38413 93.86261 197.0441 93.86261 198.35611 94.18762 199.31711 94.8446L201.2861 86.84662C199.1431 85.92859 196.01712 85.4696 191.90811 85.4696 186.83914 85.4696 183.45114 86.5636 181.7471 88.74561 181.0021 89.70563 180.52213 90.75763 180.30313 91.89362 180.08414 93.0296 179.97812 94.90863 179.97812 97.53363V112.61163H174.27115V119.95361H179.97812V127.1676L191.12113 133.00464V119.95361H199.18613" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M240.29434 103.30109 238.06436 109.66107C236.75437 113.50806 235.74832 117.03009 235.04935 120.22009 234.17435 116.8111 233.10434 113.24707 231.83737 109.53308L229.67337 103.30109H240.29434M241.27835 132.8711 258.84934 85.9281H246.12937L243.11435 94.5191H226.85434L223.83634 85.9281H211.25034L228.82035 132.8711H241.27835" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M262.45573 85.92798H273.6017V132.87097H262.45573Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M286.77824 134.11963C288.22123 134.11963 289.44627 133.6286 290.45225 132.6416 291.45524 131.6596 291.95927 130.44861 291.95927 129.00263 291.95927 127.60461 291.45524 126.4046 290.45225 125.39563 289.44627 124.39264 288.22123 123.8916 286.77824 123.8916 285.38023 123.8916 284.19023 124.39264 283.2062 125.39563 282.22123 126.4046 281.73124 127.60461 281.73124 129.00263 281.73124 130.44861 282.22123 131.6596 283.2062 132.6416 284.19023 133.6286 285.38023 134.11963 286.77824 134.11963M292.41825 119.95361V86.32361C292.41825 83.17566 292.09025 80.81665 291.43327 79.24261 289.94725 75.91864 286.1882 74.25964 280.15623 74.25964 279.0632 74.25964 277.5132 74.30164 275.50126 74.38763V83.30365C275.8962 83.35162 276.70426 83.37262 277.92924 83.37262 279.67625 83.41565 280.70323 84.02863 281.01023 85.20764 281.18424 85.77362 281.27226 87.58765 281.27226 90.65063V119.95361H292.41825" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M320.8727 101.4657 315.7587 100.35071C313.09074 99.74268 311.3217 99.12872 310.4467 98.51471 309.5717 97.90167 309.13475 96.9837 309.13475 95.76172 309.13475 93.09369 310.64469 91.76569 313.65873 91.76569 316.1937 91.76569 318.1617 92.65668 319.55973 94.44971 320.3467 95.41467 320.7607 96.94067 320.8057 99.0437L320.8727 101.4657M332.86973 85.92871H321.5267C321.17674 87.02173 320.9797 88.09473 320.93675 89.14069 318.8397 86.3877 315.1237 85.01068 309.79075 85.01068 305.8127 85.01068 302.75273 86.06171 300.61375 88.15869 298.7327 89.99371 297.79374 92.42169 297.79374 95.43671 297.79374 99.58771 299.6287 102.51672 303.2997 104.21869 304.8737 104.91772 308.1077 105.7287 313.00273 106.64673L320.73973 108.08667V110.11969C320.6517 112.61169 318.9247 113.86072 315.5607 113.86072 313.72575 113.86072 312.3807 113.53967 311.52775 112.91071 310.67674 112.2757 310.11869 111.14972 309.8577 109.53271H299.3007C299.6957 117.09369 305.1567 120.87671 315.69169 120.87671 321.2867 120.87671 325.4827 119.86871 328.2817 117.85669 329.59074 116.8537 330.4877 115.72772 330.96769 114.47968 331.44773 113.23572 331.6907 111.34772 331.6907 108.81268 331.6907 108.37567 331.66673 107.01971 331.6237 104.7467V104.02173L331.5577 98.38672V95.30267C331.5577 94.77972 331.53575 93.94769 331.49369 92.81171V91.37073C331.49369 88.92169 331.9517 87.10773 332.86973 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M349.3248 119.95361V115.43463C352.0358 119.05762 355.7518 120.87659 360.4708 120.87659 365.0168 120.87659 368.3378 119.36664 370.43778 116.35162 371.79283 114.34064 372.4708 111.2356 372.4708 107.04163V85.92859H361.25779V105.20563C361.25779 106.99359 361.0848 108.32764 360.73478 109.20264 360.03379 110.90961 358.4838 111.75763 356.0798 111.75763 353.45683 111.75763 351.6218 110.75464 350.57078 108.74359 350.00279 107.69763 349.71983 106.14459 349.71983 104.09064V85.92859H338.57383V119.95361H349.3248" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M400.6641 101.4657 395.55009 100.35071C392.8821 99.74268 391.11308 99.12872 390.23808 98.51471 389.36308 97.90167 388.92613 96.9837 388.92613 95.76172 388.92613 93.09369 390.43608 91.76569 393.4501 91.76569 395.98509 91.76569 397.9531 92.65668 399.3511 94.44971 400.1381 95.41467 400.5521 96.94067 400.59709 99.0437L400.6641 101.4657M412.6611 85.92871H401.31809C400.9681 87.02173 400.7711 88.09473 400.72813 89.14069 398.63108 86.3877 394.91508 85.01068 389.58213 85.01068 385.6041 85.01068 382.5441 86.06171 380.40513 88.15869 378.52409 89.99371 377.5851 92.42169 377.5851 95.43671 377.5851 99.58771 379.42008 102.51672 383.0911 104.21869 384.66508 104.91772 387.89909 105.7287 392.7941 106.64673L400.5311 108.08667V110.11969C400.44309 112.61169 398.7161 113.86072 395.35209 113.86072 393.51713 113.86072 392.1721 113.53967 391.31913 112.91071 390.4681 112.2757 389.91007 111.14972 389.64909 109.53271H379.09208C379.4871 117.09369 384.9481 120.87671 395.48307 120.87671 401.0781 120.87671 405.27409 119.86871 408.0731 117.85669 409.3821 116.8537 410.27909 115.72772 410.75907 114.47968 411.2391 113.23572 411.4821 111.34772 411.4821 108.81268 411.4821 108.37567 411.4581 107.01971 411.41508 104.7467V104.02173L411.3491 98.38672V95.30267C411.3491 94.77972 411.32713 93.94769 411.28507 92.81171V91.37073C411.28507 88.92169 411.74308 87.10773 412.6611 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M434.55863 112.21692C432.4166 112.21692 430.7676 111.42194 429.60966 109.8269 428.44963 108.2309 427.87266 105.98993 427.87266 103.10394 427.87266 97.11694 430.10063 94.1239 434.55863 94.1239 436.70066 94.1239 438.37364 94.91895 439.57463 96.5199 440.77763 98.10992 441.3776 100.30792 441.3776 103.10394 441.3776 105.94794 440.76664 108.17792 439.5416 109.79492 438.3176 111.41089 436.6586 112.21692 434.55863 112.21692M452.13163 132.87091V85.92792H440.9186V89.92993C438.9526 86.64893 435.8716 85.01093 431.67466 85.01093 426.77964 85.01093 422.93266 86.86792 420.13664 90.58093 417.73063 93.86292 416.52964 98.05591 416.52964 103.17291 416.52964 108.89795 418.03666 113.37494 421.0546 116.61389 423.6766 119.49493 427.01963 120.94092 431.08464 120.94092 435.32463 120.94092 438.60264 119.30292 440.9186 116.02094V132.87091H452.13163" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M484.1265 120.151 484.05949 110.974C482.4435 111.45398 480.91148 111.69403 479.47148 111.69403 473.78849 111.69403 470.94749 108.04401 470.94749 100.745V85.92798H459.80149V119.95398H470.55253V114.12201C471.8655 118.62 475.5145 120.87701 481.5045 120.87701 482.20249 120.87701 483.07548 120.63098 484.1265 120.151" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M494.15745 134.11963C495.55546 134.11963 496.75846 133.6286 497.76445 132.6416 498.76744 131.6596 499.27146 130.44861 499.27146 129.00263 499.27146 127.60461 498.76744 126.4046 497.76445 125.39563 496.75846 124.39264 495.55546 123.8916 494.15745 123.8916 492.71446 123.8916 491.50346 124.39264 490.51847 125.39563 489.53446 126.4046 489.04344 127.60461 489.04344 129.00263 489.04344 130.44861 489.53446 131.6596 490.51847 132.6416 491.50346 133.6286 492.71446 134.11963 494.15745 134.11963M488.58445 85.92865H499.73045V119.95361H488.58445Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M539.3314 119.95361 527.00637 85.6026C525.3014 80.88062 523.46646 77.77563 521.4994 76.2926 519.53347 74.80359 516.29739 74.06165 511.7974 74.06165 509.3904 74.06165 506.65843 74.32361 503.6014 74.84662L505.3704 83.69861C506.3304 83.35162 507.5764 83.1756 509.1074 83.1756 511.51139 83.1756 513.04238 83.67664 513.6964 84.68561 514.3954 85.6886 514.74539 86.80359 514.74539 88.02563 514.74539 88.28662 514.6804 88.57458 514.5504 88.8786L502.9454 119.95361H514.8114L519.53347 104.87561C520.09939 102.99658 520.7124 100.35059 521.3694 96.94061 522.24136 100.83063 522.9404 103.6106 523.46646 105.26959L527.92337 119.95361H539.3314" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M563.52566 101.4657 558.4116 100.35071C555.74368 99.74268 553.9746 99.12872 553.0996 98.51471 552.2246 97.90167 551.7876 96.9837 551.7876 95.76172 551.7876 93.09369 553.2976 91.76569 556.31167 91.76569 558.8467 91.76569 560.8157 92.65668 562.2136 94.44971 562.99966 95.41467 563.4136 96.94067 563.4586 99.0437L563.52566 101.4657M575.5226 85.92871H564.1797C563.8296 87.02173 563.6327 88.09473 563.5896 89.14069 561.4927 86.3877 557.7766 85.01068 552.4436 85.01068 548.4656 85.01068 545.40567 86.06171 543.2667 88.15869 541.3856 89.99371 540.44668 92.42169 540.44668 95.43671 540.44668 99.58771 542.2816 102.51672 545.95266 104.21869 547.5266 104.91772 550.7606 105.7287 555.65567 106.64673L563.3926 108.08667V110.11969C563.3047 112.61169 561.5786 113.86072 558.2136 113.86072 556.37869 113.86072 555.0337 113.53967 554.18069 112.91071 553.3296 112.2757 552.7716 111.14972 552.5106 109.53271H541.9536C542.34866 117.09369 547.8097 120.87671 558.3446 120.87671 563.9396 120.87671 568.1356 119.86871 570.9347 117.85669 572.2446 116.8537 573.1406 115.72772 573.6206 114.47968 574.1006 113.23572 574.3436 111.34772 574.3436 108.81268 574.3436 108.37567 574.3196 107.01971 574.2766 104.7467V104.02173L574.2107 98.38672V95.30267C574.2107 94.77972 574.1886 93.94769 574.1466 92.81171V91.37073C574.1466 88.92169 574.6046 87.10773 575.5226 85.92871" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M592.3727 132.8711V115.49811C595.0377 119.08411 598.62368 120.87708 603.12368 120.87708 607.7157 120.87708 611.0797 119.34509 613.2217 116.28308 614.57669 114.27112 615.25466 111.29907 615.25466 107.36707V85.9281H604.10867V105.33411C604.10867 107.56409 603.75869 109.11707 603.0597 109.99207 602.0967 111.17108 600.65676 111.75812 598.73269 111.75812 596.2407 111.75812 594.42666 110.75507 593.29067 108.7431 592.67666 107.69812 592.3727 105.77112 592.3727 102.97607V85.9281H581.2267V132.8711H592.3727" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M54.647 268.6903C56.72501 268.6903 58.48502 267.96833 59.93301 266.5163 61.38101 265.07133 62.10703 263.3353 62.10703 261.3223 62.10703 259.3093 61.38101 257.58033 59.93301 256.13633 58.48502 254.6843 56.72501 253.96231 54.647 253.96231 52.634 253.96231 50.91702 254.6843 49.50302 256.13633 48.08603 257.58033 47.379 259.3093 47.379 261.3223 47.379 263.4043 48.08603 265.14833 49.50302 266.56233 50.91702 267.9833 52.634 268.6903 54.647 268.6903M47.47098 236.2143C45.96103 236.5903 44.54398 236.77429 43.22202 236.77429 40.45303 236.77429 38.28201 235.83731 36.71103 233.9473 35.13602 232.05731 34.34799 229.44532 34.34799 226.11029 34.34799 222.96033 35.21298 220.37934 36.94498 218.36634 38.67801 216.35334 40.92502 215.34632 43.69498 215.34632 44.767 215.34632 46.02298 215.5003 47.47098 215.8233V236.2143M37.74802 268.6903C39.82602 268.6903 41.58603 267.96833 43.03403 266.5163 44.48203 265.07133 45.20401 263.3353 45.20401 261.3223 45.20401 259.3093 44.48203 257.58033 43.03403 256.13633 41.58603 254.6843 39.82602 253.96231 37.74802 253.96231 35.73099 253.96231 34.00302 254.6843 32.55399 256.13633 31.10599 257.58033 30.384 259.3093 30.384 261.3223 30.384 263.4043 31.10599 265.14833 32.55399 266.56233 34.00302 267.9833 35.73099 268.6903 37.74802 268.6903M62.10703 250.46631V217.98932C62.10703 217.61328 62.23001 217.29834 62.48398 217.04431 62.733 216.79132 63.11002 216.66834 63.61697 216.66834H66.82498V204.4903H59.36801C56.15701 204.4903 53.23001 205.7503 50.58701 208.27033 47.50198 205.18231 43.79099 203.63733 39.44601 203.63733H39.35397 39.16599C32.86899 203.63733 27.92902 206.2503 24.341 211.4743 21.44501 215.56934 20 220.4483 20 226.11029 20 233.0333 22.20102 238.76432 26.608 243.29032 30.57199 247.38532 35.51199 249.42932 41.42801 249.42932 44.63998 249.42932 47.81699 248.76831 50.96701 247.44632L54.83499 250.46631H62.10703" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M66.16776 204.48999H83.63175V216.66797H66.16776Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M82.97073 204.48999H100.43472V216.66797H82.97073Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M99.7767 204.48999H117.24069V216.66797H99.7767Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M141.12393 200.14948C143.14096 200.14948 144.86893 199.42749 146.3179 197.97547 147.76596 196.53046 148.48795 194.76349 148.48795 192.68946 148.48795 190.67646 147.76596 188.94745 146.3179 187.49549 144.86893 186.05146 143.14096 185.32849 141.12393 185.32849 139.04996 185.32849 137.30191 186.05146 135.88394 187.49549 134.46994 188.94745 133.76395 190.67646 133.76395 192.68946 133.76395 194.76349 134.46994 196.53046 135.88394 197.97547 137.30191 199.42749 139.04996 200.14948 141.12393 200.14948M124.22495 200.14948C126.24191 200.14948 127.97092 199.42749 129.41892 197.97547 130.86692 196.53046 131.58896 194.76349 131.58896 192.68946 131.58896 190.67646 130.86692 188.94745 129.41892 187.49549 127.97092 186.05146 126.24191 185.32849 124.22495 185.32849 122.15091 185.32849 120.40292 186.05146 118.98495 187.49549 117.57193 188.94745 116.86093 190.67646 116.86093 192.68946 116.86093 194.76349 117.57193 196.53046 118.98495 197.97547 120.40292 199.42749 122.15091 200.14948 124.22495 200.14948M148.11191 247.91547V216.19947C148.11191 213.42548 147.19693 210.94446 145.37296 208.7395 142.98294 205.90448 139.95993 204.49048 136.31095 204.49048H116.57993V216.66846H132.15793C132.5339 216.66846 132.8489 216.7605 133.0989 216.95246 133.41391 217.20545 133.57193 217.55146 133.57193 217.9895V247.91547H148.11191" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M189.18161 247.91522V208.07825C189.18161 199.51923 186.41159 192.9732 180.87259 188.44025 177.66062 185.7362 173.8536 183.84619 169.4476 182.7782 167.24662 182.27124 164.7916 182.01721 162.08359 182.01721L159.62863 182.20923 153.68161 189.67023V194.6712C153.87064 194.61023 154.2156 194.54822 154.71964 194.47925 156.35562 194.17224 157.80362 194.01026 159.06363 194.01026 164.2886 194.14124 168.15659 195.4242 170.6766 197.88324 173.25461 200.46424 174.54563 204.4292 174.54563 209.77625V247.91522H189.18161" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M208.91562 248.48377C210.54862 248.85977 212.8146 249.05277 215.71164 249.05277 223.45163 249.05277 229.68265 246.62476 234.40464 241.78376 238.62259 237.44275 240.7316 231.93476 240.7316 225.25775V216.19977C240.7316 212.73474 239.47159 209.86878 236.95462 207.60974 234.68863 205.52777 232.04563 204.49079 229.02262 204.49079H199.37662V216.66779H224.8696C225.7496 216.66779 226.19065 217.10578 226.19065 217.98975V224.12879C226.19065 227.96176 225.01163 231.11277 222.64859 233.57077 220.29062 236.02176 217.22061 237.25077 213.44461 237.25077 211.49362 237.25077 209.98361 237.12076 208.91562 236.87476V248.48377" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M267.44535 272.08619V217.9892C267.44535 217.86719 267.48033 217.6742 267.54136 217.4212L267.63737 217.32917C267.82536 216.89118 268.20237 216.66822 268.77037 216.66822H272.26237V204.49018H264.61436C261.52934 204.49018 258.82536 205.58917 256.49736 207.79419 254.10337 210.1222 252.90933 212.92621 252.90933 216.19916V272.08619H267.44535" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M295.67295 268.6903C297.75096 268.6903 299.49497 267.9833 300.91294 266.56233 302.32994 265.14833 303.03697 263.4043 303.03697 261.3223 303.03697 259.3093 302.32994 257.58033 300.91294 256.13633 299.49497 254.6843 297.75096 253.96231 295.67295 253.96231 293.65995 253.96231 291.92796 254.6843 290.47898 256.13633 289.0309 257.58033 288.30894 259.3093 288.30894 261.3223 288.30894 263.3353 289.0309 265.07133 290.47898 266.5163 291.92796 267.96833 293.65995 268.6903 295.67295 268.6903M303.03697 247.91532V217.5213C303.03697 217.26734 303.06797 216.98328 303.13298 216.66834H307.75798V204.4903H304.83097L300.67796 208.8313H300.48997C298.09696 205.9353 295.01194 204.4903 291.23594 204.4903H271.50596V216.66834H286.61094C287.17594 216.66834 287.61698 216.86029 287.93193 217.23633 288.30894 217.55133 288.49693 217.98932 288.49693 218.55829V247.91532H303.03697" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M334.7606 200.14948C336.77763 200.14948 338.50657 199.42749 339.95457 197.97547 341.40263 196.53046 342.1246 194.76349 342.1246 192.68946 342.1246 190.67646 341.40263 188.94745 339.95457 187.49549 338.50657 186.05146 336.77763 185.32849 334.7606 185.32849 332.6866 185.32849 330.93858 186.05146 329.5206 187.49549 328.1066 188.94745 327.4006 190.67646 327.4006 192.68946 327.4006 194.76349 328.1066 196.53046 329.5206 197.97547 330.93858 199.42749 332.6866 200.14948 334.7606 200.14948M319.6556 246.31748C325.63658 248.13849 331.14158 249.05249 336.17863 249.05249 343.6696 249.05249 349.99259 246.69348 355.1556 241.96848 359.9376 237.56647 362.33158 232.18048 362.33158 225.82648V217.52045C362.33158 217.26746 362.36259 216.98346 362.4236 216.66846H365.35063V204.49048H363.46458L359.9686 208.83148H359.68858C357.3566 205.93445 354.3066 204.49048 350.5306 204.49048H307.1016V216.66846H346.37358C347.2576 216.66846 347.6956 217.10645 347.6956 217.9895V224.22046C347.6956 227.80847 346.2656 230.78147 343.4006 233.14048 340.53459 235.50748 336.9656 236.68247 332.6866 236.68247 329.15959 236.68247 324.81858 236.02149 319.6556 234.70047V246.31748" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M364.59373 204.48999H382.0577V216.66797H364.59373Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M381.40074 204.48999H398.86473V216.66797H381.40074Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M429.73503 272.08619V216.19916C429.73503 213.42621 428.85105 210.94422 427.092 208.7392 424.699 205.90418 421.64903 204.49018 417.934 204.49018H398.204V216.66822H413.78105C414.158 216.66822 414.473 216.7602 414.72203 216.95221 415.03703 217.20618 415.19505 217.55121 415.19505 217.9892V272.08619H429.73503" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M457.3019 272.08619V208.07819L449.94194 202.1322H442.7659V272.08619H457.3019" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M521.0292 268.6903C523.04226 268.6903 524.7742 267.96833 526.22317 266.5163 527.66726 265.07133 528.3932 263.3353 528.3932 261.3223 528.3932 259.3093 527.66726 257.58033 526.22317 256.13633 524.7742 254.6843 523.04226 253.96231 521.0292 253.96231 518.9512 253.96231 517.20718 254.6843 515.7892 256.13633 514.3722 257.58033 513.66519 259.3093 513.66519 261.3223 513.66519 263.4043 514.3722 265.14833 515.7892 266.56233 517.20718 267.9833 518.9512 268.6903 521.0292 268.6903M513.85317 236.2143C512.0902 236.71332 510.64524 236.96732 509.51219 236.96732 506.86924 236.96732 504.7252 235.9603 503.09324 233.9473 501.45323 231.9343 500.6382 229.22232 500.6382 225.8263 500.6382 222.7453 501.29924 220.3023 502.6202 218.51233 503.94224 216.7143 505.67124 215.8233 507.8102 215.8233 509.63523 215.8233 511.1492 216.4143 512.34329 217.61328 513.3502 218.68134 513.85317 219.94129 513.85317 221.39331V236.2143M504.13023 268.6903C506.14323 268.6903 507.8762 267.96833 509.3242 266.5163 510.76823 265.07133 511.49424 263.3353 511.49424 261.3223 511.49424 259.3093 510.76823 257.58033 509.3242 256.13633 507.8762 254.6843 506.14323 253.96231 504.13023 253.96231 502.05223 253.96231 500.3082 254.6843 498.89024 256.13633 497.47319 257.58033 496.7662 259.3093 496.7662 261.3223 496.7662 263.4043 497.47319 265.14833 498.89024 266.56233 500.3082 267.9833 502.05223 268.6903 504.13023 268.6903M528.3932 250.46631V221.29334C528.3932 215.5003 526.18826 210.97528 521.78628 207.70233 518.19827 204.9903 513.5382 203.63733 507.8102 203.63733 500.2582 203.63733 494.4382 206.38031 490.3472 211.85132 487.7042 215.8233 486.38224 220.41028 486.38224 225.64234 486.38224 232.68732 488.74119 238.5423 493.4622 243.1983 497.67619 247.35431 502.7742 249.42932 508.75523 249.42932 511.84019 249.42932 514.67129 248.7373 517.2532 247.35431L521.21719 250.46631H528.3932" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M563.7086 247.91522V208.07825C563.7086 199.51923 560.9386 192.9732 555.39968 188.44025 552.1876 185.7362 548.3806 183.84619 543.9746 182.7782 541.7737 182.27124 539.3186 182.01721 536.6106 182.01721L534.15567 182.20923 528.2086 189.67023V194.6712C528.3977 194.61023 528.7427 194.54822 529.2467 194.47925 530.8827 194.17224 532.3307 194.01026 533.5907 194.01026 538.8157 194.14124 542.6836 195.4242 545.2036 197.88324 547.7816 200.46424 549.07266 204.4292 549.07266 209.77625V247.91522H563.7086" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M583.43887 248.48377C585.0719 248.85977 587.3379 249.05277 590.23489 249.05277 597.97488 249.05277 604.2058 246.62476 608.92788 241.78376 613.1459 237.44275 615.2549 231.93476 615.2549 225.25775V216.19977C615.2549 212.73474 613.9949 209.86878 611.4778 207.60974 609.2118 205.52777 606.56887 204.49079 603.5459 204.49079H573.8999V216.66779H599.3928C600.2728 216.66779 600.71389 217.10578 600.71389 217.98975V224.12879C600.71389 227.96176 599.5348 231.11277 597.17288 233.57077 594.81387 236.02176 591.7439 237.25077 587.9679 237.25077 586.01687 237.25077 584.50686 237.12076 583.43887 236.87476V248.48377" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M798.86807 178.01172 807.557 169.3227 816.2461 178.01172 807.557 186.70075 798.86807 178.01172" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M859.2157 228.00702H871.1487V239.94H859.2157Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M871.4087 240.18604H883.3417V252.11902H871.4087Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M732.4896 101.10999H744.4226V113.04297H732.4896Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M744.71267 113.34399H756.6456V125.27696H744.71267Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M859.2117 113.34399H871.14468V125.27696H859.2117Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M871.4297 101.08997H883.3627V113.02301H871.4297Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M732.51077 240.086H744.4437V252.01898H732.51077Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M744.71267 227.84302H756.6456V239.776H744.71267Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M898.7168 173.07398 893.9518 177.83795 893.78176 178.013 898.7168 182.95197 903.65579 178.013 898.7168 173.07398M807.0398 108.04895 806.86477 108.22296 806.6898 108.04895 736.9038 177.83399 737.07876 178.013 737.0748 178.01697 806.86087 247.80298 806.86477 247.79898 806.8688 247.80298 876.6548 178.01697 876.65078 178.013 876.82986 177.83399 807.0398 108.04895M811.80776 86.16095 806.86477 81.22198 801.9258 86.16095 806.6898 90.92596 806.86477 90.75098 807.0398 90.92596 811.80776 86.16095M715.01687 173.07398 710.07778 178.013 715.01687 182.95197 719.9518 178.01697 719.77676 177.83795 719.78079 177.83399 715.01687 173.07398M801.9258 269.86097 806.86477 274.8 811.80776 269.86097 806.8688 264.92597 806.86477 264.93 806.86087 264.92597 801.9258 269.86097M885.2178 186.57697 815.43276 256.36299 828.9308 269.86097 806.86477 291.92298 784.80288 269.86097 798.3008 256.36299 728.5148 186.57697 715.01687 200.07495 692.95486 178.013 715.01687 155.94696 728.3408 169.27497 798.13076 99.48499 784.80288 86.16095 806.86477 64.099 828.9308 86.16095 815.6028 99.48895 885.3888 169.27497 898.7168 155.94696 920.7788 178.013 898.7168 200.07495 885.2178 186.57697" fill="currentColor"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M685.49368 31.70502H928.2357V334.367H685.49368ZM673.7927 20H939.95376V346.07203H673.7927Z" fill="currentColor" fill-rule="evenodd"/> <path transform="matrix(1,0,0,-1,0,396.49)" d="M914.7494 346.909 917.7744 352.148 920.79946 346.909H914.7494M877.78237 346.909 880.8074 352.148 883.8324 346.909H877.78237M840.8154 346.909 843.84048 352.148 846.86538 346.909H840.8154M803.8474 346.909 806.8734 352.148 809.89846 346.909H803.8474M766.8804 346.909 769.9054 352.148 772.9314 346.909H766.8804M729.91348 346.909 732.93838 352.148 735.9634 346.909H729.91348M692.9464 346.909 695.97146 352.148 698.99636 346.909H692.9464M932.56338 353.22599V360.62H925.16836V368.014H921.46939V376.49H914.07937V368.014H910.3804V360.62H902.98648V353.22599H895.59646V360.62H888.2014V368.014H884.50247V376.49H877.1124V368.014H873.41348V360.62H866.01846V353.22599H858.6284V360.62H851.2344V368.014H847.5394V376.49H840.1454V368.014H836.4464V360.62H829.0554V353.22599H821.6614V360.62H814.26736V368.014H810.5724V376.49H803.17739V368.014H799.4784V360.62H792.0884V353.22599H784.69448V360.62H777.3004V368.014H773.60537V376.49H766.2103V368.014H762.51138V360.62H755.12136V353.22599H747.7274V360.62H740.3324V368.014H736.6373V376.49H729.2434V368.014H725.54837V360.62H718.1544V353.22599H710.7594V360.62H703.36538V368.014H699.6704V376.49H692.27639V368.014H688.5814V360.62H681.1874V353.22599H673.79238V345.835H939.95339V353.22599H932.56338" fill="currentColor"/> </svg> <img class="by" src="img/waheej_h.png" alt="by Waheej"></a>
+  <nav class="steps glass dark" aria-label="Journey"><a data-href="home" href="./"><b class="num">1</b><span data-t="home"></span></a><span class="sep"></span><a data-href="loc" href="location.html"><b class="num">2</b><span data-t="nLoc"></span></a><span class="sep"></span><a href="#" aria-current="page"><b class="num">3</b><span data-t="nPlan"></span></a></nav>
+  <div class="views glass dark" id="views" role="group"></div>
+  <div class="sp"></div>
+  <div style="position:relative"><form class="search glass dark" id="sForm" role="search"><input id="sIn" inputmode="numeric" autocomplete="off"><button class="go" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form><div id="sug" class="glass card"></div></div>
+  <div class="lang glass dark" role="group" aria-label="Language"><button class="chip" data-l="en">EN</button><button class="chip" data-l="ar" lang="ar">العربية</button></div>
+</header>
+
+<div id="bar" class="glass dark">
+  <div id="zc" style="display:flex;gap:2px"></div><div id="stc" style="display:flex;gap:2px"></div><span class="sep"></span>
+  <div id="tyc" style="display:flex;gap:2px"></div><span class="sep"></span>
+  <button class="chip tool" id="fOpen"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="filters"></span><b id="fN"></b></button>
+  <button class="chip tool" id="svOpen"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="saved"></span><b id="svN"></b></button>
+</div>
+
+<div id="ctrl">
+  <div id="cmp" class="glass dark" role="img"></div>
+  <div class="zb glass dark"><button class="ib" id="zIn" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib" id="zOut" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="ib" id="zFit" aria-label="Show all"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg></button><button class="ib" id="fsB" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</div>
+
+<aside id="fp" class="glass card hide"><span class="tip"></span>
+  <div class="hd"><div style="flex:1"><h2 data-t="fT"></h2><p id="fCount"></p></div><button class="ib" id="fClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ftabs" role="tablist"><button data-tab="f" aria-selected="true"><span class="lbF"></span></button><button data-tab="l" aria-selected="false"><span class="lbL"></span> <b id="fTabN" class="num"></b></button></div>
+  <div class="bd">
+    <section class="sec" data-pane="f">
+     <h4 class="sh" data-sh="b"></h4>
+     <div class="fg"><h3 data-t="fPrice"></h3><div class="rng" id="rPr"></div><div class="rv2" id="vPr"></div></div>
+     <div class="fg"><h3 data-t="fArea"></h3><div class="rng" id="rAr"></div><div class="rv2" id="vAr"></div></div>
+     <h4 class="sh" data-sh="p"></h4>
+     <div class="fg"><h3 data-t="fSw"></h3><div class="row" id="fSw"></div></div>
+     <div class="fg"><h3 data-t="fFace"></h3><div class="row" id="fFace"></div></div>
+     <div class="fg tgs"><label class="tg"><span data-t="fCorner"></span><input type="checkbox" id="fCorner"></label><label class="tg"><span data-t="fLand"></span><input type="checkbox" id="fLand"></label><label class="tg"><span data-t="fPark"></span><input type="checkbox" id="fPark"></label></div>
+     <h4 class="sh" data-sh="l"></h4>
+     <div class="fg"><h3 data-t="fNear"></h3><div class="row" id="fNr"></div></div>
+     <div hidden><div class="row" id="fZn"></div></div>
+    </section>
+    <section class="sec" data-pane="l"><div id="list"></div></section>
+  </div>
+  <div class="ft"><button class="btn line" id="fReset" data-t="reset"></button><button class="btn line ic" id="fShare" aria-label="Share"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="btn pri" id="fDone" data-t="show"></button></div>
+</aside>
+
+<div class="clipL" style="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50"><aside id="card" aria-live="polite"><div class="wrap glass card">
+  <div class="ph"><img id="cImg" alt="" hidden><div class="tl"><span id="cBadges" class="badges"></span><span class="sp"></span><button class="ib glass dark" id="cSave" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button class="ib glass dark" id="cShare"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button class="ib glass dark" id="cClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ov"><div class="ey" id="cEy"></div><h3 id="cName"></h3></div></div>
+  <div class="ct"><div class="pr"><span class="price" id="cPrice"></span><span class="st" id="cSt"></span></div><div class="kf" id="cKf"></div><div class="more" id="cMore"></div><div class="near" id="cNear" hidden></div><div class="sim" id="cSim" hidden></div></div>
+  <div class="acts"><a class="btn gold big" id="cTour" target="_blank" rel="noopener"></a><div class="r"><button class="btn line" id="cReg"></button><button class="btn line" id="cCmp"></button></div></div>
+  <span class="tip"></span>
+</div></aside></div>
+
+<div id="tray" class="glass dark"><span class="t" data-t="compare"></span><div id="trayC" style="display:flex;gap:4px"></div><button class="btn gold" id="trayGo" data-t="compareGo"></button></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box glass card"><div class="mh"><h3 id="mT"></h3><button class="ib" id="mX"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="mb" id="mB"></div></div></div>
+<div id="hint" class="glass dark"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span></span><button class="ib" id="hintX" aria-label="Cancel"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<a class="pwc opp glass dark powered" href="https://yovistudios.com" target="_blank" rel="noopener">POWERED BY <img src="img/yovilogo.png" alt="YOVI"></a>
+<div id="toast" class="glass dark"></div>
+<script>window.ANARA_PRICES=false;/* price on request until the developer confirms public pricing */</script>
+<script src="c.js?v=d10"></script>
+<script src="share.js?v=d10"></script>
+
+<script src="mp.js?v=d10"></script>
+<script src="cop.js?v=d10"></script>
+<style>
+#todB{position:fixed;z-index:44;top:calc(14px + 56px + 50px);inset-inline-end:var(--g);width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:var(--ink);cursor:pointer;isolation:isolate}
+#todB svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){#todB{top:auto;bottom:calc(122px + 48px + env(safe-area-inset-bottom));inset-inline-end:auto;inset-inline-start:var(--g);width:40px;height:40px}}
+#todB{transition:opacity .25s}body:has(#card.on) #hvTip,body:has(#fp:not(.hide)) #hvTip,body:has(#modal.on) #hvTip,body:has(#tray.on) #hvTip{opacity:0!important}body:has(#card.on) #todB,body:has(#fp:not(.hide)) #todB,body:has(.search.open) #todB,body:has(#hint.on) #todB,body:has(#modal.on) #todB,body:has(#tip.on) #todB,body:has(#bdMenu.on) #todB{opacity:0!important;pointer-events:none!important}
+#world,#cv{transition:filter .6s ease}
+@media (max-width:760px){body:has(#tray.on) #todB{opacity:0!important;pointer-events:none!important}}
+/* the compare tray steps aside while the filters, a comparison or the saved list is open */
+body:has(#fp:not(.hide)) #tray,body:has(#modal.on) #tray{opacity:0!important;pointer-events:none!important}
+</style>
+<button id="todB" class="glass dark" aria-label="Day or night"></button>
+<script>(function(){const I={day:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>',night:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'},b=document.getElementById("todB");
+/* shows what a tap switches to */
+function ui(){const n=window.isNight&&window.isNight(),ar=document.documentElement.lang==="ar";b.innerHTML=n?I.day:I.night;b.title=n?(ar?"عرض النهار":"Day view"):(ar?"عرض الليل":"Night view");b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",n?"true":"false")}
+b.onclick=async()=>{window.hap&&hap("tick");await window.setTOD(!window.isNight());ui()};window.todUI=ui;ui();setTimeout(ui,1500)})();</script>
+<script src="guide.js?v=d10" defer></script>
+</body>
+</html>
