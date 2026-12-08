@@ -38,7 +38,7 @@ function prims(n, u, W, H) {
   const R = q => [q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs];
   const rp = pts.map(R);
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of rp) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]) }
-  const sz = Math.max(c - a, d - b), pad = Math.max(6, sz * .2, Math.min(mw > 0 ? mw : 12, 18) * .6 + 2);
+  const sz = Math.max(c - a, d - b), pad = Math.max(5, sz * .13, Math.min(mw > 0 ? mw : 12, 18) * .62 + 1.5);
   const cx = (a + c) / 2, cy = (b + d) / 2; let hw = (c - a) / 2 + pad, hh = (d - b) / 2 + pad;
   if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
   const k = W / (2 * hw);
@@ -73,7 +73,7 @@ function prims(n, u, W, H) {
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
       out.push({ t: "line", p: [[px_ - ux * 900, py_ - uy * 900], [px_ + ux * 900, py_ + uy * 900]], stroke: "#4f6a7d", sw: .9, dash: "7 6" });
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
-      let lx = Math.max(70, Math.min(W - 70, px_)), ly = Math.max(14, Math.min(H - 14, py_));
+      let lx = Math.max(70, Math.min(W - 70, px_)), ly = Math.max(40, Math.min(H - 12, py_));
       lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt: nm + wtxt, a: ang, w: 600, halo: BG, ls: .3 });
     } else if ((e[0] === "w" || e[0] === "g") && L >= 14) {
       const key = "w" + Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
@@ -92,7 +92,7 @@ function prims(n, u, W, H) {
   out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${fmt(u.area, u.area < 1000 ? 1 : 0)} ${tx("م²", "m²")}`, a: 0, w: 600 });
   const na = -(rot + (G.north || 0) * Math.PI / 180);
   out.push({ t: "north", x: W - 20, y: 22, a: na * 180 / Math.PI });
-  out.push({ t: "scale", x: 14, y: H - 12, len: 10 * k, txt: tx("10 م", "10 m") });
+  out.push({ t: "scale", x: 14, y: 20, len: 10 * k, txt: tx("10 م", "10 m") });
   return out;
 }
 
@@ -169,7 +169,7 @@ const insHTML = L => L.map(([k, t]) => `<div class="ins"><svg viewBox="0 0 24 24
 function fill(u) {
   const pl = document.getElementById("cPlan"), ins = document.getElementById("cIns"); if (!pl) return;
   pl.innerHTML = `<div class="ld"></div>`; pl.dataset.n = u.n;
-  load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 232; const ps = prims(u.n, u, W, H); pl.innerHTML = ps ? toSVG(ps, W, H, getComputedStyle(document.body).fontFamily.replace(/"/g, "'")) + `<span class="cap">${tx("مخطط توضيحي من المخطط المعتمد 4068", "Illustrative plan from approved plan 4068")}</span>` : "" });
+  load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 256; const ps = prims(u.n, u, W, H); pl.innerHTML = ps ? toSVG(ps, W, H, getComputedStyle(document.body).fontFamily.replace(/"/g, "'")) + `<span class="cap">${tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · dimensions in metres")}</span>` : "" });
   if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("لماذا هذه القطعة", "Why this plot")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
 }
 

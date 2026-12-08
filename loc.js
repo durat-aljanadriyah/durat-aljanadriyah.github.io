@@ -169,7 +169,7 @@ addEventListener("resize",()=>dirty=1);
 const fsT=()=>{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||(()=>{})).call(document.documentElement)};$("#fsB").onclick=fsT;document.addEventListener("fullscreenchange",()=>{$("#fsB").setAttribute("aria-pressed",!!document.fullscreenElement);setTimeout(()=>dirty=1,100)});
 $$(".lang .chip").forEach(b=>b.onclick=()=>{if(lang===b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem("duj-lang",lang)}catch(e){}render();setTimeout(()=>dirty=1,50)});
 addEventListener("keydown",e=>{if(e.key==="Escape")unpick()});
-(async()=>{render();const bi=$("#boot .bar i");bi.style.width="40%";D=await (await fetch("loc/loc.json?v=d12")).json();W=D.w;H=D.h;w.style.width=W+"px";w.style.height=H+"px";
+(async()=>{render();const bi=$("#boot .bar i");bi.style.width="40%";D=await (await fetch("loc/loc.json?v=d13")).json();W=D.w;H=D.h;w.style.width=W+"px";w.style.height=H+"px";
   const b=$("#lb0");b.style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;await new Promise(r=>{b.onload=r;b.onerror=r;b.src="loc/b.webp"});bi.style.width="100%";
   build();render();C=Compass($("#lcmp"),{lang:()=>lang,onMode:c=>{dirty=1;c._was=c._prev>0;c._prev=c.mode;document.body.classList.toggle("cmpon",c.mode>0);if(c.mode>0&&!c._was){if(sel>=0)unpick(1);const vw=map.clientWidth,vh=map.clientHeight;go({s:v.s,x:vw*.46-D.site.p[0]*v.s,y:vh*.44-D.site.p[1]*v.s},800)}}});
   {const f=firstView(),k=1.15,S=D.site.p,sx=S[0]*f.s+f.x,sy=S[1]*f.s+f.y;Object.assign(v,{s:f.s*k,x:sx-S[0]*f.s*k,y:sy-S[1]*f.s*k})}clamp();dirty=1;frame();

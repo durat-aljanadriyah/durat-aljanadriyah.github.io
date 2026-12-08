@@ -412,7 +412,7 @@ function flyDraw(){let f=$("#flyB");if(!f){f=document.createElement("button");f.
  const ar=lang==="ar";f.innerHTML=`<svg viewBox="0 0 24 24"><path d="M2.5 14.5 9 12l3-7 1.8.5-.9 5.6 5.6-2.1 1.7-2.4 1.3.4-.7 3.4.7 3.4-1.3.4-1.7-2.4-5.6-2.1.9 5.6-1.8.5-3-7z" transform="rotate(-30 12 12)"/></svg><span>${ar?"جولة جوية 360°":"Flyover 360°"}</span>`;f.setAttribute("aria-label",ar?"جولة جوية":"Flyover")}
 function vbDraw(){try{flyDraw()}catch(_){}const D=T[lang],ar=lang==="ar";
  const [b,m]=ddMake("v",k=>setView(k).then(vbDraw));const cur=D.views.find(v=>v[1]===VW)||D.views[0];
- b.innerHTML=`<span class="dl">${ar?"زاوية العرض":"View"}</span>${CV}`;b.title=cur[0];b.setAttribute("aria-label",(ar?"تغيير زاوية العرض: ":"Change view: ")+cur[0]);
+ b.innerHTML=`<img class="vt" src="mp/${VW||"01"}/p.webp" alt=""><span class="dl">${cur[0]}</span>${CV}`;b.title=cur[0];b.setAttribute("aria-label",(ar?"تغيير زاوية العرض: ":"Change view: ")+cur[0]);
  m.innerHTML=`<div class="mh">${ar?"زاوية العرض":"View"}</div>`+D.views.map(v=>`<button data-k="${v[1]}" role="menuitemradio" aria-checked="${v[1]===VW}"><img data-src="mp/${v[1]}/p.webp" alt=""><span>${v[0]}</span>${v[1]===VW?OK_:""}</button>`).join("");
  const [zb,zm]=ddMake("z",k=>{goZone(k);setTimeout(vbDraw,50)});const zs=[["",t("all"),"all"],["P1",ZN.P1[ar?1:0],"P1"],["P2",ZN.P2[ar?1:0],"P2"]],zc=zs.find(z=>z[0]===(F.zn||""));
  zb.innerHTML=`<span class="dl">${zc[0]?zc[1]:(ar?"المرحلة":"Phase")}</span>${CV}`;zb.title=zc[0]?zc[1]:(ar?"المرحلة":"Phase");zb.setAttribute("aria-label",(ar?"المرحلة: ":"Phase: ")+(zc[0]?zc[1]:(ar?"المخطط كاملاً":"Whole plan")));zb.classList.toggle("act",!!zc[0]);
