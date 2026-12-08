@@ -107,7 +107,7 @@ function toSVG(ps, W, H, font) {
     else if (p.t === "line") s += `<line x1="${f1(p.p[0][0])}" y1="${f1(p.p[0][1])}" x2="${f1(p.p[1][0])}" y2="${f1(p.p[1][1])}" stroke="${p.stroke}" stroke-width="${p.sw}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ""} stroke-linecap="round"/>`;
     else if (p.t === "text") s += `<text x="${f1(p.x)}" y="${f1(p.y)}" font-size="${p.s}" font-weight="${p.w || 500}" fill="${p.fill}"${p.op ? ` fill-opacity="${p.op}"` : ""} text-anchor="middle" dominant-baseline="central"${p.halo ? ` stroke="${p.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"` : ""}${p.ls ? ` letter-spacing="${p.ls}"` : ""} transform="rotate(${f1(p.a)} ${f1(p.x)} ${f1(p.y)})">${esc(p.txt)}</text>`;
     else if (p.t === "north") s += `<g transform="translate(${p.x} ${p.y})"><circle r="12" fill="#1b3042" stroke="#4f6a7d" stroke-width=".8"/><g transform="rotate(${f1(p.a)})"><path d="M0 -8.5 L3.6 4 L0 2 L-3.6 4 Z" fill="#EBEFF6"/></g><text y="0" font-size="7.5" font-weight="700" fill="#0B1F2F" text-anchor="middle" dominant-baseline="central" transform="rotate(${f1(p.a)}) translate(0 -2.5) rotate(${f1(-p.a)})">N</text></g>`;
-    else if (p.t === "scale") s += `<g stroke="#9fb0ba" stroke-width=".9"><line x1="${p.x}" y1="${p.y}" x2="${f1(p.x + p.len)}" y2="${p.y}"/><line x1="${p.x}" y1="${p.y - 3}" x2="${p.x}" y2="${p.y + 3}"/><line x1="${f1(p.x + p.len)}" y1="${p.y - 3}" x2="${f1(p.x + p.len)}" y2="${p.y + 3}"/></g><text x="${f1(p.x + p.len + 6)}" y="${p.y}" font-size="9" fill="#9fb0ba" dominant-baseline="central">${esc(p.txt)}</text>`;
+    else if (p.t === "scale") s += `<g stroke="#9fb0ba" stroke-width=".9"><line x1="${p.x}" y1="${p.y}" x2="${f1(p.x + p.len)}" y2="${p.y}"/><line x1="${p.x}" y1="${p.y - 3}" x2="${p.x}" y2="${p.y + 3}"/><line x1="${f1(p.x + p.len)}" y1="${p.y - 3}" x2="${f1(p.x + p.len)}" y2="${p.y + 3}"/></g><text x="${f1(p.x + p.len + 6)}" y="${p.y}" font-size="9" fill="#9fb0ba" dominant-baseline="central" direction="ltr" text-anchor="start" unicode-bidi="plaintext">${esc(p.txt)}</text>`;
   }
   return s + "</svg>";
 }
@@ -120,7 +120,7 @@ function toCanvas(ctx, ps, X, Y, sc, font, W, H) {
     else if (p.t === "line") { ctx.beginPath(); ctx.moveTo(p.p[0][0], p.p[0][1]); ctx.lineTo(p.p[1][0], p.p[1][1]); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineCap = "round"; ctx.stroke(); ctx.setLineDash([]) }
     else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; if (p.halo) { ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = p.halo; ctx.strokeText(p.txt, 0, 0) } ctx.globalAlpha = p.op || 1; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
     else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = "#1b3042"; ctx.fill(); ctx.strokeStyle = "#4f6a7d"; ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.moveTo(0, -8.5); ctx.lineTo(3.6, 4); ctx.lineTo(0, 2); ctx.lineTo(-3.6, 4); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -2.5); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 7.5px ${font}`; ctx.fillStyle = "#0B1F2F"; ctx.fillText("N", 0, 0); ctx.restore() }
-    else if (p.t === "scale") { ctx.strokeStyle = "#9fb0ba"; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.len, p.y); ctx.moveTo(p.x, p.y - 3); ctx.lineTo(p.x, p.y + 3); ctx.moveTo(p.x + p.len, p.y - 3); ctx.lineTo(p.x + p.len, p.y + 3); ctx.stroke(); ctx.textAlign = "left"; ctx.font = `500 9px ${font}`; ctx.fillStyle = "#9fb0ba"; ctx.fillText(p.txt, p.x + p.len + 6, p.y); ctx.textAlign = "center" }
+    else if (p.t === "scale") { ctx.strokeStyle = "#9fb0ba"; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.len, p.y); ctx.moveTo(p.x, p.y - 3); ctx.lineTo(p.x, p.y + 3); ctx.moveTo(p.x + p.len, p.y - 3); ctx.lineTo(p.x + p.len, p.y + 3); ctx.stroke(); ctx.save(); ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.font = `500 9px ${font}`; ctx.fillStyle = "#9fb0ba"; ctx.fillText(p.txt, p.x + p.len + 6, p.y); ctx.restore() }
   }
   ctx.restore();
 }
@@ -185,7 +185,7 @@ async function sheet(u) {
   const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y) };
   const [lk, wh] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_white.png")]);
   if (lk) { const h = 74, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 56, w, h) }
-  if (wh) { const h = 46, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 70, w, h) }
+  if (wh) { const h = 70, w = wh.width / wh.height * h; c.drawImage(wh, ar ? M : Wc - M - w, 58, w, h) }
   c.fillStyle = "#ffffff1f"; c.fillRect(M, 160, Wc - 2 * M, 1);
   T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), R_, 240, 64, 700);
   T(USE[u.ty][ar ? 1 : 0], R_, 292, 34, 500, "#A8B2B6");
