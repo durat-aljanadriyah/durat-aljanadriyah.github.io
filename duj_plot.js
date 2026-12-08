@@ -73,7 +73,7 @@ function prims(n, u, W, H) {
       const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
       out.push({ t: "line", p: [[px_ - ux * 900, py_ - uy * 900], [px_ + ux * 900, py_ + uy * 900]], stroke: "#4f6a7d", sw: .9, dash: "7 6" });
       const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
-      let lx = Math.max(70, Math.min(W - 70, qx)), ly = Math.max(11, Math.min(H - 11, qy));
+      const tw_ = (nm + wtxt).length * 5.9, ar_ = ang * Math.PI / 180, hx_ = Math.abs(Math.cos(ar_)) * tw_ / 2 + Math.abs(Math.sin(ar_)) * 8 + 4, hy_ = Math.abs(Math.sin(ar_)) * tw_ / 2 + Math.abs(Math.cos(ar_)) * 8 + 4; let lx = Math.max(hx_, Math.min(W - hx_, qx)), ly = Math.max(hy_, Math.min(H - hy_, qy));
       lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt: nm + wtxt, a: ang, w: 600, halo: BG });
     } else if ((e[0] === "w" || e[0] === "g") && L >= 14) {
       const key = "w" + Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
