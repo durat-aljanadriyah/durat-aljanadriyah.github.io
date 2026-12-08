@@ -674,11 +674,11 @@ function build(){const st=document.createElement("style");st.textContent=CSS;doc
  labels();
  /* keep the button clear of the plot card on phones */
  new MutationObserver(()=>{if(mob()&&document.body.classList.contains("sel"))requestAnimationFrame(()=>document.documentElement.style.setProperty("--copC",(card.offsetHeight||400)+"px"))}).observe(document.body,{attributes:true,attributeFilter:["class"]});
- try{const s=JSON.parse(sessionStorage.getItem("duj-cop")||"null");if(s&&s.h&&s.h.length){hist=s.h;log.innerHTML=hist.join("");greeted=1;if(s.o&&!mob())toggle(1,1)}}catch(e){}}
+ try{const s=JSON.parse(sessionStorage.getItem("duj-cop")||"null");if(s&&s.h&&s.h.length&&s.l===cl()){hist=s.h;log.innerHTML=hist.join("");greeted=1;if(s.o&&!mob())toggle(1,1)}}catch(e){}}
 function labels(){const u=UI();$("#copB").setAttribute("aria-label",u.ask);$("#copB").title=u.ask;el.dir=cl()==="ar"?"rtl":"ltr";el.querySelector(".hd b").innerHTML=(cl()==="ar"?"اسأل ":"Ask ")+'<img class="yl" src="img/yovilogo.png" alt="YOVI">';el.querySelector(".hd small").textContent=u.sub;inp.placeholder=u.ph;el.querySelector(".x").setAttribute("aria-label",u.close);el.querySelector(".snd").setAttribute("aria-label",u.send);micB&&micB.setAttribute("aria-label",cl()==="ar"?"تحدث":"Speak");try{micPaint()}catch(e){}}
 function greet(){L=cl();log.querySelectorAll(".g").forEach(x=>x.remove());const a=document.createElement("div");a.className="m a g";a.innerHTML=`<p>${tr("هلا بك طال عمرك، أنا يوفي مساعدك في درّة الجنادرية. اسألني عن المشروع، أو قل لي وش تدوّر عليه من القطع وأوريك إياه على المخطط.","Welcome. I am Yovi, your assistant for Durat Al Janadriyah. Ask me about the project, or tell me what kind of plot you are looking for and I will show it on the plan.")}</p>`;
  const c=document.createElement("div");c.className="ch g";c.innerHTML=starters().map(x=>`<button type="button" data-q="${esc(x.q)}">${esc(x.q)}</button>`).join("");log.prepend(a,c);[a,c].forEach(x=>x.dir=cl()==="ar"?"rtl":"ltr");hist=[...log.children].filter(x=>!x.classList.contains("ty")).map(x=>x.outerHTML);if(log.children.length<=2)log.scrollTop=0}
-function save(){try{sessionStorage.setItem("duj-cop",JSON.stringify({h:hist.slice(-40),o:open}))}catch(e){}}
+function save(){try{sessionStorage.setItem("duj-cop",JSON.stringify({h:hist.slice(-40),o:open,l:cl()}))}catch(e){}}
 function toggle(v,quiet){open=v?1:0;if(open)peekOff();document.body.classList.toggle("copO",!!open);if(open){try{fp(false)}catch(e){}barShut&&barShut();if(!quiet)window.track&&track("copilot_open",{});
   if(!greeted){greeted=1;greet()}
   setTimeout(()=>{log.scrollTop=log.scrollHeight;if(!mob())inp.focus();if(sel&&!mob()){try{cardPos()}catch(e){}}},80)}
