@@ -770,15 +770,17 @@ html.kiosk #fp{top:178px!important;right:100px!important;max-height:calc((100vh 
 </style>
 <style>/*m1*/@media (max-width:600px){.hdr .home.lock{flex-direction:column!important;justify-content:center!important;height:46px!important;padding:4px 10px!important;gap:4px!important;transform:none!important}.hdr .home.lock .logo{width:56px!important;height:auto!important;aspect-ratio:960/396}.hdr .home.lock .by{display:block!important;height:11px!important;width:auto!important;padding:0!important;border:0!important}.hdr .home.lock .sep{display:none!important}}</style>
 <style>/*zn*/
-#zNav{position:fixed;left:50%;top:78px;transform:translate(-50%,-8px);z-index:30;display:flex;align-items:center;gap:4px;padding:5px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}
+#zNav{position:fixed;left:50%;top:78px;box-sizing:border-box;transform:translate(-50%,-8px);z-index:30;display:flex;align-items:center;gap:4px;padding:5px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}
 #zNav.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #zNav .zh{font-size:12px;color:#A8B2B6;padding:0 10px 0 8px;white-space:nowrap}
 #zNav button{all:unset;cursor:pointer;height:36px;padding:0 14px;border-radius:11px;font-size:13.5px;color:#d3dbe2;white-space:nowrap;transition:background .2s,color .2s}
 #zNav button:hover{background:#ffffff14;color:#fff}
 #zNav button[aria-selected=true]{background:#EBEFF6;color:#0B1F2F;font-weight:600}
 body:has(#card.on) #zNav,body:has(#fp:not(.hide)) #zNav,body:has(.ddm.on) #zNav{opacity:0;pointer-events:none}
-@media (max-width:600px){#zNav{top:62px;max-width:calc(100vw - 20px)}#zNav .zh{display:none}#zNav button{height:34px;padding:0 11px;font-size:13px}}
-#zMenu button.zsub{padding-inline-start:26px!important}#zMenu button.zsub img{width:44px!important;height:30px!important}
+@media (max-width:600px){#zNav{max-width:calc(100vw - 20px)}#zNav .zh{display:none}#zNav button{height:34px;padding:0 11px;font-size:13px}}
+body.znon .hdr .steps{opacity:0!important;pointer-events:none!important}#zNav.inrow{padding:4px 5px}#zNav.inrow button{height:calc(100% - 0px)}
+#zMenu button.zsub{padding-inline-start:26px!important}body.znon .hdr .steps{opacity:0!important;pointer-events:none!important}#zNav.inrow{padding:4px 5px}#zNav.inrow button{height:calc(100% - 0px)}
+#zMenu button.zsub img{width:44px!important;height:30px!important}
 </style>
 </head>
 <body>
@@ -850,7 +852,7 @@ body:has(#card.on) #zNav,body:has(#fp:not(.hide)) #zNav,body:has(.ddm.on) #zNav{
 <script src="c.js?v=d18"></script>
 <script src="share.js?v=d18l"></script>
 
-<script src="mp.js?v=d18w"></script>
+<script src="mp.js?v=d18x"></script>
 <script src="duj_plot.js?v=d18r"></script>
 <script src="cop.js?v=d18r"></script>
 <style>
