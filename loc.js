@@ -95,7 +95,11 @@ function render(){const L=T[lang];document.documentElement.lang=lang;document.do
   ov.querySelectorAll("[data-x]").forEach(e=>e.textContent=L[e.dataset.x]);D.homeEl.querySelector(".hc").href=href("mp");
   $("#lcats").innerHTML=`<button class="chip all" data-c="all" aria-pressed="${cat==="all"}">${CAT[lang].all}</button>`+[...new Set(D.places.map(p=>p.k))].map(k=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}" title="${CAT[lang][k]}" aria-label="${CAT[lang][k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg></button>`).join("");
   {const n=cat==="all"?D.places.length:D.places.filter(q=>q.k===cat).length,hb=$("#lpH b");hb.innerHTML=T[lang].nearby+` <span class="hcnt">(${cat==="all"?"":CAT[lang][cat]+" · "}<span class="num">${n}</span>)</span>`}
-  $("#places").innerHTML=D.places.map((p,i)=>`<li data-i="${i}" class="${i===sel?"on":""}" ${cat!=="all"&&p.k!==cat?"hidden":""}><span class="ic"><svg viewBox="0 0 24 24">${ICO[p.k]||ICO.landmark}</svg></span><span class="nm">${p.n[lang]}</span><span class="tm"><span class="num">${p.t}</span> ${L.min}</span></li>`).join("");
+  {const ar=lang==="ar",li=(p,i)=>`<li data-i="${i}" class="${i===sel?"on":""}" ${cat!=="all"&&p.k!==cat?"hidden":""}><span class="ic"><svg viewBox="0 0 24 24">${ICO[p.k]||ICO.landmark}</svg></span><span class="nm">${p.n[lang]}</span><span class="tm"><span class="num">${p.t}</span> ${L.min}</span></li>`;
+   /* lead with what is close: nearest first, then the city's landmarks */
+   const ix=D.places.map((p,i)=>i).sort((a,b)=>D.places[a].t-D.places[b].t),nearI=ix.filter(i=>D.places[i].t<=25),farI=ix.filter(i=>D.places[i].t>25),vis=a=>a.some(i=>cat==="all"||D.places[i].k===cat);
+   const inP=`<li class="grp inproj"><b>${ar?"داخل المشروع":"Inside the project"}</b><span>${ar?"9 مساجد منها الجامع · 4 مواقع تعليمية · مرفق صحي · حدائق وبحيرة · مجمع تجاري":"9 mosques incl. the main mosque · 4 school sites · health centre · parks and a lake · shopping complex"}</span><a href="masterplan.html?lang=${lang}">${ar?"شاهدها على المخطط":"See them on the masterplan"}</a></li>`;
+   $("#places").innerHTML=(cat==="all"?inP:"")+(vis(nearI)?`<li class="grp">${ar?"خلال 25 دقيقة بالسيارة":"Within a 25-minute drive"}</li>`+nearI.map(i=>li(D.places[i],i)).join(""):"")+(vis(farI)?`<li class="grp">${ar?"معالم الرياض":"Riyadh landmarks"}</li>`+farI.map(i=>li(D.places[i],i)).join(""):"")}
   rname.firstChild.textContent=L.dmm;if(sel>=0)cardFill();C&&C.redraw();dirty=1}
 /* points along Dammam Road, measured from the point nearest Anara; +d heads to Dammam (north-east) */
 let near=-1;
@@ -151,7 +155,7 @@ function cardPos(){const p=D.places[sel],c=$("#pcard"),q=P(p.p),cw=c.offsetWidth
   c.style.transform=`translate(${ax}px,${ay}px)`;if(best.k==="up"||best.k==="down")c.querySelector(".tp").style.left=`calc(50% + ${Math.max(-cw/2+22,Math.min(cw/2-22,q[0]-ax))}px)`}
 function unpick(nogo){lowS=1;sel=-1;if(pick._auto){pick._auto=0;$("#lpanel").classList.remove("min");document.body.classList.remove("pmin")}document.body.classList.remove("pcon");$("#pcard").classList.remove("on");D.places.forEach(q=>q.el.classList.remove("on"));$$("#places li").forEach(l=>l.classList.remove("on"));["rc","rl","rf"].forEach(k=>$("#"+k).setAttribute("d",""));RL=0;rT0=0;{const cr=$("#rcar");if(cr)cr.style.opacity=0}dirty=1;if(nogo!==1)go(firstView(),900)}
 $("#pcX").onclick=()=>unpick();
-$("#places").addEventListener("click",e=>{const l=e.target.closest("li");if(l)pick(+l.dataset.i)});
+$("#places").addEventListener("click",e=>{const l=e.target.closest("li[data-i]");if(l)pick(+l.dataset.i)});
 $("#lcats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;render();D.places.forEach(q=>q.el.classList.toggle("dim",cat!=="all"&&q.k!==cat));setTimeout(clearPanel,60)});
 /* opening the places list must not hide places: refit the map into the free area beside the list */
 function clearPanel(){const pe=$("#lpanel");if(mob()||sel>=0||pe.classList.contains("min")){if(mob()||pe.classList.contains("min"))pe.style.removeProperty("--pt");return}const r0=pe.getBoundingClientRect(),pr={left:r0.left,right:r0.right,top:84,bottom:innerHeight-56},mr=map.getBoundingClientRect();

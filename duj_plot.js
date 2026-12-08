@@ -148,22 +148,22 @@ function stats() {
 const pct = (arr, v) => { let i = 0; while (i < arr.length && arr[i] < v) i++; return Math.round(i / arr.length * 100) };
 const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : 0;
 function insights(u) {
+  /* only statements that come straight from the approved plan data: no interpretation, no promises */
   const st = stats(), x = u.x || {}, s = st[u.ty + u.z] || { areas: [], fronts: [] }, out = [], ph = u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2");
-  const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع السكني التجاري", "mixed-use plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
-  if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`من أصغر ${usePl} في ${ph}، بتكلفة أرض أقل`, `Among the smaller ${usePl} in ${ph}, a lower land outlay`)]) }
-  const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${fmt(fr, fr % 1 ? 1 : 0)} م، أعرض من المعتاد (${fmt(mf, mf % 1 ? 1 : 0)} م)`, `${fmt(fr, fr % 1 ? 1 : 0)} m frontage, wider than typical (${fmt(mf, mf % 1 ? 1 : 0)} m)`)]);
+  const usePl = { V: tx("قطع الفلل", "villa plots"), M: tx("قطع السكني التجاري", "residential-commercial plots"), C: tx("القطع التجارية", "commercial plots"), X: tx("قطع المجمع", "complex plots") }[u.ty];
+  const N0 = v => fmt(v, v % 1 ? 1 : 0), dir = d => FACEN[d] ? FACEN[d][AR() ? 1 : 0] : d;
+  if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`أصغر من ${100 - p}% من ${usePl} في ${ph}`, `Smaller than ${100 - p}% of ${usePl} in ${ph}`)]) }
+  const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${N0(fr)} م، والوسيط في فئتها ${N0(mf)} م`, `${N0(fr)} m frontage; the median for its type is ${N0(mf)} m`)]);
   const ss = (x.s || []).filter(q => q[0] === "s"), wk = (x.s || []).filter(q => q[0] === "w");
-  if (x.c2) out.push(["corner", tx("زاوية على شارعين: مدخلان ممكنان وإضاءة وتهوية من جهتين", "Corner on two streets: two possible entrances, light and air from two sides")]);
-  else if (x.th) out.push(["corner", tx("شارع أمامي وخلفي: مرونة في المداخل والتصميم", "Streets front and back: flexible entrances and layout")]);
+  if (x.c2) out.push(["corner", tx("قطعة زاوية على شارعين", "Corner plot on two streets")]);
+  else if (x.th) out.push(["corner", tx("تطل على شارعين متقابلين (أمامي وخلفي)", "Faces two opposite streets (front and back)")]);
   else if (u.corner) out.push(["corner", tx("قطعة زاوية في البلوك", "Corner position in its block")]);
-  if (wk.length) out.push(["walk", tx(`مجاورة لممر مشاة ${wk[0][1] || 6} م: هدوء وحركة سيارات أقل على هذا الجانب`, `Next to a ${wk[0][1] || 6} m walkway: quieter, no traffic on that side`)]);
+  if (wk.length) out.push(["walk", tx(`ممر مشاة ${wk[0][1] || 6} م من جهة ${dir(wk[0][2])}`, `${wk[0][1] || 6} m walkway on the ${dir(wk[0][2])} side`)]);
   const big = ss.find(q => q[4]) || ss.find(q => (q[1] || 0) >= 30);
-  if (big) { const nm = big[4] && RN[big[4]] ? RN[big[4]][AR() ? 1 : 0] : tx(`شارع ${big[1]} م`, `a ${big[1]} m road`); out.push(["road", u.ty === "V" ? tx(`على ${nm}: وصول سريع، وحركة أعلى من الشوارع الداخلية`, `On ${nm}: quick access, busier than inner streets`) : tx(`واجهة على ${nm}: ظهور تجاري عالٍ`, `Frontage on ${nm}: high commercial visibility`)]) }
-  else if (ss.length && ss.every(q => (q[1] || 0) <= 15) && u.ty === "V") out.push(["road", tx("على شارع داخلي هادئ", "On a quiet inner street")]);
-  if (u.face === "N" || u.face === "NE" || u.face === "NW") out.push(["sun", tx("واجهة شمالية: أقل تعرّضًا لشمس العصر", "North-facing front: less afternoon sun on the entrance")]);
-  const nr = u.nr || {}, walkMin = m => Math.max(1, Math.round(m / 80));
-  if (nr.mosque != null && nr.mosque <= 250) out.push(["mosque", tx(`مسجد على بُعد ${walkMin(nr.mosque)} د مشيًا تقريبًا (${fmt(Math.round(nr.mosque/5)*5)} م)`, `Mosque about ${walkMin(nr.mosque)} min walk (${fmt(Math.round(nr.mosque/5)*5)} m)`)]);
-  if (nr.park != null && nr.park <= 200) out.push(["park", tx(`حديقة عامة على بُعد ${walkMin(nr.park)} د مشيًا (${fmt(Math.round(nr.park/5)*5)} م)`, `Public park about ${walkMin(nr.park)} min walk (${fmt(Math.round(nr.park/5)*5)} m)`)]);
+  if (big) { const nm = big[4] && RN[big[4]] ? RN[big[4]][AR() ? 1 : 0] : tx(`شارع ${big[1]} م`, `a ${big[1]} m road`); out.push(["road", tx(`واجهة على ${nm} (عرض ${big[1]} م)`, `Frontage on ${nm} (${big[1]} m wide)`)]) }
+  const nr = u.nr || {}, r5 = m => fmt(Math.round(m / 5) * 5);
+  if (nr.mosque != null && nr.mosque <= 250) out.push(["mosque", tx(`أقرب مسجد على بُعد ${r5(nr.mosque)} م بخط مستقيم`, `Nearest mosque ${r5(nr.mosque)} m in a straight line`)]);
+  if (nr.park != null && nr.park <= 200) out.push(["park", tx(`أقرب حديقة عامة على بُعد ${r5(nr.park)} م بخط مستقيم`, `Nearest public park ${r5(nr.park)} m in a straight line`)]);
   const bl = x.b != null && st.blocks[x.b]; if (bl && bl.length > 1) out.push(["block", tx(`بلوك ${x.b}: ${bl.length} ${bl.length >= 3 && bl.length <= 10 ? "قطع" : "قطعة"} (من ${bl[0]} إلى ${bl[bl.length - 1]})`, `Block ${x.b}: ${bl.length} plots (${bl[0]} to ${bl[bl.length - 1]})`)]);
   return out;
 }
@@ -177,7 +177,7 @@ function fill(u) {
     const dpr = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "display:block;width:100%;height:auto";
     const font = getComputedStyle(document.body).fontFamily; toCanvas(cv.getContext("2d"), ps, 0, 0, dpr, font, W, H);
     pl.innerHTML = ""; pl.appendChild(cv); requestAnimationFrame(() => { const w = pl.closest(".wrap") || pl.parentNode; w.style.display = "none"; void w.offsetHeight; w.style.display = ""; }); const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · dimensions in metres"); pl.appendChild(cap) });
-  if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("لماذا هذه القطعة", "Why this plot")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
+  if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("حقائق من المخطط المعتمد", "Facts from the approved plan")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
 }
 
 /* ---------- branded share sheet ---------- */
