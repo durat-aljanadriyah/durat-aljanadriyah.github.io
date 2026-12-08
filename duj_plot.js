@@ -38,84 +38,89 @@ function prims(n, u, W, H) {
   const R = q => [q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs];
   const rp = pts.map(R);
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of rp) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]) }
-  const sz = Math.max(c - a, d - b), pad = Math.max(8, sz * .22, Math.min(mw > 0 ? mw : 12, 20) * .75 + 3);
+  const sz = Math.max(c - a, d - b), pad = Math.max(6, sz * .2, Math.min(mw > 0 ? mw : 12, 18) * .6 + 2);
   const cx = (a + c) / 2, cy = (b + d) / 2; let hw = (c - a) / 2 + pad, hh = (d - b) / 2 + pad;
   if (hw / hh < W / H) hw = hh * W / H; else hh = hw * H / W;
   const k = W / (2 * hw);
   const S = q => { const r = R(q); return [(r[0] - cx) * k + W / 2, (cy - r[1]) * k + H / 2] };   /* world (y up) → screen */
-  const out = [];
-  out.push({ t: "rect", x: 0, y: 0, w: W, h: H, fill: C.road });
-  /* world window for context queries (unrotated bbox of the rotated window) */
+  const BG = "#1b3042", out = [];
+  out.push({ t: "rect", fill: BG });
   const rad = Math.hypot(hw, hh) + 2, ccx = cx * cs + cy * sn, ccy = -cx * sn + cy * cs;
   const inWin = bb => !(bb[2] < ccx - rad || bb[0] > ccx + rad || bb[3] < ccy - rad || bb[1] > ccy + rad);
-  G.park.forEach((z, i) => { if (inWin(G.parkB[i])) out.push({ t: "poly", p: z.map(S), fill: C.park, stroke: C.parkEdge, sw: 1 }) });
-  G.ped.forEach((z, i) => { if (inWin(G.pedB[i])) out.push({ t: "poly", p: z.map(S), fill: C.walk, stroke: "#3c5d52", sw: .8, dash: "3 3" }) });
-  const nb = [];
-  for (const key in G.plots) { if (key === String(n)) continue; const Q = G.plots[key]; if (!inWin(Q.bb)) continue; const sp = Q.p.map(S); out.push({ t: "poly", p: sp, fill: C.block, stroke: C.blockEdge, sw: .9 }); nb.push([key, sp]) }
-  /* neighbour numbers, only where they fit */
-  nb.forEach(([key, sp]) => { if (!/^\d+$/.test(key)) return; let x = 0, y = 0, ar2 = 0; sp.forEach((q, i) => { x += q[0]; y += q[1]; const r = sp[(i + 1) % sp.length]; ar2 += q[0] * r[1] - r[0] * q[1] }); x /= sp.length; y /= sp.length; if (Math.abs(ar2) / 2 < 900) return; if (x > 14 && x < W - 14 && y > 12 && y < H - 12) out.push({ t: "text", x, y, s: 9.5, fill: C.ink3, txt: key, a: 0, w: 500 }) });
-  /* the plot */
+  G.park.forEach((z, i) => { if (inWin(G.parkB[i])) out.push({ t: "poly", p: z.map(S), fill: "#264536", stroke: "#2f5643", sw: .7 }) });
+  G.ped.forEach((z, i) => { if (inWin(G.pedB[i])) out.push({ t: "poly", p: z.map(S), fill: "#22403a", stroke: "#2e5249", sw: .6 }) });
   const sp = pts.map(S);
-  out.push({ t: "poly", p: sp, fill: LU[u.ty] || C.ink, stroke: "#ffffff", sw: 2.2, glow: 1 });
-  /* streets: label on the road, parallel to the frontage, upright */
-  const done = [];
+  let gx = 0, gy = 0; sp.forEach(q => { gx += q[0]; gy += q[1] }); gx /= sp.length; gy /= sp.length;
+  const nbl = [];
+  for (const key in G.plots) { if (key === String(n)) continue; const Q = G.plots[key]; if (!inWin(Q.bb)) continue; const qp = Q.p.map(S); out.push({ t: "poly", p: qp, fill: "#223b4f", stroke: "#33526a", sw: .7 });
+    if (/^\d+$/.test(key)) { let x = 0, y = 0, A2 = 0; qp.forEach((q, i) => { x += q[0]; y += q[1]; const r = qp[(i + 1) % qp.length]; A2 += q[0] * r[1] - r[0] * q[1] }); x /= qp.length; y /= qp.length; if (Math.abs(A2) / 2 > 1500 && x > 16 && x < W - 16 && y > 14 && y < H - 14) nbl.push({ t: "text", x, y, s: 9, fill: "#6f8a9b", txt: key, a: 0, w: 500 }) } }
+  nbl.forEach(q => out.push(q));
+  /* streets: dashed centreline across the sheet, name + width written on it */
+  const lab = [], dims = [];
   for (let i = 0; i < N; i++) {
-    const e = E[i], A = sp[i], B = sp[(i + 1) % N], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 14) continue;
+    const e = E[i], A = sp[i], B = sp[(i + 1) % N], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 6) continue;
     const wa = pts[i], wb = pts[(i + 1) % N], WL = Math.hypot(wb[0] - wa[0], wb[1] - wa[1]);
-    /* outward normal on screen (polygon is clockwise in world → counter-clockwise on screen after the y flip) */
-    let nx = (B[1] - A[1]) / L, ny = -(B[0] - A[0]) / L;
+    const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, nx = uy, ny = -ux;
+    let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
-    let ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    /* side length just outside the edge, on a small tag */
-    out.push({ t: "dim", x: mx + nx * 9, y: my + ny * 9, s: 9.5, txt: fmt(WL, 2), a: ang });
-    if (e[0] === "s" || e[0] === "w" || e[0] === "g" || e[0] === "z") {
-      const off = e[0] === "s" ? Math.max(30, (e[1] || 12) * k / 2) : Math.max(28, (e[1] || 6) * k / 2);
-      let lab;
-      if (e[0] === "s") lab = (e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + " · " : "") + (e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street"));
-      else if (e[0] === "w") lab = tx(`ممر مشاة ${e[1] || 6} م`, `${e[1] || 6} m walkway`); else lab = tx("حديقة", "Park");
-      const key = lab + Math.round(nx * 4) + Math.round(ny * 4); if (done.includes(key) && L < 60) continue; done.push(key);
-      let lx = mx + nx * off, ly = my + ny * off; lx = Math.max(60, Math.min(W - 60, lx)); ly = Math.max(12, Math.min(H - 26, ly));
-      if (true) out.push({ t: "label", x: lx, y: ly, s: 11.5, txt: lab, a: ang, kind: e[0] });
+    /* CAD dimension: a thin line parallel to the side with end ticks, the length written on it */
+    if (L >= 18) { const o = 8, a1 = [A[0] + nx * o + ux * 1.5, A[1] + ny * o + uy * 1.5], b1 = [B[0] + nx * o - ux * 1.5, B[1] + ny * o - uy * 1.5];
+      dims.push({ t: "line", p: [a1, b1], stroke: "#9fb0ba", sw: .8 });
+      [a1, b1].forEach(q => dims.push({ t: "line", p: [[q[0] - (ux + nx) * 2.6, q[1] - (uy + ny) * 2.6], [q[0] + (ux + nx) * 2.6, q[1] + (uy + ny) * 2.6]], stroke: "#c9d3d8", sw: 1 }));
+      dims.push({ t: "text", x: mx + nx * o, y: my + ny * o, s: 9.5, fill: "#EBEFF6", txt: fmt(WL, 2), a: ang, w: 600, halo: BG }) }
+    if (e[0] === "s" && L >= 14) {
+      const half = Math.max(8, (e[1] || 12) * k / 2), px_ = mx + nx * half, py_ = my + ny * half;
+      const key = Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
+      out.push({ t: "line", p: [[px_ - ux * 900, py_ - uy * 900], [px_ + ux * 900, py_ + uy * 900]], stroke: "#4f6a7d", sw: .9, dash: "7 6" });
+      const nm = e[2] && RN[e[2]] ? RN[e[2]][AR() ? 1 : 0] + "  ·  " : "", wtxt = e[1] ? tx(`شارع ${e[1]} م`, `${e[1]} m street`) : tx("شارع", "Street");
+      let lx = Math.max(70, Math.min(W - 70, px_)), ly = Math.max(14, Math.min(H - 14, py_));
+      lab.push({ key, t: "text", x: lx, y: ly, s: 10.5, fill: "#dfe6ea", txt: nm + wtxt, a: ang, w: 600, halo: BG, ls: .3 });
+    } else if ((e[0] === "w" || e[0] === "g") && L >= 14) {
+      const key = "w" + Math.round(nx * 3) + "," + Math.round(ny * 3); if (lab.some(z => z.key === key)) continue;
+      const half = Math.max(8, (e[1] || 6) * k / 2);
+      lab.push({ key, t: "text", x: Math.max(60, Math.min(W - 60, mx + nx * (half + 12))), y: Math.max(14, Math.min(H - 14, my + ny * (half + 12))), s: 9.5, fill: "#9fd0bd", txt: e[0] === "w" ? tx(`ممر مشاة ${e[1] || 6} م`, `${e[1] || 6} m walkway`) : tx("حديقة", "Park"), a: ang, w: 600, halo: BG });
     }
   }
-  /* area + number at the centre */
-  let gx = 0, gy = 0; sp.forEach(q => { gx += q[0]; gy += q[1] }); gx /= sp.length; gy /= sp.length;
-  out.push({ t: "text", x: gx, y: gy - 7, s: 15, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
-  out.push({ t: "text", x: gx, y: gy + 10, s: 11, fill: "#0B1F2F", txt: `${fmt(u.area, u.area < 1000 ? 1 : 0)} ${tx("م²", "m²")}`, a: 0, w: 600 });
-  /* north arrow (grid convergence included) */
+  /* the plot */
+  out.push({ t: "poly", p: sp, fill: LU[u.ty] || "#EBEFF6", stroke: "#ffffff", sw: 1.8, shadow: 1 });
+  dims.forEach(q => out.push(q));
+  lab.forEach(q => out.push(q));
+  /* number + area, sized to the plot */
+  let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; sp.forEach(q => { mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]) });
+  const fit = Math.min(mxx - mnx, mxy - mny), ns = Math.max(11, Math.min(19, fit / 3.2));
+  out.push({ t: "text", x: gx, y: gy - ns * .45, s: ns, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
+  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${fmt(u.area, u.area < 1000 ? 1 : 0)} ${tx("م²", "m²")}`, a: 0, w: 600 });
   const na = -(rot + (G.north || 0) * Math.PI / 180);
-  out.push({ t: "north", x: W - 22, y: 24, a: na * 180 / Math.PI });
-  /* scale bar: 10 m */
-  out.push({ t: "scale", x: 14, y: H - 14, len: 10 * k, txt: tx("10 م", "10 m") });
+  out.push({ t: "north", x: W - 20, y: 22, a: na * 180 / Math.PI });
+  out.push({ t: "scale", x: 14, y: H - 12, len: 10 * k, txt: tx("10 م", "10 m") });
   return out;
 }
 
 /* ---------- renderers ---------- */
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function toSVG(ps, W, H, font) {
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:${font || "inherit"}"><defs><filter id="pg" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#EBEFF6" flood-opacity=".55"/></filter></defs>`;
+  const f1 = v => (+v).toFixed(1);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:${font || "inherit"}" direction="${AR() ? "rtl" : "ltr"}"><defs><filter id="pgs" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#000" flood-opacity=".45"/></filter></defs>`;
   for (const p of ps) {
-    if (p.t === "rect") s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${p.fill}"/>`;
-    else if (p.t === "poly") s += `<polygon points="${p.p.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ")}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.sw}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ""} stroke-linejoin="round"${p.glow ? ' filter="url(#pg)"' : ""}/>`;
-    else if (p.t === "text") s += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="${p.w || 500}" fill="${p.fill}" text-anchor="middle" dominant-baseline="central" transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})">${esc(p.txt)}</text>`;
-    else if (p.t === "label") { const w = Math.max(40, p.txt.length * 6.4 + 14); s += `<g transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - 10).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="10" fill="${p.kind === "s" ? "#0B1F2F" : "#1d3a32"}" stroke="${p.kind === "s" ? "#5d7a8c" : "#4f7d68"}" stroke-width=".8"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="600" fill="#EBEFF6" text-anchor="middle" dominant-baseline="central">${esc(p.txt)}</text></g>` }
-    else if (p.t === "dim") { const w = p.txt.length * 5.6 + 8; s += `<g transform="rotate(${p.a.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - 7).toFixed(1)}" width="${w.toFixed(1)}" height="14" rx="3" fill="#EBEFF6" fill-opacity=".92"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${p.s}" font-weight="700" fill="#0B1F2F" text-anchor="middle" dominant-baseline="central">${esc(p.txt)}</text></g>` }
-    else if (p.t === "north") s += `<g transform="translate(${p.x} ${p.y}) rotate(${p.a.toFixed(1)})"><circle r="13" fill="#0B1F2F" stroke="#5d7a8c" stroke-width=".8"/><path d="M0 -9 L4 3 L0 1 L-4 3 Z" fill="#EBEFF6"/><text y="-17" font-size="9" font-weight="700" fill="#A8B2B6" text-anchor="middle" transform="rotate(${(-p.a).toFixed(1)} 0 -17)">N</text></g>`;
-    else if (p.t === "scale") s += `<g><rect x="${p.x}" y="${p.y - 3}" width="${p.len.toFixed(1)}" height="3" fill="#A8B2B6"/><text x="${(p.x + p.len + 5).toFixed(1)}" y="${p.y - 1}" font-size="9.5" fill="#A8B2B6" dominant-baseline="central">${esc(p.txt)}</text></g>`;
+    if (p.t === "rect") s += `<rect width="${W}" height="${H}" fill="${p.fill}"/>`;
+    else if (p.t === "poly") s += `<polygon points="${p.p.map(q => f1(q[0]) + "," + f1(q[1])).join(" ")}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.sw}" stroke-linejoin="round"${p.shadow ? ' filter="url(#pgs)"' : ""}/>`;
+    else if (p.t === "line") s += `<line x1="${f1(p.p[0][0])}" y1="${f1(p.p[0][1])}" x2="${f1(p.p[1][0])}" y2="${f1(p.p[1][1])}" stroke="${p.stroke}" stroke-width="${p.sw}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ""} stroke-linecap="round"/>`;
+    else if (p.t === "text") s += `<text x="${f1(p.x)}" y="${f1(p.y)}" font-size="${p.s}" font-weight="${p.w || 500}" fill="${p.fill}"${p.op ? ` fill-opacity="${p.op}"` : ""} text-anchor="middle" dominant-baseline="central"${p.halo ? ` stroke="${p.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"` : ""}${p.ls ? ` letter-spacing="${p.ls}"` : ""} transform="rotate(${f1(p.a)} ${f1(p.x)} ${f1(p.y)})">${esc(p.txt)}</text>`;
+    else if (p.t === "north") s += `<g transform="translate(${p.x} ${p.y})"><circle r="12" fill="#1b3042" stroke="#4f6a7d" stroke-width=".8"/><g transform="rotate(${f1(p.a)})"><path d="M0 -8.5 L3.6 4 L0 2 L-3.6 4 Z" fill="#EBEFF6"/></g><text y="0" font-size="7.5" font-weight="700" fill="#0B1F2F" text-anchor="middle" dominant-baseline="central" transform="rotate(${f1(p.a)}) translate(0 -2.5) rotate(${f1(-p.a)})">N</text></g>`;
+    else if (p.t === "scale") s += `<g stroke="#9fb0ba" stroke-width=".9"><line x1="${p.x}" y1="${p.y}" x2="${f1(p.x + p.len)}" y2="${p.y}"/><line x1="${p.x}" y1="${p.y - 3}" x2="${p.x}" y2="${p.y + 3}"/><line x1="${f1(p.x + p.len)}" y1="${p.y - 3}" x2="${f1(p.x + p.len)}" y2="${p.y + 3}"/></g><text x="${f1(p.x + p.len + 6)}" y="${p.y}" font-size="9" fill="#9fb0ba" dominant-baseline="central">${esc(p.txt)}</text>`;
   }
   return s + "</svg>";
 }
-function toCanvas(ctx, ps, X, Y, sc, font) {
-  ctx.save(); ctx.translate(X, Y); ctx.scale(sc, sc); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+function toCanvas(ctx, ps, X, Y, sc, font, W, H) {
+  ctx.save(); ctx.translate(X, Y); ctx.scale(sc, sc); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = AR() ? "rtl" : "ltr";
   const poly = p => { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath() };
   for (const p of ps) {
-    if (p.t === "rect") { ctx.fillStyle = p.fill; ctx.fillRect(0, 0, p.w, p.h) }
-    else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.glow) { ctx.save(); ctx.shadowColor = "rgba(235,239,246,.6)"; ctx.shadowBlur = 8; ctx.fill(); ctx.restore() } else ctx.fill(); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke(); ctx.setLineDash([]) }
-    else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
-    else if (p.t === "label") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `600 ${p.s}px ${font}`; const w = Math.max(40, ctx.measureText(p.txt).width + 16); ctx.fillStyle = p.kind === "s" ? "#0B1F2F" : "#1d3a32"; ctx.strokeStyle = p.kind === "s" ? "#5d7a8c" : "#4f7d68"; ctx.lineWidth = .8; ctx.beginPath(); ctx.roundRect(-w / 2, -10, w, 20, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#EBEFF6"; ctx.fillText(p.txt, 0, 1); ctx.restore() }
-    else if (p.t === "dim") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `700 ${p.s}px ${font}`; const w = ctx.measureText(p.txt).width + 8; ctx.fillStyle = "rgba(235,239,246,.92)"; ctx.beginPath(); ctx.roundRect(-w / 2, -7, w, 14, 3); ctx.fill(); ctx.fillStyle = "#0B1F2F"; ctx.fillText(p.txt, 0, 1); ctx.restore() }
-    else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fillStyle = "#0B1F2F"; ctx.fill(); ctx.strokeStyle = "#5d7a8c"; ctx.lineWidth = .8; ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 3); ctx.lineTo(0, 1); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -18); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 9px ${font}`; ctx.fillStyle = "#A8B2B6"; ctx.fillText("N", 0, 0); ctx.restore() }
-    else if (p.t === "scale") { ctx.fillStyle = "#A8B2B6"; ctx.fillRect(p.x, p.y - 3, p.len, 3); ctx.textAlign = "left"; ctx.font = `500 9.5px ${font}`; ctx.fillText(p.txt, p.x + p.len + 5, p.y - 1); ctx.textAlign = "center" }
+    if (p.t === "rect") { ctx.fillStyle = p.fill; ctx.fillRect(0, 0, W, H) }
+    else if (p.t === "poly") { poly(p.p); ctx.fillStyle = p.fill; if (p.shadow) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.fill(); ctx.restore() } else ctx.fill(); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineJoin = "round"; ctx.stroke() }
+    else if (p.t === "line") { ctx.beginPath(); ctx.moveTo(p.p[0][0], p.p[0][1]); ctx.lineTo(p.p[1][0], p.p[1][1]); ctx.setLineDash(p.dash ? p.dash.split(" ").map(Number) : []); ctx.lineWidth = p.sw; ctx.strokeStyle = p.stroke; ctx.lineCap = "round"; ctx.stroke(); ctx.setLineDash([]) }
+    else if (p.t === "text") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * Math.PI / 180); ctx.font = `${p.w || 500} ${p.s}px ${font}`; if (p.halo) { ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = p.halo; ctx.strokeText(p.txt, 0, 0) } ctx.globalAlpha = p.op || 1; ctx.fillStyle = p.fill; ctx.fillText(p.txt, 0, 0); ctx.restore() }
+    else if (p.t === "north") { ctx.save(); ctx.translate(p.x, p.y); ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = "#1b3042"; ctx.fill(); ctx.strokeStyle = "#4f6a7d"; ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(p.a * Math.PI / 180); ctx.beginPath(); ctx.moveTo(0, -8.5); ctx.lineTo(3.6, 4); ctx.lineTo(0, 2); ctx.lineTo(-3.6, 4); ctx.closePath(); ctx.fillStyle = "#EBEFF6"; ctx.fill(); ctx.translate(0, -2.5); ctx.rotate(-p.a * Math.PI / 180); ctx.font = `700 7.5px ${font}`; ctx.fillStyle = "#0B1F2F"; ctx.fillText("N", 0, 0); ctx.restore() }
+    else if (p.t === "scale") { ctx.strokeStyle = "#9fb0ba"; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.len, p.y); ctx.moveTo(p.x, p.y - 3); ctx.lineTo(p.x, p.y + 3); ctx.moveTo(p.x + p.len, p.y - 3); ctx.lineTo(p.x + p.len, p.y + 3); ctx.stroke(); ctx.textAlign = "left"; ctx.font = `500 9px ${font}`; ctx.fillStyle = "#9fb0ba"; ctx.fillText(p.txt, p.x + p.len + 6, p.y); ctx.textAlign = "center" }
   }
   ctx.restore();
 }
@@ -164,7 +169,7 @@ const insHTML = L => L.map(([k, t]) => `<div class="ins"><svg viewBox="0 0 24 24
 function fill(u) {
   const pl = document.getElementById("cPlan"), ins = document.getElementById("cIns"); if (!pl) return;
   pl.innerHTML = `<div class="ld"></div>`; pl.dataset.n = u.n;
-  load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 210; const ps = prims(u.n, u, W, H); pl.innerHTML = ps ? toSVG(ps, W, H) + `<span class="cap">${tx("مخطط توضيحي من المخطط المعتمد 4068", "Illustrative plan from approved plan 4068")}</span>` : "" });
+  load().then(() => { if (pl.dataset.n != u.n) return; const W = 340, H = 232; const ps = prims(u.n, u, W, H); pl.innerHTML = ps ? toSVG(ps, W, H, getComputedStyle(document.body).fontFamily.replace(/"/g, "'")) + `<span class="cap">${tx("مخطط توضيحي من المخطط المعتمد 4068", "Illustrative plan from approved plan 4068")}</span>` : "" });
   if (ins) { const L = insights(u); ins.innerHTML = L.length ? `<b class="sh">${tx("لماذا هذه القطعة", "Why this plot")}</b>` + insHTML(L) : ""; ins.hidden = !L.length }
 }
 
@@ -187,7 +192,7 @@ async function sheet(u) {
   T(`${tx("بلوك", "Block")} ${x.b} · ${u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")} · ${tx("متاحة", "Available")}`, R_, 338, 26, 500, "#7fb3b9");
   T(tx("السعر عند الطلب", "Price on request"), L_, 240, 28, 600, "#EBEFF6", alO);
   /* plan */
-  const ps = prims(u.n, u, 476, 300); c.save(); c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.clip(); toCanvas(c, ps, M, 380, (Wc - 2 * M) / 476, font); c.restore();
+  const ps = prims(u.n, u, 476, 300); c.save(); c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.clip(); toCanvas(c, ps, M, 380, (Wc - 2 * M) / 476, font, 476, 300); c.restore();
   c.strokeStyle = "#ffffff24"; c.lineWidth = 2; c.beginPath(); c.roundRect(M, 380, Wc - 2 * M, 600, 28); c.stroke();
   /* key facts */
   const d = x.d || [];
