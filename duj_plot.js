@@ -191,7 +191,8 @@ async function sheet(u, link) {
   const T = (t, xx, y, s, w = 500, col = "#EBEFF6", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
   const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
   const HERO = { V: "use_villas", M: "use_apart", C: "use_comm", X: "gal_mall" }[u.ty] || "use_villas";
-  const [lk, wh, hero, mz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`), img("img/malaz_white.png")]);
+  const [lk, wh, hero, mz, fz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img(`img/${HERO}.webp`), img("img/malaz_white.png"), img("img/fence_h.png")]);
+  const band = (y, h, a) => { if (!fz) return; const w = fz.width / fz.height * h; c.save(); c.globalAlpha = a; for (let xx = 0; xx < Wc; xx += w) c.drawImage(fz, xx, y, w, h); c.restore() };
   /* brand bar */
   c.fillStyle = "#081826"; c.fillRect(0, 0, Wc, 132);
   if (lk) { const h = 80, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 26, w, h) }
@@ -201,6 +202,7 @@ async function sheet(u, link) {
   const HY = 132, HH = 440;
   if (hero) { c.save(); c.beginPath(); c.rect(0, HY, Wc, HH); c.clip(); const s = Math.max(Wc / hero.width, HH / hero.height), w = hero.width * s, h = hero.height * s; c.drawImage(hero, (Wc - w) / 2, HY + (HH - h) / 2, w, h); c.restore() }
   let g = c.createLinearGradient(0, HY, 0, HY + HH); g.addColorStop(0, "rgba(11,31,47,0)"); g.addColorStop(.45, "rgba(11,31,47,.15)"); g.addColorStop(1, "#0B1F2F"); c.fillStyle = g; c.fillRect(0, HY, Wc, HH);
+  c.fillStyle = "#081826"; c.fillRect(0, HY - 2, Wc, 18); band(HY - 2, 18, .5);
   T(tx(`قطعة ${u.n}`, `Plot ${u.n}`), S0, HY + HH - 96, 112, 700);
   T(USE[u.ty][ar ? 1 : 0], S0, HY + HH - 38, 40, 500, "#dbe4ea");
   { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 70;
@@ -223,7 +225,7 @@ async function sheet(u, link) {
   const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).map(([k, m]) => [AMN[k] || k, `${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`]);
   card(0, tx("الشوارع المحيطة", "Streets around it"), SR); card(1, tx("الأقرب إليها", "Closest to it"), NR);
   /* footer */
-  const fy = Hc - 128; c.fillStyle = "#081826"; c.fillRect(0, fy, Wc, 128);
+  const fy = Hc - 128; c.fillStyle = "#081826"; c.fillRect(0, fy, Wc, 128); band(fy - 15, 30, .55);
   { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 30px ${font}`; const w = c.measureText(t1).width + 56; RR(ar ? Wc - M - w : M, fy + 26, w, 60, 30, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 66, 30, 700, "#0B1F2F", "center") }
   { const lk_ = (link || `${location.origin}${location.pathname}?plot=${u.n}`).replace(/^https?:\/\//, ""); T(tx("افتح القطعة على المخطط التفاعلي", "Open this plot on the interactive masterplan"), E0, fy + 48, 21, 600, "#9fd0e0", alO);
     c.save(); c.direction = "ltr"; let fs = 19; c.font = `600 ${fs}px ${font}`; while (c.measureText(lk_).width > 600 && fs > 12) { fs--; c.font = `600 ${fs}px ${font}` } c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 80); c.restore() }
@@ -265,7 +267,8 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .hd button{width:34px;height:34px;border-radius:11px;border:0;background:#ffffff12;color:#eaedf0;display:grid;place-items:center;cursor:pointer}
 #dsh .pv{position:relative;border-radius:16px;overflow:hidden;background:#0B1F2F;box-shadow:inset 0 0 0 1px #ffffff1f;aspect-ratio:1240/1754;max-height:46vh;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
-#dsh .pv .ld{position:absolute;inset:0;background:linear-gradient(90deg,#16293a,#1d3447,#16293a);background-size:200% 100%;animation:shim 1.2s linear infinite}
+#dsh .pv .ld{position:absolute;inset:0;background:url(img/fence_h.png) left center/auto 56px repeat-x,#0f2435;opacity:.6;animation:fzSlide2 1.6s linear infinite}@keyframes fzSlide2{to{background-position-x:-87px}}
+#dsh .hd{position:relative;padding-bottom:14px}#dsh .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.45}
 #dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
 #dsh .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #dsh .gr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:0;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;color:#eaedf0;font:inherit;font-size:11.5px;cursor:pointer}

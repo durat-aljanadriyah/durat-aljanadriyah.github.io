@@ -11,7 +11,7 @@ const css=`#shs{position:fixed;inset:0;z-index:900;display:flex;align-items:flex
 #shs .bx{width:min(420px,calc(100vw - 24px));flex:none;margin-bottom:max(12px,env(safe-area-inset-bottom));border-radius:24px;padding:18px;background:linear-gradient(160deg,#133853,#0e283b 60%);box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px #bcc4ca3a,inset 0 1px 0 #d6dbde4d;transform:translateY(24px) scale(.98);transition:transform .45s cubic-bezier(.2,.9,.2,1);color:#eaedf0;font-family:var(--f)}
 @media (min-width:700px){#shs{align-items:center}}
 #shs.on .bx{transform:none}
-#shs .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#shs .hd{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;position:relative}#shs .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.45}
 #shs .hd b{flex:1;font-size:13px;font-weight:500;color:#eaedf0a0;text-align:end;padding-inline-end:6px}
 #shs .lk{display:flex;align-items:center;gap:10px;direction:ltr}#shs .lk .logo{width:46px;height:32px;--logo-star:#fff;--logo-word:#fff}#shs .lk i{width:1px;height:22px;background:#ffffff38}#shs .lk img{height:8px;width:auto}
 #shs .hd .x{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#ffffff12;border:0;color:inherit;cursor:pointer}
