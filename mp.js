@@ -153,7 +153,8 @@ function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.
       const Q=new Path2D();e[2].forEach((q,i)=>{const x=cx+(q[0]-cx)*g,y=cy+(q[1]-cy)*g;i?Q.lineTo(x,y):Q.moveTo(x,y)});Q.closePath();
       const shells=e[4].map(n=>byN[n]).filter(u=>u&&u.p);
       const paint=()=>{ctx.globalCompositeOperation="color";ctx.globalAlpha=hot||mine?1:.92;ctx.fillStyle="#FFC94A";ctx.fill(Q);ctx.globalCompositeOperation="multiply";ctx.globalAlpha=hot||mine?.45:.3;ctx.fill(Q);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=hot?.95:.55;ctx.lineWidth=px*(hot?1.6:1);ctx.strokeStyle=hot?"#FFE08A":"#fff4d6";ctx.stroke(Q)};
-      if(shells.length){for(const u of shells){ctx.save();ctx.clip(u.p);paint();ctx.restore()}}else paint();
+      if(!shells.length)continue;/* only where the traced plot shells exist: never painted over a road */
+      for(const u of shells){ctx.save();ctx.clip(u.p);ctx.filter=`blur(${(.7*dpr).toFixed(2)}px)`;paint();ctx.filter='none';ctx.restore()}
       let r=0;e[2].forEach(q=>{r=Math.max(r,Math.hypot(q[0]-cx,q[1]-cy))});window.__elS.push([e,sx/dpr*dpr,sy,Math.max(10,r*g*IW*view.s+4)])}
     ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over"}else window.__elS=[];
   // plot numbers: small glass pills on each villa, no overlaps, fade in with zoom
