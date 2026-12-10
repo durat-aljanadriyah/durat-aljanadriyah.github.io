@@ -149,7 +149,7 @@ function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.
   if(S.el&&window.EL_ON!==false&&view.s>=.3){const sp_=sel&&byN[sel]?String(sel):null;window.__elS=[];
     ctx.save();ctx.setTransform(k,0,0,k,view.x*dpr,view.y*dpr);ctx.lineJoin="round";
     for(const e of S.el){const cx=e[0],cy=e[1],sx=(cx*IW*view.s+view.x),sy=(cy*IW*view.s+view.y);if(sx<-40||sy<-40||sx>W+40||sy>H+40)continue;
-      const mine=sp_&&e[4].includes(sp_),hot=window.__elH===e;const g=1.7;/* a touch larger than 1:1 so it reads at plan zoom */
+      const mine=sp_&&e[4].includes(sp_),hot=window.__elH===e;const g=2.6;/* enlarged so the painted corner reads at plan zoom */
       const Q=new Path2D();e[2].forEach((q,i)=>{const x=cx+(q[0]-cx)*g,y=cy+(q[1]-cy)*g;i?Q.lineTo(x,y):Q.moveTo(x,y)});Q.closePath();
       const shells=e[4].map(n=>byN[n]).filter(u=>u&&u.p);
       const paint=()=>{ctx.globalCompositeOperation="color";ctx.globalAlpha=hot||mine?1:.92;ctx.fillStyle="#FFC94A";ctx.fill(Q);ctx.globalCompositeOperation="multiply";ctx.globalAlpha=hot||mine?.45:.3;ctx.fill(Q);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=hot?.95:.55;ctx.lineWidth=px*(hot?1.6:1);ctx.strokeStyle=hot?"#FFE08A":"#fff4d6";ctx.stroke(Q)};
