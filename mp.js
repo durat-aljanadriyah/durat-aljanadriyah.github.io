@@ -314,8 +314,9 @@ function cardPos(){if(!sel||mob())return;const u=byN[sel];if(!u||!u.p)return;con
   /* the layout is chosen once per opening, so the card never jumps between above and beside while the map moves */if(!card._lock||card._lock.n!==sel)card._lock={n:sel,top:cardMode==="top"&&(yt-CG-card.offsetHeight)>=84};const fitsTop=card._lock.top;
   if(fitsTop){if(wr.style.maxHeight)wr.style.maxHeight="";const ch=card.offsetHeight;const A=availX(w);let X=Math.max(A[0]+12,Math.min(A[1]-cw-12,xc-cw/2)),y=Math.max(12,yt-CG-ch);
    wr.style.transformOrigin="50% 100%";card.style.transform=`translate(${Math.round(X)}px,${Math.round(y)}px)`;return}
-  {const mh=Math.max(300,h-84-16)+"px";if(wr.style.maxHeight!==mh)wr.style.maxHeight=mh}
-  const ch=card.offsetHeight,T=84,B=h-16;
+  /* the card never runs under the bottom filter bar */const bb_=(()=>{const b=$("#bar");if(!b||mob())return 16;const r=b.getBoundingClientRect();return r.height&&r.top<h?h-r.top+12:16})();
+  {const mh=Math.max(300,h-84-bb_)+"px";if(wr.style.maxHeight!==mh)wr.style.maxHeight=mh}
+  const ch=card.offsetHeight,T=84,B=h-bb_;
   let X=ar?L-CGS-cw:R+CGS;if(ar&&X<12&&R+CGS+cw<w-12)X=R+CGS;if(!ar&&X+cw>w-12&&L-CGS-cw>12)X=L-CGS-cw;{const A=availX(w);X=Math.max(A[0]+12,Math.min(A[1]-cw-12,X))}
   let y=yc-ch/2;y=Math.max(T,Math.min(B-ch,y));
   wr.style.transformOrigin=`${X<L?"100%":"0"} 50%`;card.style.transform=`translate(${Math.round(X)}px,${Math.round(y)}px)`}
@@ -410,7 +411,7 @@ let tmo;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add
 (()=>{let y0=null;card.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});card.addEventListener("touchend",e=>{if(y0!==null&&mob()&&e.changedTouches[0].clientY-y0>70)deselect();y0=null},{passive:true})})();
 
 /* views */
-async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e1`)).json();return SH[k]}
+async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e2`)).json();return SH[k]}
 async function setView(k){if(k===VW&&S)return;if(S&&window.track)track("view_change",{view:k});const prev=VW;VW=k;try{vbDraw()}catch(_){}$$("#views .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===k));
   const s2=await loadView(k);
   // crossfade: the new base fades in over the old one, never a black frame
@@ -455,7 +456,7 @@ addEventListener("resize",()=>{setMin();frame()});
 /* boot */
 (async()=>{render();const bar=$("#boot .bar i");bar.style.width="30%";
   const q=new URLSearchParams(location.search);let v0=q.get("view")||(q.get("plot")?"":"05")||"05";if(!["01","02","03","05"].includes(v0))v0="05";
-  {const pre=new Image();pre.src=`mp/${v0}/${NP()}b.webp`;window.__preBase=pre}const nearP=fetch("mp/near.json?v=1").then(r=>r.json()).catch(()=>null);const [ud]=await Promise.all([fetch("mp/units.json?v=e1").then(r=>r.json()),loadView(v0)]);const nd=null;bar.style.width="70%";
+  {const pre=new Image();pre.src=`mp/${v0}/${NP()}b.webp`;window.__preBase=pre}const nearP=fetch("mp/near.json?v=1").then(r=>r.json()).catch(()=>null);const [ud]=await Promise.all([fetch("mp/units.json?v=e2").then(r=>r.json()),loadView(v0)]);const nd=null;bar.style.width="70%";
   U=ud.u.map(a=>({n:a[0],ty:a[1],st:a[2],z:a[3],area:a[4],nsa:0,price:a[6],park:a[15]&&a[15].c2?2:0,land:a[15]&&a[15].th?1:0,corner:a[9],face:a[11],front:a[13],side:a[14],x:a[15]||{},v:a[16],on:1}));if(window.ANARA_PRICES===false)U.forEach(u=>{u.price=0;if(u.x)u.x.ppm=0});document.body.classList.toggle("noprice",window.ANARA_PRICES===false);window.P2N=new Set(U.filter(u=>u.z==="P2").map(u=>u.n));U=U.filter(u=>u.z!=="P2");U.forEach(u=>byN[u.n]=u);nearP.then(nd=>{if(!nd)return;U.forEach(u=>{const r=nd.n[u.n];if(r){u.nr={};nd.k.forEach((k,i)=>u.nr[k]=r[i]);u.xy=nd.p&&nd.p[u.n]}});if(F.nr.size)applyF();if(sel&&byN[sel])cardFill(byN[sel])});
   const pr0=U.filter(u=>u.price).map(u=>u.price),pr=pr0.length?pr0:[0],ar=U.map(u=>u.area);LIM.pr=[Math.floor(Math.min(...pr)/1e4)*1e4,Math.ceil(Math.max(...pr)/1e4)*1e4];LIM.ar=[Math.floor(Math.min(...ar)),Math.ceil(Math.max(...ar))];F.pr=[...LIM.pr];F.ar=[...LIM.ar];
   try{const s=JSON.parse(sessionStorage.getItem("duj-f")||"null");if(s){F.st=new Set(s.st);F.ty=new Set(s.ty);F.zn=s.zn;F.pr=s.pr;F.ar=s.ar;F.fc=new Set(s.fc);F.sw=new Set(s.sw||[]);F.nr=new Set(s.nr||[]);F.corner=s.corner;F.land=s.land;F.park=s.park}}catch(e){}

@@ -105,3 +105,5 @@ Object.assign(T.en,{phE:"Project phases",phT:"Built in two phases.",phP:"The app
 regT:"Regulatory information",regAd:"Real estate advertising licence",regFal:"FAL licence",regBr:"Real estate brokerage contract",regDev:"Exclusive developer and marketer: Waheej for Real Estate",regWeb:"Website",regTel:"Unified number",cSales:"Talk to sales"});
 Object.assign(T.ar,{phE:"مراحل المشروع",phT:"يُنفّذ على مرحلتين.",phP:"يقسّم مخطط المراحل المعتمد درّة الجنادرية إلى مرحلتين: تفتح المرحلة الأولى شمال المخطط وشرقه على طريق خريص، وتُكمل المرحلة الثانية الجزء الجنوبي الغربي على شارع الليطاني.",ph1:"المرحلة الأولى",ph2:"المرحلة الثانية",phArea:"مساحة المرحلة (م²)",phPlots:"قطعة",phV:"فيلا",phA:"عمارة",phC:"تجاري",phNote:"مساحات المراحل من مخطط تقسيم المراحل الصادر عن المطوّر (29 يوليو 2026). أعداد القطع لكل مرحلة مأخوذة من ملف المخطط المعتمد.",
 regT:"البيانات النظامية",regAd:"ترخيص الإعلان العقاري",regFal:"رخصة فال",regBr:"عقد الوساطة العقارية",regDev:"المطوّر والمسوّق الحصري: شركة وهيج العقارية",regWeb:"الموقع الإلكتروني",regTel:"الرقم الموحد",cSales:"تحدّث مع المبيعات"});
+
+Object.assign(T.en,{m2u:"m²",m2p:"(m²)"});Object.assign(T.ar,{m2u:"م²",m2p:"(م²)"});

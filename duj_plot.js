@@ -98,7 +98,7 @@ function prims(n, u, W, H) {
   let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; sp.forEach(q => { mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]) });
   const fit = Math.min(mxx - mnx, mxy - mny), ns = Math.max(11, Math.min(19, fit / 3.2));
   out.push({ t: "text", x: gx, y: gy - ns * .45, s: ns, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
-  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${fmt(u.area, u.area < 1000 ? 1 : 0)} ${tx("م²", "m²")}`, a: 0, w: 600 });
+  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}`, a: 0, w: 600 });
   const na = -(rot + (G.north || 0) * Math.PI / 180);
   out.push({ t: "north", x: W - 20, y: 22, a: na * 180 / Math.PI });
   return out;
@@ -231,7 +231,7 @@ async function sheet(u, link) {
     const t1 = tx(`محطة توزيع كهرباء 2.5 × 5 م على حدّ القطعة${EL.s ? ` (شارع ${EL.s} م)` : ""}${EL.w && EL.w.length ? `، مشتركة مع القطعة ${EL.w[0]}` : ""} · نحو ${fmt(EL.a, 2)} م² · رقم ${EL.id}`, `Electricity station 2.5 × 5 m on the plot edge${EL.s ? ` (${EL.s} m street)` : ""}${EL.w && EL.w.length ? `, shared with plot ${EL.w[0]}` : ""} · about ${fmt(EL.a, 2)} m² · no. ${EL.id}`);
     let fs = 23; c.font = `600 ${fs}px ${font}`; while (c.measureText(t1).width > pw - 110 && fs > 15) { fs--; c.font = `600 ${fs}px ${font}` } T(t1, ar ? Wc - M - 78 : M + 78, ny_ + 37, fs, 600, "#FFE3A1"); sy0 += 76 } T(tx("الشوارع المحيطة", "Streets around it"), S0, sy0, 25, 700, "#9fd0e0");
   { let cx = S0; const cyy = sy0 + 22; (x.s || []).slice(0, 4).forEach(sq => { const nm = sq[4] && RN[sq[4]] ? RN[sq[4]][ar ? 1 : 0] : sq[0] === "w" ? tx("ممر مشاة", "Walkway") : tx("شارع", "Street"); const t1 = `${nm}${sq[1] ? " " + sq[1] + tx(" م", " m") : ""}  ·  ${FACEN[sq[2]] ? FACEN[sq[2]][ar ? 1 : 0] : ""}`; c.font = `600 23px ${font}`; const w = c.measureText(t1).width + 40; if (ar ? cx - w < M : cx + w > Wc - M) return; RR(ar ? cx - w : cx, cyy, w, 52, 26, "rgba(168,214,240,.10)", "rgba(168,214,240,.22)"); T(t1, ar ? cx - w / 2 : cx + w / 2, cyy + 34, 23, 600, "#EBEFF6", "center"); cx = ar ? cx - w - 12 : cx + w + 12 }) }
-  const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة", "Park"), school: tx("مدرسة", "School"), health: tx("مرفق صحي", "Health"), mall: tx("المجمع التجاري", "Mall") };
+  const AMN = { mosque: tx("مسجد", "Mosque"), jami: tx("الجامع", "Jami mosque"), park: tx("حديقة", "Park"), school: tx("مرفق تعليمي", "Education"), health: tx("مرفق صحي", "Health"), mall: tx("المجمع التجاري", "Mall") };
   const NR = Object.entries(u.nr || {}).filter(e => e[1] < 9000).sort((a, b) => a[1] - b[1]).slice(0, 5);
   const ny0 = sy0 + 116; T(tx("الأقرب إليها", "Closest to it"), S0, ny0, 25, 700, "#9fd0e0");
   { const n = Math.max(1, NR.length), g2 = 14, w2 = (pw - g2 * (n - 1)) / n; NR.forEach(([k, m], i) => { const X = ar ? Wc - M - (i + 1) * w2 - i * g2 : M + i * (w2 + g2), Y = ny0 + 20; RR(X, Y, w2, 104, 20, "rgba(255,255,255,.05)", "rgba(255,255,255,.09)"); T(`${fmt(Math.max(5, Math.round(m / 5) * 5))} ${tx("م", "m")}`, X + w2 / 2, Y + 50, 32, 600, "#EBEFF6", "center"); T(AMN[k] || k, X + w2 / 2, Y + 84, 21, 500, "#8fb3c7", "center") }) }
