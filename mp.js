@@ -144,14 +144,16 @@ function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.
     const V=new Path2D();V.rect(vx0-.05,vy0-.05,(vx1-vx0)+.1,(vy1-vy0)+.1);V.addPath(u.p);ctx.globalAlpha=.55*ap;ctx.fillStyle="#06121a";ctx.fill(V,"evenodd");
     ctx.globalAlpha=.28;ctx.fillStyle=ST[u.st];ctx.fill(u.p);
     ctx.globalAlpha=.5;ctx.shadowColor="#a8c1d380";ctx.shadowBlur=4*dpr;ctx.strokeStyle="#b9cad6";ctx.lineWidth=px*1.4;ctx.lineJoin="round";ctx.stroke(u.p);ctx.shadowBlur=0;ctx.globalAlpha=.35;ctx.lineWidth=px*.6;ctx.strokeStyle="#eff4f8";ctx.stroke(u.p);ctx.globalAlpha=1;ctx.restore();if(ap<1)need=1}}else draw._sn=null;
-  /* electricity distribution stations (plan 4068 schedule): to-scale amber footprints, bolt badges when close */
-  if(S.el&&window.EL_ON!==false&&view.s>=.16){const sp_=sel&&byN[sel]?String(sel):null;ctx.save();ctx.setTransform(k,0,0,k,view.x*dpr,view.y*dpr);ctx.lineJoin="round";
-    for(const e of S.el){const mine=sp_&&e[4].includes(sp_);ctx.globalAlpha=sp_&&!mine?.35:1;ctx.beginPath();e[2].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle="#FFC94A";ctx.fill();ctx.lineWidth=px*1.1;ctx.strokeStyle="#0B1F2F";ctx.stroke()}
-    ctx.restore();ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
-    for(const e of S.el){const mine=sp_&&e[4].includes(sp_);if(view.s<.42&&!mine)continue;const x=e[0]*IW*view.s+view.x,y=e[1]*IW*view.s+view.y;if(x<-20||y<-20||x>W+20||y>H+20)continue;const r=mine?10:7.5;ctx.globalAlpha=sp_&&!mine?.4:1;
-      ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=6;ctx.beginPath();ctx.arc(x,y-r-4,r,0,7);ctx.fillStyle="#0B1F2F";ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=1.4;ctx.strokeStyle="#FFC94A";ctx.stroke();
-      ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x,y-1);ctx.strokeStyle="#FFC94A";ctx.lineWidth=1.2;ctx.stroke();
-      const q=r/10;ctx.save();ctx.translate(x,y-r-4);ctx.scale(q*.62,q*.62);ctx.beginPath();ctx.moveTo(1.5,-9);ctx.lineTo(-5,1.2);ctx.lineTo(-.6,1.2);ctx.lineTo(-1.5,9);ctx.lineTo(5,-1.2);ctx.lineTo(.6,-1.2);ctx.closePath();ctx.fillStyle="#FFC94A";ctx.fill();ctx.restore()}
+  /* electricity distribution stations (plan 4068 schedule): small kiosks standing on the plot edge, extruded like the shells */
+  if(S.el&&window.EL_ON!==false&&view.s>=.14){const sp_=sel&&byN[sel]?String(sel):null;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin="round";window.__elS=[];
+    for(const e of S.el){const mine=sp_&&e[4].includes(sp_),hot=window.__elH===e;const P=e[2].map(q=>[q[0]*IW*view.s+view.x,q[1]*IW*view.s+view.y]);const cx=e[0]*IW*view.s+view.x,cy=e[1]*IW*view.s+view.y;if(cx<-40||cy<-40||cx>W+40||cy>H+40)continue;
+      const k=view.s*IW/IW,hpx=Math.max(1.5,2.6*(e[5]||3)*view.s);window.__elS.push([e,cx,cy-hpx/2,Math.max(9,hpx*1.6)]);
+      ctx.globalAlpha=sp_&&!mine?.45:1;
+      /* ground shadow */ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0]+hpx*.35,q[1]+hpx*.15):ctx.moveTo(q[0]+hpx*.35,q[1]+hpx*.15));ctx.closePath();ctx.fillStyle="rgba(0,0,0,.28)";ctx.fill();
+      /* side faces facing the viewer */const T=P.map(q=>[q[0],q[1]-hpx]);let ax=0,ay=0;P.forEach(q=>{ax+=q[0];ay+=q[1]});ax/=4;ay/=4;
+      for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(my<ay-.01)continue;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(T[(i+1)%4][0],T[(i+1)%4][1]);ctx.lineTo(T[i][0],T[i][1]);ctx.closePath();ctx.fillStyle=mx<ax?"#d9a13a":"#c48a24";ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle="rgba(11,31,47,.55)";ctx.stroke()}
+      ctx.beginPath();T.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=hot||mine?"#ffe08a":"#FFC94A";ctx.fill();ctx.lineWidth=hot?1.4:.7;ctx.strokeStyle=hot?"#ffffff":"rgba(11,31,47,.6)";ctx.stroke();
+      const sz=Math.min(...[0,1].map(i=>Math.hypot(T[i+1][0]-T[i][0],T[i+1][1]-T[i][1])));if(sz>=7){let tx=0,ty=0;T.forEach(q=>{tx+=q[0];ty+=q[1]});tx/=4;ty/=4;const g=Math.min(1.1,sz/16);ctx.save();ctx.translate(tx,ty);ctx.scale(g*.55,g*.55);ctx.beginPath();ctx.moveTo(1.5,-9);ctx.lineTo(-5,1.2);ctx.lineTo(-.6,1.2);ctx.lineTo(-1.5,9);ctx.lineTo(5,-1.2);ctx.lineTo(.6,-1.2);ctx.closePath();ctx.fillStyle="#0B1F2F";ctx.fill();ctx.restore()}}
     ctx.restore();ctx.globalAlpha=1}
   // plot numbers: small glass pills on each villa, no overlaps, fade in with zoom
   if(view.s>=.45&&rest){ctx.setTransform(dpr,0,0,dpr,0,0);const fs=view.s>.9?11.5:10.5;ctx.font=`500 ${fs}px ${ff()}`;ctx.textAlign="center";ctx.textBaseline="middle";
@@ -165,6 +167,12 @@ function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.
     ctx.globalAlpha=1}
   // guides from the compass (qibla / sun) through the community
   if(C&&C.mode){ctx.setTransform(dpr,0,0,dpr,0,0);{const sc=sel&&byN[sel]&&byN[sel].c?byN[sel].c:[(S.box[0]+S.box[2])/2,(S.box[1]+S.box[3])/2];let gx=sc[0]*IW*view.s+view.x,gy=sc[1]*IW*view.s+view.y;gx=Math.max(160,Math.min(W-160,gx));gy=Math.max(140,Math.min(H-140,gy));drawGuides(ctx,C,gx,gy,S.north,W,H,ff(),(()=>{const k=$('#ctrl').getBoundingClientRect(),sf={l:20,r:20,t:130,b:80};if(k.left<W/2)sf.l=k.right+8;else sf.r=W-k.left+8;return sf})());if(C.mode>=2)need=1}}}
+/* electricity station hover hint */
+function elHit(x,y){const r=map.getBoundingClientRect(),L=window.__elS||[];let b=null,bd=1e9;for(const [e,cx,cy,rr] of L){const d=Math.hypot(x-r.left-cx,y-r.top-cy);if(d<rr&&d<bd){bd=d;b=e}}return b}
+function elTip(e,x,y){let t=document.getElementById("elTip");if(!e){if(t)t.classList.remove("on");return}if(!t){t=document.createElement("div");t.id="elTip";document.body.appendChild(t)}const ar=lang==="ar",pl=e[4].filter(n=>byN[n]);
+  t.innerHTML=`<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>${ar?"محطة توزيع كهرباء":"Electricity distribution station"}</b><span>${pl.length>1?(ar?`بين القطعتين <span class="num">${pl[0]}</span> و<span class="num">${pl[1]}</span>`:`Between plots ${pl[0]} and ${pl[1]}`):pl.length?(ar?`على حد القطعة <span class="num">${pl[0]}</span>`:`On the edge of plot ${pl[0]}`):(ar?"ضمن أرض خدمات":"On a service site")} · <span class="num">2.5 × 5</span> ${ar?"م":"m"}${e[3]?` · ${ar?"رقم":"No."} <span class="num">${e[3]}</span>`:""}</span></div>`;
+  t.style.left=Math.min(innerWidth-t.offsetWidth-10,Math.max(10,x-t.offsetWidth/2))+"px";t.style.top=Math.max(10,y-t.offsetHeight-16)+"px";t.classList.add("on")}
+map.addEventListener("click",e=>{const eh=elHit(e.clientX,e.clientY);if(eh){elTip(eh,e.clientX,e.clientY);clearTimeout(window.__elT);window.__elT=setTimeout(()=>elTip(null),2600)}},true);
 /* amenity and district markers */
 let PE=[],hz=null;
 function pinsBuild(){const box=$("#pins");box.innerHTML="";PE=[];
@@ -210,7 +218,7 @@ function hvTip(u,x,y){let el=document.getElementById("hvTip");if(!el){el=documen
   if(el._n!==u.n+lang){el._n=u.n+lang;el.innerHTML=`<b style="font-weight:600">${ar?"قطعة":"Plot"} ${u.n} · ${V[u.ty][lang]} · ${fA(Math.round(u.area))} ${ar?"م²":"m²"}</b><br><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ST[u.st]};margin-inline-end:6px"></span><span style="opacity:.85">${SN}${u.st!=="s"&&u.price?" · "+fmt(u.price)+(ar?" ر.س":" SAR"):""}</span>`}
   const w=el.offsetWidth,h=el.offsetHeight,W=innerWidth;let X=x+16,Y=y-h-14;if(X+w>W-10)X=x-w-16;if(Y<70)Y=y+20;el.style.transform=`translate(${X}px,${Y}px)`;el.style.opacity=1}
 map.addEventListener("pointerleave",()=>hvTip(null));
-map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)){if(S&&S.zp&&e.pointerType!=="touch"){const z=zpHit(e.clientX,e.clientY),k=z?z.v:null;if(k!==window.__hzp){window.__hzp=k;map.classList.toggle("hot",!!k);lastV="";frame()}}if(e.pointerType!=="touch"){/* over a pin (amenity, 360, zone tag) the pin's own card wins: no plot tooltip under it */const onPin=e.target&&e.target.closest&&e.target.closest(".am,.px,.zl");const u=onPin?null:pick(e.clientX,e.clientY);const n=u?u.n:null;if(n!==hov){hov=n;map.classList.toggle("hot",!!n);frame()}hvTip(u,e.clientX,e.clientY)}return}
+map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)){if(S&&S.zp&&e.pointerType!=="touch"){const z=zpHit(e.clientX,e.clientY),k=z?z.v:null;if(k!==window.__hzp){window.__hzp=k;map.classList.toggle("hot",!!k);lastV="";frame()}}if(e.pointerType!=="touch"){/* over a pin (amenity, 360, zone tag) the pin's own card wins: no plot tooltip under it */const onPin=e.target&&e.target.closest&&e.target.closest(".am,.px,.zl");const eh=elHit(e.clientX,e.clientY);if(eh!==window.__elH){window.__elH=eh;lastV="";frame()}elTip(eh,e.clientX,e.clientY);if(eh){if(hov){hov=null;frame()}hvTip(null,0,0);map.classList.add("hot");return}const u=onPin?null:pick(e.clientX,e.clientY);const n=u?u.n:null;if(n!==hov){hov=n;map.classList.toggle("hot",!!n);frame()}hvTip(u,e.clientX,e.clientY)}return}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size>=2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;const s=Math.max(minS,Math.min(maxS,pinch.s*d/pinch.d));if(sel&&byN[sel]&&byN[sel].bb){const u=byN[sel],px=(u.bb[0]+u.bb[2])/2*IW,py=(mob()||cardMode!=="top"?(u.bb[1]+u.bb[3])/2:u.bb[1])*IW,ax=px*pinch.s+pinch.vx,ay=py*pinch.s+pinch.vy;view.s=s;view.x=ax-px*s;view.y=ay-py*s}else{const wx=(pinch.cx-pinch.vx)/pinch.s,wy=(pinch.cy-pinch.vy)/pinch.s;view.s=s;view.x=cx-wx*s;view.y=cy-wy*s}moved=9;frame();return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)>5){moved=1;map.classList.add("drag")}if(moved){view.x=drag.vx+dx;view.y=drag.vy+dy;frame()}}});
@@ -411,7 +419,7 @@ let tmo;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add
 (()=>{let y0=null;card.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});card.addEventListener("touchend",e=>{if(y0!==null&&mob()&&e.changedTouches[0].clientY-y0>70)deselect();y0=null},{passive:true})})();
 
 /* views */
-async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e2`)).json();return SH[k]}
+async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e3`)).json();return SH[k]}
 async function setView(k){if(k===VW&&S)return;if(S&&window.track)track("view_change",{view:k});const prev=VW;VW=k;try{vbDraw()}catch(_){}$$("#views .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===k));
   const s2=await loadView(k);
   // crossfade: the new base fades in over the old one, never a black frame
