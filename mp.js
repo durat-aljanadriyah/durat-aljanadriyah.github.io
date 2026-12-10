@@ -144,17 +144,18 @@ function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.
     const V=new Path2D();V.rect(vx0-.05,vy0-.05,(vx1-vx0)+.1,(vy1-vy0)+.1);V.addPath(u.p);ctx.globalAlpha=.55*ap;ctx.fillStyle="#06121a";ctx.fill(V,"evenodd");
     ctx.globalAlpha=.28;ctx.fillStyle=ST[u.st];ctx.fill(u.p);
     ctx.globalAlpha=.5;ctx.shadowColor="#a8c1d380";ctx.shadowBlur=4*dpr;ctx.strokeStyle="#b9cad6";ctx.lineWidth=px*1.4;ctx.lineJoin="round";ctx.stroke(u.p);ctx.shadowBlur=0;ctx.globalAlpha=.35;ctx.lineWidth=px*.6;ctx.strokeStyle="#eff4f8";ctx.stroke(u.p);ctx.globalAlpha=1;ctx.restore();if(ap<1)need=1}}else draw._sn=null;
-  /* electricity distribution stations (plan 4068 schedule): small kiosks standing on the plot edge, extruded like the shells */
-  if(S.el&&window.EL_ON!==false&&view.s>=.14){const sp_=sel&&byN[sel]?String(sel):null;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin="round";window.__elS=[];
-    for(const e of S.el){const mine=sp_&&e[4].includes(sp_),hot=window.__elH===e;const P=e[2].map(q=>[q[0]*IW*view.s+view.x,q[1]*IW*view.s+view.y]);const cx=e[0]*IW*view.s+view.x,cy=e[1]*IW*view.s+view.y;if(cx<-40||cy<-40||cx>W+40||cy>H+40)continue;
-      const k=view.s*IW/IW,hpx=Math.max(1.5,2.6*(e[5]||3)*view.s);window.__elS.push([e,cx,cy-hpx/2,Math.max(9,hpx*1.6)]);
-      ctx.globalAlpha=sp_&&!mine?.45:1;
-      /* ground shadow */ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0]+hpx*.35,q[1]+hpx*.15):ctx.moveTo(q[0]+hpx*.35,q[1]+hpx*.15));ctx.closePath();ctx.fillStyle="rgba(0,0,0,.28)";ctx.fill();
-      /* side faces facing the viewer */const T=P.map(q=>[q[0],q[1]-hpx]);let ax=0,ay=0;P.forEach(q=>{ax+=q[0];ay+=q[1]});ax/=4;ay/=4;
-      for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(my<ay-.01)continue;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(T[(i+1)%4][0],T[(i+1)%4][1]);ctx.lineTo(T[i][0],T[i][1]);ctx.closePath();ctx.fillStyle=mx<ax?"#d9a13a":"#c48a24";ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle="rgba(11,31,47,.55)";ctx.stroke()}
-      ctx.beginPath();T.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=hot||mine?"#ffe08a":"#FFC94A";ctx.fill();ctx.lineWidth=hot?1.4:.7;ctx.strokeStyle=hot?"#ffffff":"rgba(11,31,47,.6)";ctx.stroke();
-      const sz=Math.min(...[0,1].map(i=>Math.hypot(T[i+1][0]-T[i][0],T[i+1][1]-T[i][1])));if(sz>=7){let tx=0,ty=0;T.forEach(q=>{tx+=q[0];ty+=q[1]});tx/=4;ty/=4;const g=Math.min(1.1,sz/16);ctx.save();ctx.translate(tx,ty);ctx.scale(g*.55,g*.55);ctx.beginPath();ctx.moveTo(1.5,-9);ctx.lineTo(-5,1.2);ctx.lineTo(-.6,1.2);ctx.lineTo(-1.5,9);ctx.lineTo(5,-1.2);ctx.lineTo(.6,-1.2);ctx.closePath();ctx.fillStyle="#0B1F2F";ctx.fill();ctx.restore()}}
-    ctx.restore();ctx.globalAlpha=1}
+  /* electricity distribution stations (plan 4068 schedule): painted into the plot shells like the land-use wash,
+     clipped to the traced plots so they read as part of the render, not a sticker */
+  if(S.el&&window.EL_ON!==false&&view.s>=.3){const sp_=sel&&byN[sel]?String(sel):null;window.__elS=[];
+    ctx.save();ctx.setTransform(k,0,0,k,view.x*dpr,view.y*dpr);ctx.lineJoin="round";
+    for(const e of S.el){const cx=e[0],cy=e[1],sx=(cx*IW*view.s+view.x),sy=(cy*IW*view.s+view.y);if(sx<-40||sy<-40||sx>W+40||sy>H+40)continue;
+      const mine=sp_&&e[4].includes(sp_),hot=window.__elH===e;const g=1.7;/* a touch larger than 1:1 so it reads at plan zoom */
+      const Q=new Path2D();e[2].forEach((q,i)=>{const x=cx+(q[0]-cx)*g,y=cy+(q[1]-cy)*g;i?Q.lineTo(x,y):Q.moveTo(x,y)});Q.closePath();
+      const shells=e[4].map(n=>byN[n]).filter(u=>u&&u.p);
+      const paint=()=>{ctx.globalCompositeOperation="color";ctx.globalAlpha=hot||mine?1:.92;ctx.fillStyle="#FFC94A";ctx.fill(Q);ctx.globalCompositeOperation="multiply";ctx.globalAlpha=hot||mine?.45:.3;ctx.fill(Q);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=hot?.95:.55;ctx.lineWidth=px*(hot?1.6:1);ctx.strokeStyle=hot?"#FFE08A":"#fff4d6";ctx.stroke(Q)};
+      if(shells.length){for(const u of shells){ctx.save();ctx.clip(u.p);paint();ctx.restore()}}else paint();
+      let r=0;e[2].forEach(q=>{r=Math.max(r,Math.hypot(q[0]-cx,q[1]-cy))});window.__elS.push([e,sx/dpr*dpr,sy,Math.max(10,r*g*IW*view.s+4)])}
+    ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over"}else window.__elS=[];
   // plot numbers: small glass pills on each villa, no overlaps, fade in with zoom
   if(view.s>=.45&&rest){ctx.setTransform(dpr,0,0,dpr,0,0);const fs=view.s>.9?11.5:10.5;ctx.font=`500 ${fs}px ${ff()}`;ctx.textAlign="center";ctx.textBaseline="middle";
     const a=Math.min(1,(view.s-.45)/.15),placed=[],ph=fs+8,list=[];
