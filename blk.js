@@ -1,0 +1,161 @@
+/* Durat Al Janadriyah · block mode for the masterplan (YOVI)
+   - "Plots | Blocks" switch; in block mode the map paints whole blocks with a number pill each
+   - search by plot or block ("12", "ب12", "b12", "بلوك 12")
+   - block card: summary, mini plan, its plots, share link + one-page block brochure (PDF / image) */
+(function () {
+"use strict";
+const AR = () => lang === "ar", tx = (a, e) => AR() ? a : e;
+const f0 = v => new Intl.NumberFormat("en-US", { maximumFractionDigits: Number.isInteger(v) || v >= 1000 ? 0 : 2 }).format(v);
+const BL = () => { const m = {}; for (const u of U) { const b = u.x && u.x.b; if (b == null) continue; (m[b] = m[b] || []).push(u) } for (const b in m) m[b].sort((a, c) => a.n - c.n); return m };
+let BM = null; const blocks = () => BM || (BM = BL());
+window.BLK_MODE = false; window.__bsel = null; window.__bh = null;
+
+/* ---------- styles ---------- */
+const css = document.createElement("style"); css.textContent = `
+#modeSw{position:fixed;z-index:25;display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(11,31,47,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -10px #000,inset 0 0 0 1px rgba(235,239,246,.14)}
+#modeSw button{all:unset;cursor:pointer;padding:6px 13px;border-radius:9px;font-size:12.5px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#modeSw button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#modeSw button[aria-pressed=true]{background:#EBEFF6;color:#0E1F2F}
+#bcard{position:fixed;z-index:40;top:84px;bottom:86px;inset-inline-end:16px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:18px;background:#0E1F2F;color:#EBEFF6;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(235,239,246,.12);transform:translateX(calc(var(--dir,1) * 24px));opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1);overflow:hidden}
+[dir=rtl] #bcard{--dir:-1}
+#bcard.on{opacity:1;transform:none;pointer-events:auto}
+#bcard .hd{position:relative;padding:16px 18px 14px;background:#0E1F2F;border-bottom:2px solid #FEA470}
+#bcard .hd::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:10px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.35}
+#bcard .eb{font-size:11.5px;font-weight:600;color:#FEA470;display:flex;align-items:center;gap:7px}
+#bcard .eb i{width:7px;height:7px;background:#FEA470;transform:rotate(45deg)}
+#bcard h3{margin:2px 0 0;font-size:34px;font-weight:700;line-height:1.1}
+#bcard .uses{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12px;color:#c6d2dc}
+#bcard .uses span{display:flex;align-items:center;gap:6px}#bcard .uses i{width:9px;height:9px;border-radius:50%}
+#bcard .tb{position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:6px}
+#bcard .tb button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:11px;background:rgba(235,239,246,.1);display:grid;place-items:center;color:#EBEFF6}
+#bcard .tb button:hover{background:rgba(235,239,246,.18)}
+#bcard .tb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bcard .bd{flex:1;overflow:auto;padding:18px 16px 16px;scrollbar-width:thin}
+#bcard .plan{border-radius:14px;overflow:hidden;background:#1b3042}
+#bcard .plan canvas{display:block;width:100%;height:auto}
+#bcard .kf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+#bcard .kf div{padding:10px 12px;border-radius:12px;background:rgba(235,239,246,.06);box-shadow:inset 0 0 0 1px rgba(235,239,246,.08)}
+#bcard .kf b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:start}[dir=rtl] #bcard .kf b{text-align:right}
+#bcard .kf span{font-size:11.5px;color:#a9b8c4}
+#bcard .sh{margin:16px 2px 8px;font-size:12.5px;font-weight:600;color:#c6d2dc;display:flex;justify-content:space-between}
+#bcard .pls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#bcard .pls button{all:unset;cursor:pointer;position:relative;padding:8px 9px 7px;border-radius:10px;background:rgba(235,239,246,.07);box-shadow:inset 0 0 0 1px rgba(235,239,246,.08)}
+#bcard .pls button:hover{background:rgba(235,239,246,.14)}
+#bcard .pls b{display:block;font-size:15px;font-weight:700}
+#bcard .pls small{font-size:11px;color:#a9b8c4}
+#bcard .pls em{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:3px}
+#bcard .pls em i{width:8px;height:8px;border-radius:50%}
+#bcard .pls .st{position:absolute;bottom:8px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%}
+#bcard .ft{padding:12px 16px 14px;border-top:1px solid rgba(235,239,246,.1);display:flex;gap:8px}
+#bcard .ft button{all:unset;cursor:pointer;flex:1;text-align:center;padding:11px 10px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+#bcard .ft .p{background:#FEA470;color:#0E1F2F}#bcard .ft .s{background:rgba(235,239,246,.1);color:#EBEFF6}
+#bcard .ft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
+@media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
+#sug .blk b::before{content:"";display:inline-block;width:7px;height:7px;background:#FEA470;transform:rotate(45deg);margin-inline-end:7px;vertical-align:1px}
+`; document.head.appendChild(css);
+
+const I = {
+  plot: '<rect x="4" y="4" width="16" height="16" rx="2"/>',
+  blk: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  pdf: '<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
+};
+const sv = k => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+
+/* ---------- mode switch ---------- */
+const sw = document.createElement("div"); sw.id = "modeSw"; sw.setAttribute("role", "group");
+function swDraw() { sw.innerHTML = `<button type="button" data-m="plot" aria-pressed="${!BLK_MODE}">${sv("plot")}${tx("القطع", "Plots")}</button><button type="button" data-m="blk" aria-pressed="${BLK_MODE}">${sv("blk")}${tx("البلوكات", "Blocks")}</button>` }
+function swPos() { const f = document.getElementById("sForm"); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width) { sw.style.display = "none"; return } sw.style.display = ""; sw.style.top = (r.bottom + 8) + "px"; const ar = AR(); if (r.left < innerWidth / 2) { sw.style.left = r.left + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.right) + "px"; sw.style.left = "auto" } }
+sw.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; setMode(b.dataset.m === "blk") });
+function setMode(on) { BLK_MODE = window.BLK_MODE = !!on; swDraw(); if (!on) closeCard(); else if (typeof sel !== "undefined" && sel) deselect(); document.body.classList.toggle("blkmode", BLK_MODE); lastV = ""; frame(); try { const q = new URLSearchParams(location.search); if (on) q.set("by", "block"); else { q.delete("by"); q.delete("block") } history.replaceState(null, "", "?" + q) } catch (e) { } }
+window.blkSetMode = setMode;
+
+/* ---------- map painting (called from mp.js draw) ---------- */
+window.blkDraw = function (ctx, dpr, W, H, k, px) {
+  const BMx = blocks(), selB = window.__bsel, hB = window.__bh;
+  ctx.save(); ctx.setTransform(k, 0, 0, k, view.x * dpr, view.y * dpr); ctx.lineJoin = "round";
+  if (selB != null) { /* dim everything outside the selected block */
+    const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1);
+    (BMx[selB] || []).forEach(u => { if (u.p) Vp.addPath(u.p) }); ctx.globalAlpha = .55; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
+  for (const b in BMx) { const L = BMx[b].filter(u => u.p); if (!L.length) continue; const on = +b === selB, hot = +b === hB;
+    ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 7 : hot ? 6 : 4.2); ctx.strokeStyle = on || hot ? "#FEA470" : "rgba(11,31,47,.75)"; L.forEach(u => ctx.stroke(u.p));
+    ctx.globalAlpha = on ? .62 : hot ? .55 : .4; L.forEach(u => { ctx.fillStyle = DUJ_LU[u.ty] || "#38c2b8"; ctx.fill(u.p) }) }
+  ctx.restore();
+  /* number pills */
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const placed = [];
+  const ff = getComputedStyle(document.body).fontFamily;
+  const order = Object.keys(BMx).sort((a, b) => (+b === selB) - (+a === selB) || (+b === hB) - (+a === hB));
+  for (const b of order) { const L = BMx[b].filter(u => u.p && u.c); if (!L.length) continue; let x = 0, y = 0; L.forEach(u => { x += u.c[0]; y += u.c[1] }); x = x / L.length * IW * view.s + view.x; y = y / L.length * IW * view.s + view.y;
+    if (x < -40 || y < -30 || x > W + 40 || y > H + 30) continue; const on = +b === selB, hot = +b === hB;
+    const lab = (view.s > .22 || on || hot) ? tx(`بلوك ${b}`, `Block ${b}`) : String(b); ctx.font = `700 ${on ? 14 : 12.5}px ${ff}`; const w = ctx.measureText(lab).width + 22, h = on ? 28 : 24;
+    if (!on && !hot && placed.some(p => Math.abs(p[0] - x) < (p[2] + w) / 2 + 4 && Math.abs(p[1] - y) < h + 2)) continue; placed.push([x, y, w]);
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); ctx.fillStyle = on || hot ? "#FEA470" : "#0E1F2F"; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = 1; ctx.strokeStyle = on || hot ? "#0E1F2F33" : "rgba(235,239,246,.28)"; ctx.stroke(); ctx.fillStyle = on || hot ? "#0E1F2F" : "#EBEFF6"; ctx.fillText(lab, x, y + .5) }
+  ctx.restore();
+};
+
+/* ---------- block card ---------- */
+const card = document.createElement("div"); card.id = "bcard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Block");
+function closeCard() { card.classList.remove("on"); window.__bsel = null; lastV = ""; frame(); try { const q = new URLSearchParams(location.search); q.delete("block"); history.replaceState(null, "", "?" + q) } catch (e) { } }
+window.blkClose = closeCard;
+async function fillCard(b) {
+  const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
+  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, cr = L.filter(u => u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
+  card.dir = ar ? "rtl" : "ltr";
+  card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
+    <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${V[t][lang]}</span>`).join("")}</div>
+    <div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
+    <div class="bd"><div class="plan"><div class="fzload" style="height:200px"></div></div>
+    <div class="kf"><div><b class="num">${L.length}</b><span>${tx("عدد القطع", "Plots")}</span></div><div><b class="num">${av}</b><span>${tx("متاحة", "Available")}</span></div>
+    <div><b class="num">${L.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0])}</b><span>${tx("المساحات م²", "Areas m²")}</span></div><div><b class="num">${L[0].n}–${L[L.length - 1].n}</b><span>${tx("أرقام القطع", "Plot numbers")}</span></div>
+    ${cr ? `<div><b class="num">${cr}</b><span>${tx("قطع زاوية", "Corner plots")}</span></div>` : ""}${el ? `<div><b class="num">${el}</b><span>${tx("عليها محطة كهرباء", "With electricity station")}</span></div>` : ""}</div>
+    <div class="sh"><span>${tx("قطع البلوك", "Plots in this block")}</span><span class="num">${L.length}</span></div>
+    <div class="pls">${L.map(u => `<button data-p="${u.n}"><b class="num">${u.n}</b><small class="num">${f0(u.area)} ${tx("م²", "m²")}</small><em>${u.corner ? '<i style="background:#FEA470"></i>' : ""}${u.x && u.x.el && u.x.el.length ? '<i style="background:#FFC94A"></i>' : ""}</em><span class="st" style="background:${ST[u.st]}"></span></button>`).join("")}</div>
+    <div class="lg"><span><i style="background:#FEA470"></i>${tx("زاوية", "Corner")}</span><span><i style="background:#FFC94A"></i>${tx("محطة كهرباء", "Electricity station")}</span><span><i style="background:${ST.a}"></i>${tx("متاحة", "Available")}</span></div></div>
+    <div class="ft"><button class="p" data-a="pdf">${sv("pdf")}${tx("دليل البلوك PDF", "Block guide PDF")}</button><button class="s" data-a="fit">${sv("fit")}${tx("على المخطط", "On the map")}</button></div>`;
+  try { await DujPlot.load(); const W = 344, H = 210, dpr = Math.min(3, devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
+    DujPlot.blockDraw(c, b, 0, 0, W, H, getComputedStyle(document.body).fontFamily, { dark: true, r: 0, pad: 16, maxFs: 20 }); const pl = card.querySelector(".plan"); pl.innerHTML = ""; pl.appendChild(cv) } catch (e) { console.warn(e) }
+}
+card.addEventListener("click", e => { const a = e.target.closest("[data-a]"), p = e.target.closest("[data-p]"); const b = window.__bsel;
+  if (p) { const n = +p.dataset.p; closeCard(); setMode(false); setTimeout(() => select(n, { from: "block" }), 60); return }
+  if (!a) return; const k = a.dataset.a;
+  if (k === "x") return closeCard();
+  if (k === "share" || k === "pdf") { window.track && track("block_share", { block: b }); return DujPlot.shareBlock(b) }
+  if (k === "fit") return fitBlock(b) });
+
+function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); if (!L.length) return; let a = 1e9, c = 1e9, d = -1e9, e = -1e9; L.forEach(u => { a = Math.min(a, u.bb[0]); c = Math.min(c, u.bb[1]); d = Math.max(d, u.bb[2]); e = Math.max(e, u.bb[3]) });
+  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 760 ? 400 : 0, bottom = innerWidth <= 760 && card.classList.contains("on") ? innerHeight * .55 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
+  let s = Math.min(aw / ((d - a) * IW), ah / ((e - c) * IW)) * .9; s = Math.max(minS, Math.min(maxS * .9, s));
+  const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? cardW + aw / 2 + 40 : aw / 2 + 40) : w / 2, sy = 84 + ah / 2 + 15;
+  go({ s, x: sx - cx * s, y: sy - cy * s }, 900) }
+
+window.blkSelect = async function (b, o = {}) {
+  b = +b; const L = blocks()[b]; if (!L || !L.length) { toast(tx(`لا يوجد بلوك ${b} في المرحلة الأولى`, `No block ${b} in Phase 1`)); return }
+  if (!BLK_MODE) setMode(true);
+  if (typeof sel !== "undefined" && sel) deselect();
+  /* the view that holds most of the block's plots */
+  if (!L.some(u => u.p)) { const cnt = {}; L.forEach(u => { if (u.v) cnt[u.v] = (cnt[u.v] || 0) + 1 }); const v = Object.keys(cnt).sort((a, c) => cnt[c] - cnt[a])[0]; if (v && v !== VW) { await setView(v); await new Promise(r => setTimeout(r, 250)) } }
+  window.__bsel = b; window.track && track("block_view", { block: b, from: o.from || "map" });
+  await fillCard(b); card.classList.add("on"); fitBlock(b); lastV = ""; frame();
+  try { const q = new URLSearchParams(location.search); q.set("block", b); q.set("by", "block"); q.delete("plot"); q.set("view", VW); history.replaceState(null, "", "?" + q) } catch (e) { }
+};
+
+/* ---------- search: plots and blocks ---------- */
+function parseQ(v) { const s = (v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(); const n = parseInt(s.replace(/\D/g, ""), 10); const isB = /^(ب|b|بلوك|block|blk)/i.test(s.replace(/\s+/g, "")); return { n, isB } }
+function addBlockSug() { const sIn = document.getElementById("sIn"), sug = document.getElementById("sug"); if (!sIn || !sug) return; const { n, isB } = parseQ(sIn.value); if (!n) return; const B = blocks();
+  const keys = Object.keys(B).map(Number).filter(b => String(b).startsWith(String(n))).sort((a, c) => a - c).slice(0, isB ? 6 : 2); if (!keys.length) return;
+  const html = keys.map(b => `<button type="button" class="blk" data-blk="${b}"><i style="background:#FEA470"></i><b class="num">${tx("بلوك", "Block")} ${b}</b><span>${B[b].length} ${tx("قطعة", "plots")} · ${[...new Set(B[b].map(u => V[u.ty][lang]))].join(" · ")}</span><small></small></button>`).join("");
+  if (isB) { sug.innerHTML = `<div class="sh">${tx("البلوكات", "Blocks")}</div>` + html; sug.classList.add("on") } else if (sug.classList.contains("on")) { const h = sug.querySelector(".sh"); if (h) h.insertAdjacentHTML("afterend", html) } }
+document.addEventListener("input", e => { if (e.target && e.target.id === "sIn") setTimeout(addBlockSug, 0) }, true);
+document.addEventListener("focusin", e => { if (e.target && e.target.id === "sIn") setTimeout(addBlockSug, 0) }, true);
+document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("#sug [data-blk]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const sIn = document.getElementById("sIn"); sIn.value = ""; document.getElementById("sug").classList.remove("on"); sIn.blur(); blkSelect(+b.dataset.blk, { from: "search" }) }, true);
+document.addEventListener("submit", e => { if (!e.target || e.target.id !== "sForm") return; const sIn = document.getElementById("sIn"); const { n, isB } = parseQ(sIn.value); if (!n) return; if (isB || (BLK_MODE && !(/^\d+$/.test(sIn.value.trim()) && byN[n] && !blocks()[n]))) { if (isB || BLK_MODE) { e.preventDefault(); e.stopImmediatePropagation(); sIn.value = ""; sIn.blur(); blkSelect(n, { from: "search" }) } } }, true);
+
+/* ---------- boot ---------- */
+function boot() { if (typeof U === "undefined" || !U.length || !document.getElementById("sForm")) return setTimeout(boot, 300);
+  document.body.appendChild(sw); document.body.appendChild(card); swDraw(); swPos(); addEventListener("resize", swPos); setInterval(swPos, 1500);
+  const sIn = document.getElementById("sIn"); if (sIn) { sIn.setAttribute("inputmode", "text"); const ph = () => sIn.placeholder = tx("رقم القطعة أو البلوك (ب12)", "Plot or block no. (b12)"); ph(); new MutationObserver(ph).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) }
+  const q = new URLSearchParams(location.search); const bq = +q.get("block"); if (q.get("by") === "block" || bq) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
+boot();
+})();

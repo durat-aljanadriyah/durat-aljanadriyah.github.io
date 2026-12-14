@@ -291,25 +291,29 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .lnk button{height:30px;padding:0 12px;border:0;border-radius:9px;background:#EBEFF6;color:#0B1F2F;font:inherit;font-weight:600;font-size:12px;cursor:pointer}`; document.head.appendChild(st) }
 let SH = null;
 async function share(u) {
-  shCss(); const ar = AR(), url = `${location.origin}${location.pathname}?plot=${u.n}&lang=${ar ? "ar" : "en"}`;
+  const ar = AR(), url = `${location.origin}${location.pathname}?plot=${u.n}&lang=${ar ? "ar" : "en"}`;
   const t = tx(`قطعة ${u.n} · ${USE[u.ty][1]} · درّة الجنادرية`, `Plot ${u.n} · ${USE[u.ty][0]} · Durat Al Janadriyah`);
-  const sub = tx(`${fmt(u.area, u.area < 1000 ? 1 : 0)} م² · بلوك ${(u.x || {}).b || ""} · ${u.z === "P1" ? "المرحلة الأولى" : "المرحلة الثانية"}`, `${fmt(u.area, u.area < 1000 ? 1 : 0)} m² · Block ${(u.x || {}).b || ""} · ${u.z === "P1" ? "Phase 1" : "Phase 2"}`);
+  const sub = tx(`${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} م² · بلوك ${(u.x || {}).b || ""} · المرحلة الأولى`, `${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} m² · Block ${(u.x || {}).b || ""} · Phase 1`);
+  return shareAny({ url, t, sub, name: `DUJ-plot-${u.n}`, track: { plot: u.n }, make: () => sheet(u, url), imgLabel: tx("صورة البطاقة", "Card image") });
+}
+async function shareAny(o) {
+  shCss(); const ar = AR(), url = o.url, t = o.t, sub = o.sub;
   let d = document.getElementById("dsh"); if (!d) { d = document.createElement("div"); d.id = "dsh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) shClose() }); document.addEventListener("keydown", e => { if (e.key === "Escape") shClose() }) }
   const B = (k, l) => `<button class="${k}" data-k="${k}"><svg viewBox="0 0 24 24">${SHI[k]}</svg>${l}</button>`;
   d.dir = ar ? "rtl" : "ltr";
   d.innerHTML = `<div class="bx"><div class="hd"><div class="lk"><img src="img/DuratAljanadriyah_Lockup_PowderBlue.svg" alt="Durat Al Janadriyah"><i></i><img src="img/waheej_h.png" alt="Waheej"><i></i><img src="img/malaz_white.png" alt="Malaz Capital"></div><button data-k="x0" aria-label="${tx("إغلاق", "Close")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="pv"><div class="ld fzload"></div></div><div class="tt">${t}</div><div class="st">${sub}</div>
-   <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", tx("صورة البطاقة", "Card image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
+   <div class="gr">${B("wa", tx("واتساب", "WhatsApp"))}${B("img", o.imgLabel || tx("صورة", "Image"))}${B("pdf", "PDF")}${B("more", tx("المزيد", "More"))}${B("mail", tx("البريد", "Email"))}${B("x", "X")}${B("li", "LinkedIn")}${B("copy", tx("نسخ الرابط", "Copy link"))}</div>
    <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
   requestAnimationFrame(() => d.classList.add("on"));
-  SH = { u, url, t, cv: null, png: null, pdf: null };
-  const ready = (async () => { const cv = await sheet(u, url); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
+  SH = { url, t, cv: null, png: null, pdf: null };
+  const ready = (async () => { const cv = await o.make(); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
     SH.png = await new Promise(r => cv.toBlob(r, "image/png")); SH.pdf = pdfFromJpeg(jpg.split(",")[1], cv.width, cv.height, url) })().catch(e => console.warn(e));
-  const msg = `${t}\n${sub}\n${url}`, file = (b, ext, type) => new File([b], `DUJ-plot-${u.n}.${ext}`, { type });
+  const msg = `${t}\n${sub}\n${url}`, file = (b, ext, type) => new File([b], `${o.name}.${ext}`, { type });
   const dl = (b, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2500) };
   const nshare = async f => { if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: t, text: msg }); return 1 } catch (e) { if (e && e.name === "AbortError") return 1 } } return 0 };
-  const note = s => { try { typeof toast === "function" && toast(s) } catch (e) { } };
-  d.onclick = async e => { const b = e.target.closest("[data-k]"); if (!b) { return } const k = b.dataset.k; window.track && track("share_" + k, { plot: u.n });
+  const note = x => { try { typeof toast === "function" && toast(x) } catch (e) { } };
+  d.onclick = async e => { const b = e.target.closest("[data-k]"); if (!b) { return } const k = b.dataset.k; window.track && track("share_" + k, o.track || {});
     if (k === "x0") return shClose();
     if (k === "wa") return window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     if (k === "mail") return location.href = `mailto:?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(msg)}`;
@@ -317,10 +321,107 @@ async function share(u) {
     if (k === "li") return window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "_blank", "noopener");
     if (k === "copy") { try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } return }
     await ready;
-    if (k === "img") { if (SH.png) dl(SH.png, `DUJ-plot-${u.n}.png`); note(tx("تم حفظ بطاقة القطعة", "Plot card saved")); return }
-    if (k === "pdf") { if (!SH.pdf) return; if (!(await nshare(file(SH.pdf, "pdf", "application/pdf")))) { dl(SH.pdf, `DUJ-plot-${u.n}.pdf`); note(tx("تم حفظ ملف PDF", "PDF saved")) } return }
+    if (k === "img") { if (SH.png) dl(SH.png, `${o.name}.png`); note(tx("تم حفظ الصورة", "Image saved")); return }
+    if (k === "pdf") { if (!SH.pdf) return; if (!(await nshare(file(SH.pdf, "pdf", "application/pdf")))) { dl(SH.pdf, `${o.name}.pdf`); note(tx("تم حفظ ملف PDF", "PDF saved")) } return }
     if (k === "more") { if (SH.png && await nshare(file(SH.png, "png", "image/png"))) return; if (navigator.share) { try { await navigator.share({ title: t, text: msg, url }) } catch (er) { } return } try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } } };
 }
 function shClose() { const d = document.getElementById("dsh"); if (d) d.classList.remove("on") }
-window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG };
+
+/* ---------- block level: plan renderer + one-page block brochure ---------- */
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` };
+function blockPlots(b) { return (typeof U !== "undefined" ? U : []).filter(u => u.x && u.x.b == b && G.plots[String(u.n)]).sort((a, c) => a.n - c.n) }
+function blockDraw(c, b, X, Y, W, H, font, o = {}) {
+  const pl = blockPlots(b); if (!pl.length) return null;
+  const pts = []; pl.forEach(u => G.plots[String(u.n)].p.forEach(p => pts.push(p)));
+  const pad = o.pad || 26; let best = null;
+  for (let a = 0; a < 180; a += 2) { const r = a * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of pts) { const x = p[0] * cs - p[1] * sn, y = p[0] * sn + p[1] * cs; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+    const k = Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (H - 2 * pad) / Math.max(1, y1 - y0)), sc = k * (1 - .05 * Math.min(a, 180 - a) / 90);
+    if (!best || sc > best.sc) best = { sc, k, r, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 } }
+  const { k, r, cx, cy } = best, cs = Math.cos(r), sn = Math.sin(r);
+  const S = p => { const x = p[0] * cs - p[1] * sn, y = p[0] * sn + p[1] * cs; return [X + W / 2 + (x - cx) * k, Y + H / 2 - (y - cy) * k] };
+  const poly = P => { c.beginPath(); P.forEach((q, i) => { const s = S(q); i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]) }); c.closePath() };
+  const dark = !!o.dark, rad = o.r || 18;
+  c.save(); c.beginPath(); c.roundRect(X, Y, W, H, rad); c.clip();
+  c.fillStyle = dark ? "#1b3042" : "#dfe5eb"; c.fillRect(X, Y, W, H);
+  const inv = (sx, sy) => { const x = (sx - X - W / 2) / k + cx, y = -(sy - Y - H / 2) / k + cy; return [x * cs + y * sn, -x * sn + y * cs] };
+  const wc = [inv(X, Y), inv(X + W, Y), inv(X + W, Y + H), inv(X, Y + H)]; let wx0 = 1e9, wy0 = 1e9, wx1 = -1e9, wy1 = -1e9; wc.forEach(p => { wx0 = Math.min(wx0, p[0]); wx1 = Math.max(wx1, p[0]); wy0 = Math.min(wy0, p[1]); wy1 = Math.max(wy1, p[1]) });
+  const inW = bb => !(bb[2] < wx0 || bb[0] > wx1 || bb[3] < wy0 || bb[1] > wy1);
+  (G.park || []).forEach((z, i) => { if (inW(G.parkB[i])) { poly(z); c.fillStyle = dark ? "#264536" : "#cfe3d2"; c.fill() } });
+  (G.ped || []).forEach((z, i) => { if (inW(G.pedB[i])) { poly(z); c.fillStyle = dark ? "#22403a" : "#d9e9da"; c.fill() } });
+  const mine = new Set(pl.map(u => String(u.n)));
+  for (const key in G.plots) { if (mine.has(key)) continue; const Q = G.plots[key]; if (!inW(Q.bb)) continue; poly(Q.p); c.fillStyle = dark ? "#223b4f" : "#f7f9fb"; c.fill(); c.lineWidth = 1; c.strokeStyle = dark ? "#33526a" : "#cdd6de"; c.stroke() }
+  /* block: soft shadow, tinted plots, white seams, navy outline */
+  c.save(); c.shadowColor = "rgba(0,0,0,.28)"; c.shadowBlur = 14; c.shadowOffsetY = 4; pl.forEach(u => { poly(G.plots[String(u.n)].p); c.fillStyle = "#ffffff"; c.fill() }); c.restore();
+  pl.forEach(u => { poly(G.plots[String(u.n)].p); c.fillStyle = "#ffffff"; c.fill(); c.fillStyle = hexA(LU[u.ty] || "#38c2b8", o.sel && o.sel !== u.n ? .22 : .42); c.fill(); c.lineWidth = 2; c.strokeStyle = "#ffffff"; c.lineJoin = "round"; c.stroke() });
+  (G.el || []).forEach(z => { const s0 = S(z[0]); if (s0[0] < X - 20 || s0[0] > X + W + 20 || s0[1] < Y - 20 || s0[1] > Y + H + 20) return; poly(z); c.fillStyle = "#FFC94A"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = "#0B1F2F"; c.stroke() });
+  /* labels: plot number (and area where it fits) */
+  c.textAlign = "center"; c.textBaseline = "middle";
+  pl.forEach(u => { const P = G.plots[String(u.n)].p.map(S); let x = 0, y = 0; P.forEach(q => { x += q[0]; y += q[1] }); x /= P.length; y /= P.length;
+    let mw = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b2 = P[(i + 1) % P.length]; mw = Math.min(mw, Math.hypot(b2[0] - a[0], b2[1] - a[1])) }
+    let w = 0, h = 0; { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]) }); w = x1 - x0; h = y1 - y0 }
+    const fit = Math.min(w, h), fs = Math.max(9, Math.min(o.maxFs || 34, fit / 2.6, w / (String(u.n).length * .62 + .4)));
+    c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(u.n), x, y - (o.area && fit > fs * 2.6 ? fs * .35 : 0));
+    if (o.area && fit > fs * 2.6) { c.font = `600 ${fs * .48}px ${font}`; c.globalAlpha = .8; c.fillText(`${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}`, x, y + fs * .55); c.globalAlpha = 1 } });
+  c.restore();
+  /* north arrow */
+  const na = -(r + (G.north || 0) * Math.PI / 180); if (o.north !== false) { const nx = X + W - 30, ny = Y + 30; c.save(); c.translate(nx, ny); c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fillStyle = dark ? "#13243a" : "rgba(255,255,255,.9)"; c.fill(); c.rotate(na); c.beginPath(); c.moveTo(0, -11); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fillStyle = "#FEA470"; c.fill(); c.restore() }
+  return { k };
+}
+async function blockSheet(b, link) {
+  await load(); try { await document.fonts.ready } catch (e) { }
+  const ar = AR(), font = getComputedStyle(document.body).fontFamily, pl = blockPlots(b);
+  const Wc = 1240, Hc = 1754, M = 64, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
+  c.fillStyle = "#EBEFF6"; c.fillRect(0, 0, Wc, Hc); c.direction = ar ? "rtl" : "ltr";
+  const S0 = ar ? Wc - M : M, E0 = ar ? M : Wc - M, al = ar ? "right" : "left", alO = ar ? "left" : "right";
+  const T = (t, xx, y, s, w = 500, col = "#0B1F2F", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
+  const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
+  const [lk, wh, mz, fz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img("img/malaz_white.png"), img("img/fence_h.png")]);
+  /* navy header band with brand lockups and the pattern edge */
+  c.fillStyle = "#0E1F2F"; c.fillRect(0, 0, Wc, 360);
+  if (fz) { const h = 22, w = fz.width / fz.height * h; for (let xx = 0; xx < Wc; xx += w) c.drawImage(fz, xx, 360, w, h) }
+  if (lk) { const h = 74, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 34, w, h) }
+  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } };
+    put(mz, 56, 42); if (ar) xx += 46; else xx -= 46; put(wh, 58, 40) }
+  T(tx("دليل البلوك · المرحلة الأولى", "Block guide · Phase 1"), S0, 176, 26, 600, "#FEA470");
+  T(tx(`بلوك ${b}`, `Block ${b}`), S0, 280, 112, 700, "#EBEFF6");
+  const uses = [...new Set(pl.map(u => u.ty))];
+  { let xx = S0; uses.forEach(ty => { const lab = USE[ty][ar ? 1 : 0]; c.font = `600 26px ${font}`; const w = c.measureText(lab).width + 54; const X0 = ar ? xx - w : xx; RR(X0, 300, w, 44, 22, "rgba(255,255,255,.08)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 24 : X0 + 24, 322, 8, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 42 : X0 + 42, 331, 26, 600, "#EBEFF6", al); xx = ar ? xx - w - 12 : xx + w + 12 }) }
+  /* stats */
+  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const f0 = v => fmt(v, Number.isInteger(v) || v >= 1000 ? 0 : 2);
+  const KF = [[String(pl.length), tx("قطعة", "plots")], [String(av), tx("متاحة", "available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("قطع زاوية", "corner plots")]];
+  if (el) KF.push([String(el), tx("محطة كهرباء", "with station")]);
+  { const n = KF.length, g = 14, w = (Wc - 2 * M - g * (n - 1)) / n, y = 404; KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w - i * g : M + i * (w + g); RR(X0, y, w, 112, 18, "#ffffff"); c.fillStyle = "#FEA470"; c.fillRect(ar ? X0 + w - 6 : X0, y + 18, 6, 76); let s = 40; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 34 && s > 22) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, y + 62, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, y + 96, 21, 500, "#5b6f80", "center") }) }
+  /* plan */
+  const py = 540, ph = 560; blockDraw(c, b, M, py, Wc - 2 * M, ph, font, { area: true, maxFs: 40 });
+  /* plot table */
+  const ty0 = py + ph + 34; T(tx("قطع البلوك", "Plots in this block"), S0, ty0, 26, 700, "#0B1F2F");
+  const rows = pl.length, cols = rows > 14 ? 2 : 1, per = Math.ceil(rows / cols), avail = Hc - 150 - (ty0 + 22), rh = Math.min(42, avail / per), cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(13, Math.min(21, rh * .5));
+  pl.forEach((u, i) => { const col = Math.floor(i / per), row = i % per, X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), y = ty0 + 22 + row * rh;
+    if (row % 2 === 0) RR(X0, y, cw, rh - 2, 8, "#ffffff");
+    const d = (u.x && u.x.d) || []; const pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
+    c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), y + rh * .66, fs * 1.05, 700, "#0B1F2F", A2);
+    T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), y + rh * .66, fs, 600, "#0B1F2F", A2);
+    T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.42), y + rh * .66, fs * .95, 500, "#2b3f50", A2); c.restore();
+    T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.63), y + rh * .66, fs * .92, 500, "#2b3f50", A2);
+    let fx = ar ? X0 + 18 : X0 + cw - 18; const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .5, Math.min(9, rh * .22), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? 24 : -24 };
+    if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") });
+  /* legend + footer */
+  { const ly = Hc - 140; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly, 9, 0, 7); c.fillStyle = "#FEA470"; c.fill(); T(tx("قطعة زاوية", "Corner plot"), ar ? Wc - M - 26 : M + 26, ly + 7, 19, 500, "#2b3f50");
+    c.beginPath(); c.arc(ar ? Wc - M - 189 : M + 189, ly, 9, 0, 7); c.fillStyle = "#FFC94A"; c.fill(); T(tx("محطة كهرباء على الحد", "Electricity station on edge"), ar ? Wc - M - 206 : M + 206, ly + 7, 19, 500, "#2b3f50");
+    T(tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · metres"), E0, ly + 7, 17, 500, "#7d8f9e", alO) }
+  const fy = Hc - 104; c.fillStyle = "#0E1F2F"; c.fillRect(0, fy, Wc, 104);
+  { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 28px ${font}`; const w = c.measureText(t1).width + 52; RR(ar ? Wc - M - w : M, fy + 24, w, 56, 28, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 62, 28, 700, "#0B1F2F", "center") }
+  { const lk_ = (link || "").replace(/^https?:\/\//, ""); T(tx("افتح البلوك على المخطط التفاعلي", "Open this block on the interactive masterplan"), E0, fy + 44, 19, 600, "#9fd0e0", alO); c.save(); c.direction = "ltr"; c.font = `600 18px ${font}`; c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 74); c.restore() }
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر والمسوق الحصري: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer & exclusive marketer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 10, 14, 500, "#6f8ea3", "center");
+  return cv;
+}
+function shareBlock(b) {
+  const ar = AR(), url = `${location.origin}${location.pathname}?block=${b}&lang=${ar ? "ar" : "en"}`, pl = blockPlots(b);
+  const t = tx(`بلوك ${b} · درّة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), sub = tx(`${pl.length} قطعة · المرحلة الأولى`, `${pl.length} plots · Phase 1`);
+  return shareAny({ url, t, sub, name: `DUJ-block-${b}`, track: { block: b }, make: () => blockSheet(b, url), imgLabel: tx("صورة البلوك", "Block image") });
+}
+
+window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots };
 })();
