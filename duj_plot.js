@@ -403,7 +403,7 @@ async function blockSheet(b, link) {
     c.fillStyle = "#FEA470"; c.fillRect(ar ? Wc - M - 70 : M + 16, ky, 54, 3) }
   /* table geometry first, so the plan takes the space that is left */
   const rows = pl.length, cols = rows > 16 ? 2 : 1, per = Math.ceil(rows / cols), rh = cols === 1 ? Math.min(46, Math.max(34, 460 / per)) : Math.min(36, 760 / per);
-  const tableH = 44 + per * rh, FOOT = 104, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
+  const tableH = 44 + per * rh, FOOT = 120, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
   const py = top, ph = Math.max(300, Math.min(820, bottomTable - tableH - 70 - py));
   c.save(); c.shadowColor = "rgba(14,31,47,.18)"; c.shadowBlur = 26; c.shadowOffsetY = 8; RR(M, py, Wc - 2 * M, ph, 18, "#dfe5eb"); c.restore();
   blockDraw(c, b, M, py, Wc - 2 * M, ph, font, { area: true, maxFs: 46, minFs: 13 });
@@ -430,7 +430,7 @@ async function blockSheet(b, link) {
   const fy = Hc - FOOT; c.fillStyle = "#0E1F2F"; c.fillRect(0, fy, Wc, FOOT);
   { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 26px ${font}`; const w = c.measureText(t1).width + 50; RR(ar ? Wc - M - w : M, fy + 24, w, 54, 27, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 60, 26, 700, "#0B1F2F", "center") }
   { const lk_ = (link || "").replace(/^https?:\/\//, ""); T(tx("افتح البلوك على المخطط التفاعلي", "Open this block on the interactive masterplan"), E0, fy + 44, 18, 600, "#9fd0e0", alO); c.save(); c.direction = "ltr"; c.font = `600 17px ${font}`; c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 72); c.restore() }
-  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر والمسوق الحصري: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer & exclusive marketer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 10, 13, 500, "#6f8ea3", "center");
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر والمسوق الحصري: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer & exclusive marketer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 16, 14, 500, "#8aa6b8", "center");
   return cv;
 }
 function shareBlock(b) {
