@@ -1,0 +1,51 @@
+/* Durat Al Janadriyah · link between the public masterplan and the sales CRM
+   - live plot status (sold / reserved / frozen) from the CRM
+   - every "register interest" lands in the CRM queue (and notifies the sales director)
+   - plot / block interest signals feed the CRM demand reports */
+(function () {
+  "use strict";
+  var CRM = "https://durat-crm.netlify.app";
+  var sid = (function () { try { var s = localStorage.getItem("duj_sid"); if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("duj_sid", s) } return s } catch (e) { return "" } })();
+  var q = new URLSearchParams(location.search), utm = {};
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "gclid", "fbclid"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k) });
+  try { if (Object.keys(utm).length) sessionStorage.setItem("duj_utm", JSON.stringify(utm)); else utm = JSON.parse(sessionStorage.getItem("duj_utm") || "{}") } catch (e) { }
+  function post(path, body) { try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
+  var seen = {};
+  function ev(kind, plot, block) { var k = kind + ":" + (plot || "") + ":" + (block || ""); if (seen[k]) return; seen[k] = 1; post("event", { kind: kind, plot: plot || null, block: block || null, sid: sid }) }
+
+  /* listen to the site's own analytics calls */
+  var orig = window.track;
+  window.track = function (name, p) {
+    try { if (orig) orig.apply(this, arguments) } catch (e) { }
+    try {
+      p = p || {};
+      if (name === "villa_view") ev("plot_view", p.plot);
+      else if (name === "block_view") ev("block_view", null, p.block);
+      else if (name === "block_share") ev("pdf", null, p.block);
+      else if (name === "share" && p.plot) ev("share", +p.plot);
+      else if (name === "villa_save") ev("save", p.plot);
+      else if (name === "compare_open") ev("compare");
+      else if (name === "generate_lead") {
+        var n = document.getElementById("rN"), ph = document.getElementById("rP"), pf = document.querySelector("#rPf [aria-pressed=true]");
+        if (n && ph) post("lead", { name: n.value.trim(), phone: ph.value.trim(), plot: p.plot, source: "website", channel: "masterplan", message: (pf ? pf.textContent.trim() : "") + (p.similar_request ? " · طلب قطعة مشابهة" : ""), lang: document.documentElement.lang, utm: utm, sid: sid, page: location.pathname });
+      }
+    } catch (e) { }
+  };
+
+  /* live statuses */
+  function apply(d) {
+    if (typeof U === "undefined" || !U || !U.length || !d || !d.plots) return false;
+    var changed = 0;
+    U.forEach(function (u) {
+      var x = d.plots[u.n]; if (!x) return;
+      var st = x[0] === "s" ? "s" : x[0] === "a" ? (x[1] ? "r" : "a") : "r";      // frozen plots show as not available
+      if (u.st !== st) { u.st = st; changed++ }
+    });
+    if (changed) { try { if (typeof layerDirty !== "undefined") layerDirty = 1; applyF() } catch (e) { try { frame() } catch (_) { } } }
+    return true;
+  }
+  if (/masterplan/.test(location.pathname)) {
+    var data = null, tries = 0;
+    fetch(CRM + "/api/public/inventory").then(function (r) { return r.json() }).then(function (d) { data = d; (function wait() { if (!apply(data) && tries++ < 60) setTimeout(wait, 500) })() }).catch(function () { });
+  }
+})();
