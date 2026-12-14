@@ -402,8 +402,8 @@ async function blockSheet(b, link) {
     if (row % 2 === 0) RR(X0, y, cw, rh - 2, 8, "#ffffff");
     const d = (u.x && u.x.d) || []; const pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
     c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), y + rh * .66, fs * 1.05, 700, "#0B1F2F", A2);
-    T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), y + rh * .66, fs, 600, "#0B1F2F", A2);
     T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.42), y + rh * .66, fs * .95, 500, "#2b3f50", A2); c.restore();
+    T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), y + rh * .66, fs, 600, "#0B1F2F", A2);
     T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.63), y + rh * .66, fs * .92, 500, "#2b3f50", A2);
     let fx = ar ? X0 + 18 : X0 + cw - 18; const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .5, Math.min(9, rh * .22), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? 24 : -24 };
     if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") });

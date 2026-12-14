@@ -52,6 +52,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .ft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
 @media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
+body.bcon #wb{display:none!important}
 #sug .blk b::before{content:"";display:inline-block;width:7px;height:7px;background:#FEA470;transform:rotate(45deg);margin-inline-end:7px;vertical-align:1px}
 `; document.head.appendChild(css);
 
@@ -66,7 +67,10 @@ const sv = k => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 /* ---------- mode switch ---------- */
 const sw = document.createElement("div"); sw.id = "modeSw"; sw.setAttribute("role", "group");
 function swDraw() { sw.innerHTML = `<button type="button" data-m="plot" aria-pressed="${!BLK_MODE}">${sv("plot")}${tx("القطع", "Plots")}</button><button type="button" data-m="blk" aria-pressed="${BLK_MODE}">${sv("blk")}${tx("البلوكات", "Blocks")}</button>` }
-function swPos() { const f = document.getElementById("sForm"); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width) { sw.style.display = "none"; return } sw.style.display = ""; sw.style.top = (r.bottom + 8) + "px"; const ar = AR(); if (r.left < innerWidth / 2) { sw.style.left = r.left + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.right) + "px"; sw.style.left = "auto" } }
+function swPos() { const f = document.getElementById("sForm"); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width) { sw.style.display = "none"; return } sw.style.display = ""; const h = sw.offsetHeight || 36;
+  /* sits on the search row, beside the box (on phones: just under it) */
+  if (innerWidth <= 760) { sw.style.top = (r.bottom + 8) + "px"; if (r.left < innerWidth / 2) { sw.style.left = r.left + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.right) + "px"; sw.style.left = "auto" } return }
+  sw.style.top = (r.top + (r.height - h) / 2) + "px"; if (r.left < innerWidth / 2) { sw.style.left = (r.right + 10) + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.left + 10) + "px"; sw.style.left = "auto" } }
 sw.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; setMode(b.dataset.m === "blk") });
 function setMode(on) { BLK_MODE = window.BLK_MODE = !!on; swDraw(); if (!on) closeCard(); else if (typeof sel !== "undefined" && sel) deselect(); document.body.classList.toggle("blkmode", BLK_MODE); lastV = ""; frame(); try { const q = new URLSearchParams(location.search); if (on) q.set("by", "block"); else { q.delete("by"); q.delete("block") } history.replaceState(null, "", "?" + q) } catch (e) { } }
 window.blkSetMode = setMode;
@@ -97,7 +101,7 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
 
 /* ---------- block card ---------- */
 const card = document.createElement("div"); card.id = "bcard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Block");
-function closeCard() { card.classList.remove("on"); window.__bsel = null; lastV = ""; frame(); try { const q = new URLSearchParams(location.search); q.delete("block"); history.replaceState(null, "", "?" + q) } catch (e) { } }
+function closeCard() { card.classList.remove("on"); document.body.classList.remove("bcon"); window.__bsel = null; lastV = ""; frame(); try { const q = new URLSearchParams(location.search); q.delete("block"); history.replaceState(null, "", "?" + q) } catch (e) { } }
 window.blkClose = closeCard;
 async function fillCard(b) {
   const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
@@ -137,7 +141,7 @@ window.blkSelect = async function (b, o = {}) {
   /* the view that holds most of the block's plots */
   if (!L.some(u => u.p)) { const cnt = {}; L.forEach(u => { if (u.v) cnt[u.v] = (cnt[u.v] || 0) + 1 }); const v = Object.keys(cnt).sort((a, c) => cnt[c] - cnt[a])[0]; if (v && v !== VW) { await setView(v); await new Promise(r => setTimeout(r, 250)) } }
   window.__bsel = b; window.track && track("block_view", { block: b, from: o.from || "map" });
-  await fillCard(b); card.classList.add("on"); fitBlock(b); lastV = ""; frame();
+  await fillCard(b); card.classList.add("on"); document.body.classList.add("bcon"); fitBlock(b); lastV = ""; frame();
   try { const q = new URLSearchParams(location.search); q.set("block", b); q.set("by", "block"); q.delete("plot"); q.set("view", VW); history.replaceState(null, "", "?" + q) } catch (e) { }
 };
 
