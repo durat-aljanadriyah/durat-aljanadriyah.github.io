@@ -422,7 +422,7 @@ let tmo;function toast(s){const el=$("#toast");el.textContent=s;el.classList.add
 (()=>{let y0=null;card.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});card.addEventListener("touchend",e=>{if(y0!==null&&mob()&&e.changedTouches[0].clientY-y0>70)deselect();y0=null},{passive:true})})();
 
 /* views */
-async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e17`)).json();return SH[k]}
+async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e19`)).json();return SH[k]}
 async function setView(k){if(k===VW&&S)return;if(S&&window.track)track("view_change",{view:k});const prev=VW;VW=k;try{vbDraw()}catch(_){}$$("#views .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===k));
   const s2=await loadView(k);
   // crossfade: the new base fades in over the old one, never a black frame
@@ -443,7 +443,7 @@ function flyDraw(){let f=$("#flyB");if(!f){f=document.createElement("button");f.
  const ar=lang==="ar";f.innerHTML=`<svg viewBox="0 0 24 24"><path d="M2.5 14.5 9 12l3-7 1.8.5-.9 5.6 5.6-2.1 1.7-2.4 1.3.4-.7 3.4.7 3.4-1.3.4-1.7-2.4-5.6-2.1.9 5.6-1.8.5-3-7z" transform="rotate(-30 12 12)"/></svg><span>${ar?"جولة جوية 360°":"Flyover 360°"}</span>`;f.setAttribute("aria-label",ar?"جولة جوية":"Flyover")}
 function vbDraw(){try{flyDraw()}catch(_){}const D=T[lang],ar=lang==="ar";
  const [b,m]=ddMake("v",k=>setView(k).then(vbDraw));const cur=D.views.find(v=>v[1]===VW)||D.views[0];
- const VS={ar:{"01":"من جهة الغرب","05":"من طريق خريص","02":"عن قرب · الشمال","03":"عن قرب · الجنوب الشرقي"},en:{"01":"From the west","05":"From Khurais Road","02":"Close-up · North","03":"Close-up · South-east"}};b.innerHTML=`<img class="vt" src="mp/${VW||"01"}/p.webp" alt=""><span class="dl">${(VS[lang]||VS.en)[VW]||cur[0]}</span>${CV}`;b.title=cur[0];b.setAttribute("aria-label",(ar?"تغيير زاوية العرض: ":"Change view: ")+cur[0]);
+ const VS={ar:{"01":"من جهة الغرب","05":"من طريق خريص","02":"عن قرب · الشمال","03":"عن قرب · الجنوب الشرقي"},en:{"01":"From the west","05":"From Khurais Road","02":"Close-up · North","03":"Close-up · South-east"}};b.innerHTML=`<img class="vt" src="mp/${VW||"01"}/p.webp" alt=""><span class="dl">${(()=>{const s=(VS[lang]||VS.en)[VW]||cur[0];return mob()?s.replace(/^.*· /,""):s})()}</span>${CV}`;b.title=cur[0];b.setAttribute("aria-label",(ar?"تغيير زاوية العرض: ":"Change view: ")+cur[0]);
  m.innerHTML=`<div class="mh">${ar?"زاوية العرض":"View"}</div>`+D.views.map(v=>`<button data-k="${v[1]}" role="menuitemradio" aria-checked="${v[1]===VW}"><img data-src="mp/${v[1]}/p.webp" alt=""><span>${v[0]}</span>${v[1]===VW?OK_:""}</button>`).join("");
  const [zb,zm]=ddMake("z",k=>{if(k[0]==="V"){setView(k.slice(1)).then(vbDraw)}else if(k[0]==="Z"){setView(k.slice(1)).then(vbDraw)}else{goZone(k);setTimeout(vbDraw,50)}});const VN=t("vName"),zs=[["",t("all"),"all"],["P1",ZN.P1[ar?1:0],"P1"],["Z02",VN["02"],"","mp/02/p.webp"],["Z03",VN["03"],"","mp/03/p.webp"],["P2",ZN.P2[ar?1:0],"P2"]],czk=["02","03"].includes(VW)?"Z"+VW:(F.zn||""),zc=zs.find(z=>z[0]===czk)||zs[0];
  zb.innerHTML=`<span class="dl">${zc[0]?zc[1]:((VS[lang]||VS.en)[VW]||(ar?"المخطط كاملاً":"Whole plan"))}</span>${CV}`;zb.title=zc[0]?zc[1]:(ar?"المرحلة":"Phase");zb.setAttribute("aria-label",(ar?"المرحلة: ":"Phase: ")+(zc[0]?zc[1]:(ar?"المخطط كاملاً":"Whole plan")));zb.classList.toggle("act",!!zc[0]);

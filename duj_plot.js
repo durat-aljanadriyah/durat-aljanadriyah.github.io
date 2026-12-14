@@ -355,15 +355,16 @@ function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   c.save(); c.shadowColor = "rgba(0,0,0,.28)"; c.shadowBlur = 14; c.shadowOffsetY = 4; pl.forEach(u => { poly(G.plots[String(u.n)].p); c.fillStyle = "#ffffff"; c.fill() }); c.restore();
   pl.forEach(u => { poly(G.plots[String(u.n)].p); c.fillStyle = "#ffffff"; c.fill(); c.fillStyle = hexA(LU[u.ty] || "#38c2b8", o.sel && o.sel !== u.n ? .22 : .42); c.fill(); c.lineWidth = 2; c.strokeStyle = "#ffffff"; c.lineJoin = "round"; c.stroke() });
   (G.el || []).forEach(z => { const s0 = S(z[0]); if (s0[0] < X - 20 || s0[0] > X + W + 20 || s0[1] < Y - 20 || s0[1] > Y + H + 20) return; poly(z); c.fillStyle = "#FFC94A"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = "#0B1F2F"; c.stroke() });
-  /* labels: plot number (and area where it fits) */
+  /* labels: one type size for the whole block, each number on its plot's true centre; areas for all plots or none */
   c.textAlign = "center"; c.textBaseline = "middle";
-  pl.forEach(u => { const P = G.plots[String(u.n)].p.map(S); let x = 0, y = 0; P.forEach(q => { x += q[0]; y += q[1] }); x /= P.length; y /= P.length;
-    let mw = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b2 = P[(i + 1) % P.length]; mw = Math.min(mw, Math.hypot(b2[0] - a[0], b2[1] - a[1])) }
-    let w = 0, h = 0; { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]) }); w = x1 - x0; h = y1 - y0 }
-    const fit = Math.min(w, h), fs = Math.min(o.maxFs || 34, Math.max(fit / 2.6, Math.min(fit, 14)), w / (String(u.n).length * .62 + .3), h / 1.25);
-    if (fs < (o.minFs || 10)) return;   /* too small to read: the plot list beside the plan carries the number */
-    c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(u.n), x, y - (o.area && fit > fs * 2.6 ? fs * .35 : 0));
-    if (o.area && fit > fs * 2.6) { c.font = `600 ${fs * .48}px ${font}`; c.globalAlpha = .8; c.fillText(`${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}`, x, y + fs * .55); c.globalAlpha = 1 } });
+  const LB = pl.map(u => { const P = G.plots[String(u.n)].p.map(S); let A = 0, x = 0, y = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], f = p[0] * q[1] - q[0] * p[1]; A += f; x += (p[0] + q[0]) * f; y += (p[1] + q[1]) * f } if (Math.abs(A) > 1e-6) { x /= 3 * A; y /= 3 * A } else { x = P[0][0]; y = P[0][1] }
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]) }); const w = x1 - x0, h = y1 - y0, a2 = Math.abs(A) / 2;
+    return { u, x, y, w: Math.min(w, a2 / Math.max(h, 1) * 1.1), h: Math.min(h, a2 / Math.max(w, 1) * 1.1) } });
+  const nd = Math.max(...pl.map(u => String(u.n).length));
+  const fs = Math.min(o.maxFs || 34, ...LB.map(L => Math.min(L.w / (nd * .62 + .5), L.h / 1.5)));
+  const showA = !!o.area && LB.every(L => L.h > fs * 2.7 && L.w > fs * 3.4);
+  if (fs >= (o.minFs || 9)) LB.forEach(L => { c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(L.u.n), L.x, L.y - (showA ? fs * .34 : 0));
+    if (showA) { c.font = `600 ${fs * .46}px ${font}`; c.globalAlpha = .8; c.fillText(`${fmt(L.u.area, Number.isInteger(L.u.area) || L.u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}`, L.x, L.y + fs * .56); c.globalAlpha = 1 } });
   c.restore();
   /* north arrow */
   const na = -(r + (G.north || 0) * Math.PI / 180); if (o.north !== false) { const nx = X + W - 30, ny = Y + 30; c.save(); c.translate(nx, ny); c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fillStyle = dark ? "#13243a" : "rgba(255,255,255,.9)"; c.fill(); c.rotate(na); c.beginPath(); c.moveTo(0, -11); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fillStyle = "#FEA470"; c.fill(); c.restore() }

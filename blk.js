@@ -12,8 +12,8 @@ window.BLK_MODE = false; window.__bsel = null; window.__bh = null;
 
 /* ---------- styles ---------- */
 const css = document.createElement("style"); css.textContent = `
-#modeSw{position:fixed;z-index:25;display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(11,31,47,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -10px #000,inset 0 0 0 1px rgba(235,239,246,.14)}
-#modeSw button{all:unset;cursor:pointer;padding:6px 13px;border-radius:9px;font-size:12.5px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#modeSw{position:fixed;z-index:25;display:flex;gap:3px;padding:3px;height:40px;box-sizing:border-box;border-radius:14px;background:rgba(11,31,47,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -10px #000,inset 0 0 0 1px rgba(235,239,246,.14)}
+#modeSw button{all:unset;cursor:pointer;padding:0 13px;height:34px;border-radius:11px;font-size:12.5px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #modeSw button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #modeSw button[aria-pressed=true]{background:#EBEFF6;color:#0E1F2F}
 #bcard{position:fixed;z-index:40;top:84px;bottom:86px;inset-inline-end:16px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:18px;background:#0E1F2F;color:#EBEFF6;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(235,239,246,.12);transform:translateX(calc(var(--dir,1) * 24px));opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1);overflow:hidden}
@@ -53,7 +53,10 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
 @media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
-body.blkmode .am{opacity:.35;transition:opacity .3s}body.blkmode .am:hover{opacity:1}
+#bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
+@media (max-width:760px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp{opacity:0!important;pointer-events:none!important}}
+body.blkmode .am{visibility:hidden!important;pointer-events:none!important}
+@media (max-width:860px){.hdr a.home,#vBtn,#sForm,.hdr .lang{height:40px!important;min-height:40px!important;box-sizing:border-box!important;align-self:center!important}.hdr{align-items:center!important}}
 
 `; document.head.appendChild(css);
 
@@ -70,7 +73,7 @@ const sw = document.createElement("div"); sw.id = "modeSw"; sw.setAttribute("rol
 function swDraw() { sw.innerHTML = `<button type="button" data-m="plot" aria-pressed="${!BLK_MODE}">${sv("plot")}${tx("القطع", "Plots")}</button><button type="button" data-m="blk" aria-pressed="${BLK_MODE}">${sv("blk")}${tx("البلوكات", "Blocks")}</button>` }
 function swPos() { const f = document.getElementById("sForm"); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width) { sw.style.display = "none"; return } sw.style.display = ""; const h = sw.offsetHeight || 36;
   /* sits on the search row, beside the box (on phones: just under it) */
-  if (innerWidth <= 760) { sw.style.top = (r.bottom + 8) + "px"; if (r.left < innerWidth / 2) { sw.style.left = r.left + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.right) + "px"; sw.style.left = "auto" } return }
+  if (innerWidth <= 860) { const hd = document.querySelector(".hdr"), hr = hd ? hd.getBoundingClientRect() : r; sw.style.top = (hr.bottom + 8) + "px"; if (AR()) { sw.style.right = (innerWidth - hr.right) + "px"; sw.style.left = "auto" } else { sw.style.left = hr.left + "px"; sw.style.right = "auto" } return }
   sw.style.top = (r.top + (r.height - h) / 2) + "px"; if (r.left < innerWidth / 2) { sw.style.left = (r.right + 10) + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.left + 10) + "px"; sw.style.left = "auto" } }
 sw.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; setMode(b.dataset.m === "blk") });
 function setMode(on) { BLK_MODE = window.BLK_MODE = !!on; swDraw(); if (!on) closeCard(); else if (typeof sel !== "undefined" && sel) deselect(); document.body.classList.toggle("blkmode", BLK_MODE); lastV = ""; frame(); try { const q = new URLSearchParams(location.search); if (on) q.set("by", "block"); else { q.delete("by"); q.delete("block") } history.replaceState(null, "", "?" + q) } catch (e) { } }
@@ -93,8 +96,8 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
   for (const b of order) { const o = BO[b], on = +b === selB, hot = +b === hB; const x = o.c[0] * IW * view.s + view.x, y = o.c[1] * IW * view.s + view.y; if (x < -60 || y < -40 || x > W + 60 || y > H + 40) continue;
     const Lp = o.L * IW * view.s, Wp = o.W * IW * view.s;
     /* every block always shows its number (no pop-in / pop-out while zooming): size follows the block smoothly */
-    const fs = Math.max(10, Math.min(on || hot ? 17 : 15, Wp * .5, Lp * .22)); ctx.font = `700 ${fs}px ${ff}`;
-    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = Math.max(ctx.measureText(lab).width + fs * 1.4, fs + 12), h = fs + 9, a = o.a * Math.PI / 180;
+    const fs = 13; ctx.font = `700 ${fs}px ${ff}`;   /* one size for every block, on every device */
+    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = on || hot ? ctx.measureText(lab).width + 22 : 34, h = 24, a = o.a * Math.PI / 180;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     /* Anara glass capsule: translucent navy body, light rim and top sheen; hover / selection turns to frosted light glass */
     const rr = h / 2, lit = on || hot;
@@ -117,7 +120,7 @@ async function fillCard(b) {
   card.dir = ar ? "rtl" : "ltr";
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
     <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراضٍ سكنية تجارية","Residential-commercial plots"],C:["أراضٍ تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
-    <div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
+    <div class="more">${tx("عرض تفاصيل البلوك", "Show block details")} ↑</div><div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
     <div class="bd"><div class="plan"><div class="fzload" style="height:200px"></div></div>
     <div class="kf"><div><b class="num">${L.length}</b><span>${tx("عدد القطع", "Plots")}</span></div><div><b class="num">${av}</b><span>${tx("متاحة", "Available")}</span></div>
     <div><b class="num">${L.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0])}</b><span>${tx("المساحات م²", "Areas m²")}</span></div><div><b class="num">${L[0].n}–${L[L.length - 1].n}</b><span>${tx("أرقام القطع", "Plot numbers")}</span></div>
@@ -134,10 +137,11 @@ card.addEventListener("click", e => { const a = e.target.closest("[data-a]"), p 
   if (!a) return; const k = a.dataset.a;
   if (k === "x") return closeCard();
   if (k === "share" || k === "pdf") { window.track && track("block_share", { block: b }); return DujPlot.shareBlock(b) }
-  if (k === "fit") return fitBlock(b) });
+  if (k === "fit") { if (innerWidth <= 760) card.classList.add("min"); return setTimeout(() => fitBlock(b), 60) } });
+card.addEventListener("click", e => { if (card.classList.contains("min") && e.target.closest(".hd") && !e.target.closest("[data-a]")) { card.classList.remove("min"); setTimeout(() => fitBlock(window.__bsel), 60) } });
 
 function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); if (!L.length) return; let a = 1e9, c = 1e9, d = -1e9, e = -1e9; L.forEach(u => { a = Math.min(a, u.bb[0]); c = Math.min(c, u.bb[1]); d = Math.max(d, u.bb[2]); e = Math.max(e, u.bb[3]) });
-  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 760 ? 400 : 0, bottom = innerWidth <= 760 && card.classList.contains("on") ? innerHeight * .55 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
+  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 760 ? 400 : 0, bottom = innerWidth <= 760 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
   let s = Math.min(aw / ((d - a) * IW), ah / ((e - c) * IW)) * .9; s = Math.max(minS, Math.min(maxS * .9, s));
   const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? cardW + aw / 2 + 40 : aw / 2 + 40) : w / 2, sy = 84 + ah / 2 + 15;
   go({ s, x: sx - cx * s, y: sy - cy * s }, 900) }
@@ -149,7 +153,7 @@ window.blkSelect = async function (b, o = {}) {
   /* the view that holds most of the block's plots */
   if (!L.some(u => u.p)) { const cnt = {}; L.forEach(u => { if (u.v) cnt[u.v] = (cnt[u.v] || 0) + 1 }); const v = Object.keys(cnt).sort((a, c) => cnt[c] - cnt[a])[0]; if (v && v !== VW) { await setView(v); await new Promise(r => setTimeout(r, 250)) } }
   window.__bsel = b; window.track && track("block_view", { block: b, from: o.from || "map" });
-  await fillCard(b); card.classList.add("on"); document.body.classList.add("bcon"); fitBlock(b); lastV = ""; frame();
+  await fillCard(b); card.classList.remove("min"); card.classList.add("on"); document.body.classList.add("bcon"); fitBlock(b); lastV = ""; frame();
   try { const q = new URLSearchParams(location.search); q.set("block", b); q.set("by", "block"); q.delete("plot"); q.set("view", VW); history.replaceState(null, "", "?" + q) } catch (e) { }
 };
 
