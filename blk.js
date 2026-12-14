@@ -102,7 +102,7 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
     const Lp = o.L * IW * view.s, Wp = o.W * IW * view.s;
     /* every block always shows its number (no pop-in / pop-out while zooming): size follows the block smoothly */
     const fs = 13; ctx.font = `700 ${fs}px ${ff}`;   /* one size for every block, on every device */
-    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = on || hot ? ctx.measureText(lab).width + 22 : 34, h = 24, a = o.a * Math.PI / 180;
+    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = on || hot ? ctx.measureText(lab).width + 22 : 34, h = 24, KB = BO[2] || BO[3], a = (KB ? KB.a : o.a) * Math.PI / 180; /* every number reads the same way: along Khurais Road */
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     /* Anara glass capsule: translucent navy body, light rim and top sheen; hover / selection turns to frosted light glass */
     const rr = h / 2, lit = on || hot;
