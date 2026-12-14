@@ -94,11 +94,16 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
     const Lp = o.L * IW * view.s, Wp = o.W * IW * view.s;
     /* every block always shows its number (no pop-in / pop-out while zooming): size follows the block smoothly */
     const fs = Math.max(10, Math.min(on || hot ? 17 : 15, Wp * .5, Lp * .22)); ctx.font = `700 ${fs}px ${ff}`;
-    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = ctx.measureText(lab).width + fs * 1.2, h = fs + 8, a = o.a * Math.PI / 180;
+    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = Math.max(ctx.measureText(lab).width + fs * 1.4, fs + 12), h = fs + 9, a = o.a * Math.PI / 180;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 4); ctx.fillStyle = on || hot ? "#FEA470" : "rgba(14,31,47,.86)"; ctx.fill();
-    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.lineWidth = 1; ctx.strokeStyle = on || hot ? "rgba(14,31,47,.25)" : "rgba(235,239,246,.25)"; ctx.stroke();
-    ctx.fillStyle = on || hot ? "#0E1F2F" : "#EBEFF6"; ctx.fillText(lab, 0, 1); ctx.restore() }
+    /* Anara glass capsule: translucent navy body, light rim and top sheen; hover / selection turns to frosted light glass */
+    const rr = h / 2, lit = on || hot;
+    ctx.shadowColor = "rgba(3,12,20,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, rr);
+    const gb = ctx.createLinearGradient(0, -h / 2, 0, h / 2); if (lit) { gb.addColorStop(0, "rgba(246,249,252,.96)"); gb.addColorStop(1, "rgba(214,224,232,.92)") } else { gb.addColorStop(0, "rgba(28,56,80,.72)"); gb.addColorStop(1, "rgba(11,31,47,.78)") }
+    ctx.fillStyle = gb; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = lit ? (on ? 1.6 : 1.1) : 1; ctx.strokeStyle = on ? "#FEA470" : lit ? "rgba(255,255,255,.9)" : "rgba(214,224,232,.38)"; ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-w / 2 + 1.5, -h / 2 + 1.2, w - 3, h * .42, [rr - 1.5, rr - 1.5, 3, 3]); ctx.fillStyle = lit ? "rgba(255,255,255,.55)" : "rgba(235,239,246,.12)"; ctx.fill(); ctx.restore();
+    ctx.fillStyle = lit ? "#0E1F2F" : "#F2F5F8"; ctx.fillText(lab, 0, 1); ctx.restore() }
   ctx.restore();
 };
 
