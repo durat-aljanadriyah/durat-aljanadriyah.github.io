@@ -54,7 +54,9 @@ const css = document.createElement("style"); css.textContent = `
 @media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
 #bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
-@media (max-width:760px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp{opacity:0!important;pointer-events:none!important}}
+@media (max-width:760px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp,body.bcon #bar{opacity:0!important;pointer-events:none!important}}
+body.blkmode .zl{display:none!important}
+@media (max-width:860px){.hdr a.home.lock,.hdr a.home{height:40px!important;min-height:0!important;padding-block:0!important}.hdr a.home img,.hdr a.home .logo{max-height:26px!important;width:auto!important}}
 body.blkmode .am{visibility:hidden!important;pointer-events:none!important}
 @media (max-width:860px){.hdr a.home,#vBtn,#sForm,.hdr .lang{height:40px!important;min-height:40px!important;box-sizing:border-box!important;align-self:center!important}.hdr{align-items:center!important}}
 

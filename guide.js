@@ -213,6 +213,6 @@ document.head.appendChild(css2);
 function boot(){help();wbHook();let seen=0;try{seen=localStorage.getItem(KEY)}catch(e){}
  const deep=Q.has("list")||Q.has("plot")||Q.has("p")||Q.has("u")||Q.has("cmp")||Q.has("kiosk");
  if(!FORCE&&(seen||deep||navigator.webdriver)){if(seen&&!deep&&(!navigator.webdriver||Q.has("wbtest"))){let n=0;const iv=setInterval(()=>{if((ready()&&typeof byN!=="undefined")||++n>80){clearInterval(iv);setTimeout(welcome,1200)}},250)}return}
- let n=0;const iv=setInterval(()=>{if(ready()||++n>80){clearInterval(iv);let k=0;const w=setInterval(()=>{if(PAGE!=="mp"||document.getElementById("flyB")&&document.getElementById("copB")||++k>12){clearInterval(w);setTimeout(()=>{if(!document.querySelector("#card.on,#modal.on,#cop.on"))start()},700)}},300)}},250)}
+ let n=0;const iv=setInterval(()=>{if(ready()||++n>80){clearInterval(iv);let k=0;const w=setInterval(()=>{if(PAGE!=="mp"||document.getElementById("flyB")&&document.getElementById("copB")||++k>12){clearInterval(w);setTimeout(()=>{if(!document.querySelector("#card.on,#modal.on,#cop.on,#bcard.on,#dsh.on")&&!/[?&](block|plot|list)=/.test(location.search))start()},700)}},300)}},250)}
 if(document.readyState==="complete")boot();else addEventListener("load",boot);
 })();

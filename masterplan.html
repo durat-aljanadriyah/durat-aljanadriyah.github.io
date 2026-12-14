@@ -878,7 +878,7 @@ body.znon #fAct{display:none!important}body.znon #toast{bottom:calc(var(--znb,15
 <script src="share.js?v=d18l"></script>
 
 <script src="mp.js?v=e19"></script>
-<script src="duj_plot.js?v=e19"></script><script src="blk.js?v=e19"></script>
+<script src="duj_plot.js?v=e19"></script><script src="blk.js?v=e20"></script>
 <script src="cop.js?v=e2"></script>
 <style>
 #todB{position:fixed;z-index:44;top:calc(14px + 56px + 50px);inset-inline-end:var(--g);width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:var(--ink);cursor:pointer;isolation:isolate}
@@ -895,6 +895,6 @@ body:has(#fp:not(.hide)) #tray,body:has(#modal.on) #tray{opacity:0!important;poi
 /* shows what a tap switches to */
 function ui(){const n=window.isNight&&window.isNight(),ar=document.documentElement.lang==="ar";b.innerHTML=n?I.day:I.night;b.title=n?(ar?"عرض النهار":"Day view"):(ar?"عرض الليل":"Night view");b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",n?"true":"false")}
 b.onclick=async()=>{window.hap&&hap("tick");await window.setTOD(!window.isNight());ui()};window.todUI=ui;ui();setTimeout(ui,1500)})();</script>
-<script src="guide.js?v=d18" defer></script>
+<script src="guide.js?v=e20" defer></script>
 </body>
 </html>
