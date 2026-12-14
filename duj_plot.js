@@ -360,7 +360,8 @@ function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   pl.forEach(u => { const P = G.plots[String(u.n)].p.map(S); let x = 0, y = 0; P.forEach(q => { x += q[0]; y += q[1] }); x /= P.length; y /= P.length;
     let mw = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b2 = P[(i + 1) % P.length]; mw = Math.min(mw, Math.hypot(b2[0] - a[0], b2[1] - a[1])) }
     let w = 0, h = 0; { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]) }); w = x1 - x0; h = y1 - y0 }
-    const fit = Math.min(w, h), fs = Math.max(9, Math.min(o.maxFs || 34, fit / 2.6, w / (String(u.n).length * .62 + .4)));
+    const fit = Math.min(w, h), fs = Math.min(o.maxFs || 34, Math.max(fit / 2.6, Math.min(fit, 14)), w / (String(u.n).length * .62 + .3), h / 1.25);
+    if (fs < (o.minFs || 10)) return;   /* too small to read: the plot list beside the plan carries the number */
     c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(u.n), x, y - (o.area && fit > fs * 2.6 ? fs * .35 : 0));
     if (o.area && fit > fs * 2.6) { c.font = `600 ${fs * .48}px ${font}`; c.globalAlpha = .8; c.fillText(`${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}`, x, y + fs * .55); c.globalAlpha = 1 } });
   c.restore();
