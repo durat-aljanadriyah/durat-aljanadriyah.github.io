@@ -16,8 +16,11 @@ const css = document.createElement("style"); css.textContent = `
 #modeSw button{all:unset;cursor:pointer;padding:0 13px;height:34px;border-radius:11px;font-size:12.5px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #modeSw button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #modeSw button[aria-pressed=true]{background:#EBEFF6;color:#0E1F2F}
-#bcard{position:fixed;z-index:40;top:84px;bottom:86px;inset-inline-end:16px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:18px;background:#0E1F2F;color:#EBEFF6;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(235,239,246,.12);transform:translateX(calc(var(--dir,1) * 24px));opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1);overflow:hidden}
-[dir=rtl] #bcard{--dir:-1}
+#bcard{position:fixed;z-index:40;top:84px;bottom:86px;inset-inline-start:16px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:18px;background:#0E1F2F;color:#EBEFF6;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(235,239,246,.12);transform:translateX(calc(var(--dir,1) * 24px));opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1);overflow:hidden}
+#bcard{--dir:-1}[dir=rtl] #bcard{--dir:1}
+@media (min-width:861px) and (max-width:1180px){#bcard{bottom:142px}}
+#bcard .kf div:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:600px) and (max-width:860px){#bcard .pls{grid-template-columns:repeat(6,1fr)!important}#bcard .kf{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#bcard .kf div:last-child:nth-child(odd){grid-column:auto}}
 #bcard.on{opacity:1;transform:none;pointer-events:auto}
 #bcard .hd{position:relative;padding:16px 18px 14px;background:#0E1F2F;border-bottom:2px solid #FEA470}
 #bcard .hd::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:10px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.35}
@@ -51,10 +54,10 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .ft .p{background:#FEA470;color:#0E1F2F}#bcard .ft .s{background:rgba(235,239,246,.1);color:#EBEFF6}
 #bcard .ft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
-@media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:860px){#bcard{top:auto;bottom:0;inset-inline-start:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
 #bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
-@media (max-width:760px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp,body.bcon #bar{opacity:0!important;pointer-events:none!important}}
+@media (max-width:860px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp,body.bcon #bar{opacity:0!important;pointer-events:none!important}}
 body.blkmode .zl{display:none!important}
 @media (max-width:860px){.hdr a.home.lock,.hdr a.home{height:40px!important;min-height:0!important;padding-block:0!important}.hdr a.home img,.hdr a.home .logo{max-height:26px!important;width:auto!important}}
 body.blkmode .am{visibility:hidden!important;pointer-events:none!important}
@@ -139,13 +142,13 @@ card.addEventListener("click", e => { const a = e.target.closest("[data-a]"), p 
   if (!a) return; const k = a.dataset.a;
   if (k === "x") return closeCard();
   if (k === "share" || k === "pdf") { window.track && track("block_share", { block: b }); return DujPlot.shareBlock(b) }
-  if (k === "fit") { if (innerWidth <= 760) card.classList.add("min"); return setTimeout(() => fitBlock(b), 60) } });
+  if (k === "fit") { if (innerWidth <= 860) card.classList.add("min"); return setTimeout(() => fitBlock(b), 60) } });
 card.addEventListener("click", e => { if (card.classList.contains("min") && e.target.closest(".hd") && !e.target.closest("[data-a]")) { card.classList.remove("min"); setTimeout(() => fitBlock(window.__bsel), 60) } });
 
 function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); if (!L.length) return; let a = 1e9, c = 1e9, d = -1e9, e = -1e9; L.forEach(u => { a = Math.min(a, u.bb[0]); c = Math.min(c, u.bb[1]); d = Math.max(d, u.bb[2]); e = Math.max(e, u.bb[3]) });
-  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 760 ? 400 : 0, bottom = innerWidth <= 760 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
+  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 860 ? 400 : 0, bottom = innerWidth <= 860 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
   let s = Math.min(aw / ((d - a) * IW), ah / ((e - c) * IW)) * .9; s = Math.max(minS, Math.min(maxS * .9, s));
-  const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? cardW + aw / 2 + 40 : aw / 2 + 40) : w / 2, sy = 84 + ah / 2 + 15;
+  const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? aw / 2 + 40 : cardW + aw / 2 + 40) : w / 2, sy = 84 + ah / 2 + 15;
   go({ s, x: sx - cx * s, y: sy - cy * s }, 900) }
 
 window.blkSelect = async function (b, o = {}) {
