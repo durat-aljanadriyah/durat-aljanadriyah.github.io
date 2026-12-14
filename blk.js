@@ -152,6 +152,7 @@ window.blkSelect = async function (b, o = {}) {
   b = +b; const L = blocks()[b]; if (!L || !L.length) { toast(tx(`لا يوجد بلوك ${b} في المرحلة الأولى`, `No block ${b} in Phase 1`)); return }
   if (!BLK_MODE) setMode(true);
   if (typeof sel !== "undefined" && sel) deselect();
+  try { const f = document.getElementById("fp"); if (f && !f.classList.contains("hide") && typeof fp === "function") fp(false) } catch (e) { }   /* filters and the block card never share the screen */
   /* the view that holds most of the block's plots */
   if (!L.some(u => u.p)) { const cnt = {}; L.forEach(u => { if (u.v) cnt[u.v] = (cnt[u.v] || 0) + 1 }); const v = Object.keys(cnt).sort((a, c) => cnt[c] - cnt[a])[0]; if (v && v !== VW) { await setView(v); await new Promise(r => setTimeout(r, 250)) } }
   window.__bsel = b; window.track && track("block_view", { block: b, from: o.from || "map" });
@@ -172,7 +173,7 @@ document.addEventListener("submit", e => { if (!e.target || e.target.id !== "sFo
 
 /* ---------- boot ---------- */
 function boot() { if (typeof U === "undefined" || !U.length || !document.getElementById("sForm")) return setTimeout(boot, 300);
-  document.body.appendChild(sw); document.body.appendChild(card); swDraw(); swPos(); addEventListener("resize", swPos); setInterval(swPos, 1500);
+  document.body.appendChild(sw); document.body.appendChild(card); { const f = document.getElementById("fp"); if (f) new MutationObserver(() => { if (!f.classList.contains("hide") && card.classList.contains("on")) closeCard() }).observe(f, { attributes: true, attributeFilter: ["class"] }) } swDraw(); swPos(); addEventListener("resize", swPos); setInterval(swPos, 1500);
   const sIn = document.getElementById("sIn"); if (sIn) { sIn.setAttribute("inputmode", "text"); const ph = () => sIn.placeholder = tx("رقم القطعة أو البلوك (ب12)", "Plot or block no. (b12)"); ph(); new MutationObserver(ph).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) }
   const q = new URLSearchParams(location.search); const bq = +q.get("block"); if (q.get("by") === "block" || bq) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
 boot();

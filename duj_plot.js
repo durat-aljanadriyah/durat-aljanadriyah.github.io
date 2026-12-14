@@ -404,23 +404,24 @@ async function blockSheet(b, link) {
   /* table geometry first, so the plan takes the space that is left */
   const rows = pl.length, cols = rows > 16 ? 2 : 1, per = Math.ceil(rows / cols), rh = cols === 1 ? Math.min(46, Math.max(34, 460 / per)) : Math.min(36, 760 / per);
   const tableH = 44 + per * rh, FOOT = 104, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
-  const py = top, ph = Math.max(360, Math.min(820, bottomTable - tableH - 70 - py));
+  const py = top, ph = Math.max(300, Math.min(820, bottomTable - tableH - 70 - py));
   c.save(); c.shadowColor = "rgba(14,31,47,.18)"; c.shadowBlur = 26; c.shadowOffsetY = 8; RR(M, py, Wc - 2 * M, ph, 18, "#dfe5eb"); c.restore();
   blockDraw(c, b, M, py, Wc - 2 * M, ph, font, { area: true, maxFs: 46, minFs: 13 });
   /* plot table with a header row and fixed columns */
   const t0 = py + ph + 50; T(tx("قطع البلوك", "Plots in this block"), S0, t0, 26, 700, "#0B1F2F");
-  const cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(14, Math.min(21, rh * .48));
+  const rhFit = Math.min(rh, (bottomTable - (t0 + 18 + 44) - 8) / per);   /* the table always ends above the legend */
+  const cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(12, Math.min(21, rhFit * .5));
   const COLS = [[.02, tx("القطعة", "Plot")], [.17, tx("المساحة", "Area")], [.40, tx("الأبعاد م", "Dimensions m")], [.64, tx("الواجهة", "Facing")], [.86, tx("ملاحظات", "Notes")]];
   for (let col = 0; col < cols; col++) { const X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
-    const hy = t0 + 18, cnt = pl.slice(col * per, (col + 1) * per).length; RR(X0, hy, cw, 40 + cnt * rh + 8, 14, "#ffffff");
+    const hy = t0 + 18, cnt = pl.slice(col * per, (col + 1) * per).length; RR(X0, hy, cw, 40 + cnt * rhFit + 8, 14, "#ffffff");
     COLS.forEach(([f, l]) => T(l, pos(f + .01), hy + 27, 15, 600, "#7d8f9e", A2)); c.fillStyle = "#FEA470"; c.fillRect(X0 + 14, hy + 40, cw - 28, 2);
-    pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rh; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
-      const d = (u.x && u.x.d) || [], by = y + rh * .64;
+    pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rhFit; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
+      const d = (u.x && u.x.d) || [], by = y + rhFit * .64;
       c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), by, fs * 1.05, 700, "#0B1F2F", A2);
       T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
       T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.18), by, fs, 600, "#0B1F2F", A2);
       T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
-      let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .5, Math.min(7.5, rh * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
+      let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
       if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
   /* legend */
   { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(tx("قطعة زاوية", "Corner plot"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
