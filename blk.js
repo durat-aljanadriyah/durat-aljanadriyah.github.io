@@ -92,13 +92,9 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
   const order = Object.keys(BO).sort((a, b) => (+b === selB) - (+a === selB) || (+b === hB) - (+a === hB));
   for (const b of order) { const o = BO[b], on = +b === selB, hot = +b === hB; const x = o.c[0] * IW * view.s + view.x, y = o.c[1] * IW * view.s + view.y; if (x < -60 || y < -40 || x > W + 60 || y > H + 40) continue;
     const Lp = o.L * IW * view.s, Wp = o.W * IW * view.s;
-    /* the label must sit fully inside its block, shrinking down to 10 px; otherwise it is left out */
-    let fs = Math.max(10, Math.min(on || hot ? 17 : 15, Wp * .5)), lab = null, w = 0, h = 0; const full = tx(`بلوك ${b}`, `Block ${b}`);
-    for (; fs >= 10; fs -= 1) { ctx.font = `700 ${fs}px ${ff}`; h = fs + 8; if (h > Wp * .82 && !(on || hot)) continue;
-      for (const cand of (on || hot ? [full, String(b)] : [String(b)])) {   /* one consistent style: numbers only; the word appears on hover / selection */ const ww = ctx.measureText(cand).width + fs * 1.2; if (ww <= Lp * .82 || ((on || hot) && cand === String(b))) { lab = cand; w = ww; break } } if (lab) break }
-    if (!lab) { if (!(on || hot)) continue; fs = 12; ctx.font = `700 ${fs}px ${ff}`; lab = String(b); w = ctx.measureText(lab).width + fs * 1.2; h = fs + 8 }
-    const a = o.a * Math.PI / 180;
-    if (!on && !hot && placed.some(p => Math.hypot(p[0] - x, p[1] - y) < (p[2] + w) / 2.4)) continue; placed.push([x, y, w]);
+    /* every block always shows its number (no pop-in / pop-out while zooming): size follows the block smoothly */
+    const fs = Math.max(10, Math.min(on || hot ? 17 : 15, Wp * .5, Lp * .22)); ctx.font = `700 ${fs}px ${ff}`;
+    const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = ctx.measureText(lab).width + fs * 1.2, h = fs + 8, a = o.a * Math.PI / 180;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 4); ctx.fillStyle = on || hot ? "#FEA470" : "rgba(14,31,47,.86)"; ctx.fill();
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.lineWidth = 1; ctx.strokeStyle = on || hot ? "rgba(14,31,47,.25)" : "rgba(235,239,246,.25)"; ctx.stroke();
