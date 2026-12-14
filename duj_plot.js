@@ -307,7 +307,7 @@ async function shareAny(o) {
    <div class="lnk"><span>${url.replace(/^https?:\/\//, "")}</span><button data-k="copy">${tx("نسخ", "Copy")}</button></div></div>`;
   requestAnimationFrame(() => d.classList.add("on"));
   SH = { url, t, cv: null, png: null, pdf: null };
-  const ready = (async () => { const cv = await o.make(); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .9); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
+  const ready = (async () => { const cv = await o.make(); SH.cv = cv; const jpg = cv.toDataURL("image/jpeg", .94); const pv = d.querySelector(".pv"); pv.innerHTML = `<img src="${jpg}" alt="">`;
     SH.png = await new Promise(r => cv.toBlob(r, "image/png")); SH.pdf = pdfFromJpeg(jpg.split(",")[1], cv.width, cv.height, url) })().catch(e => console.warn(e));
   const msg = `${t}\n${sub}\n${url}`, file = (b, ext, type) => new File([b], `${o.name}.${ext}`, { type });
   const dl = (b, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2500) };
@@ -373,7 +373,7 @@ const USEP = { V: ["Villa plots", "أراضي فلل سكنية"], M: ["Resident
 async function blockSheet(b, link) {
   await load(); try { await document.fonts.ready } catch (e) { }
   const ar = AR(), font = getComputedStyle(document.body).fontFamily, pl = blockPlots(b);
-  const Wc = 1240, Hc = 1754, M = 64, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc; const c = cv.getContext("2d");
+  const Wc = 1240, Hc = 1754, M = 64, cv = document.createElement("canvas"); cv.width = Wc * 2; cv.height = Hc * 2; const c = cv.getContext("2d"); c.scale(2, 2); c.imageSmoothingQuality = "high";   /* 300 dpi: crisp logos and type in the PDF */
   c.fillStyle = "#EBEFF6"; c.fillRect(0, 0, Wc, Hc); c.direction = ar ? "rtl" : "ltr";
   const S0 = ar ? Wc - M : M, E0 = ar ? M : Wc - M, al = ar ? "right" : "left", alO = ar ? "left" : "right";
   const T = (t, xx, y, s, w = 500, col = "#0B1F2F", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
@@ -396,8 +396,10 @@ async function blockSheet(b, link) {
   const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
   const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("قطع زاوية", "Corner plots")]];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
-  const ky = HB + 52; { const n = KF.length, g = 12, w = (Wc - 2 * M - g * (n - 1)) / n; KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w - i * g : M + i * (w + g); RR(X0, ky, w, 96, 14, "#ffffff"); c.fillStyle = "#FEA470"; c.fillRect(ar ? X0 + w - 5 : X0, ky + 22, 5, 52);
-    let s = 34; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 30 && s > 20) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, ky + 50, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, ky + 80, 19, 500, "#5b6f80", "center") }) }
+  const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
+    KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w : M + i * w; if (i) { c.fillStyle = "rgba(14,31,47,.09)"; c.fillRect(ar ? X0 + w : X0, ky + 22, 1.5, 56) }
+      let s = 32; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 30 && s > 20) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, ky + 52, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, ky + 80, 17, 500, "#6a7e8f", "center") });
+    c.fillStyle = "#FEA470"; c.fillRect(ar ? Wc - M - 70 : M + 16, ky, 54, 3) }
   /* table geometry first, so the plan takes the space that is left */
   const rows = pl.length, cols = rows > 16 ? 2 : 1, per = Math.ceil(rows / cols), rh = cols === 1 ? Math.min(46, Math.max(34, 460 / per)) : Math.min(36, 760 / per);
   const tableH = 44 + per * rh, FOOT = 104, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
@@ -409,14 +411,15 @@ async function blockSheet(b, link) {
   const cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(14, Math.min(21, rh * .48));
   const COLS = [[.02, tx("القطعة", "Plot")], [.17, tx("المساحة", "Area")], [.40, tx("الأبعاد م", "Dimensions m")], [.64, tx("الواجهة", "Facing")], [.86, tx("ملاحظات", "Notes")]];
   for (let col = 0; col < cols; col++) { const X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
-    const hy = t0 + 18; c.fillStyle = "#0E1F2F"; RR(X0, hy, cw, 40, 10, "#0E1F2F"); COLS.forEach(([f, l]) => T(l, pos(f), hy + 27, 16, 600, "#EBEFF6", A2));
-    pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rh; if (i % 2 === 0) RR(X0, y, cw, rh - 2, 8, "#ffffff");
+    const hy = t0 + 18, cnt = pl.slice(col * per, (col + 1) * per).length; RR(X0, hy, cw, 40 + cnt * rh + 8, 14, "#ffffff");
+    COLS.forEach(([f, l]) => T(l, pos(f + .01), hy + 27, 15, 600, "#7d8f9e", A2)); c.fillStyle = "#FEA470"; c.fillRect(X0 + 14, hy + 40, cw - 28, 2);
+    pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rh; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
       const d = (u.x && u.x.d) || [], by = y + rh * .64;
-      c.save(); c.direction = "ltr"; T(String(u.n), pos(.02), by, fs * 1.05, 700, "#0B1F2F", A2);
-      T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.40), by, fs * .95, 500, "#2b3f50", A2); c.restore();
-      T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), by, fs, 600, "#0B1F2F", A2);
-      T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.64), by, fs * .92, 500, "#2b3f50", A2);
-      let fx = pos(.86) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .48, Math.min(8, rh * .2), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -22 : 22 };
+      c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), by, fs * 1.05, 700, "#0B1F2F", A2);
+      T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
+      T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.18), by, fs, 600, "#0B1F2F", A2);
+      T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
+      let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .5, Math.min(7.5, rh * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
       if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
   /* legend */
   { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(tx("قطعة زاوية", "Corner plot"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
