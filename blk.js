@@ -77,25 +77,28 @@ window.blkSetMode = setMode;
 
 /* ---------- map painting (called from mp.js draw) ---------- */
 window.blkDraw = function (ctx, dpr, W, H, k, px) {
-  const BMx = blocks(), selB = window.__bsel, hB = window.__bh;
+  /* the map keeps exactly the plot-mode look; blocks only add a fine outline, a label and the hover / selection state */
+  const BO = (S && S.bo) || {}, selB = window.__bsel, hB = window.__bh, BMx = blocks();
+  const path = b => { const P = new Path2D(); (BO[b] ? BO[b].o : []).forEach(r => { r.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath() }); return P };
   ctx.save(); ctx.setTransform(k, 0, 0, k, view.x * dpr, view.y * dpr); ctx.lineJoin = "round";
-  if (selB != null) { /* dim everything outside the selected block */
-    const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1);
-    (BMx[selB] || []).forEach(u => { if (u.p) Vp.addPath(u.p) }); ctx.globalAlpha = .55; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
-  for (const b in BMx) { const L = BMx[b].filter(u => u.p); if (!L.length) continue; const on = +b === selB, hot = +b === hB;
-    ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 7 : hot ? 6 : 4.2); ctx.strokeStyle = on || hot ? "#FEA470" : "rgba(11,31,47,.75)"; L.forEach(u => ctx.stroke(u.p));
-    ctx.globalAlpha = on ? .62 : hot ? .55 : .4; L.forEach(u => { ctx.fillStyle = DUJ_LU[u.ty] || "#38c2b8"; ctx.fill(u.p) }) }
+  if (selB != null && BO[selB]) { const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1); Vp.addPath(path(selB)); ctx.globalAlpha = .5; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
+  for (const b in BO) { const on = +b === selB, hot = +b === hB, P = path(b);
+    if (on || hot) { ctx.globalAlpha = on ? .16 : .2; ctx.fillStyle = "#FEA470"; ctx.fill(P); ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 3 : 2.4); ctx.strokeStyle = "#FEA470"; ctx.stroke(P) }
+    else { ctx.globalAlpha = .7; ctx.lineWidth = px * 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(P); ctx.globalAlpha = 1 } }
   ctx.restore();
-  /* number pills */
-  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const placed = [];
-  const ff = getComputedStyle(document.body).fontFamily;
-  const order = Object.keys(BMx).sort((a, b) => (+b === selB) - (+a === selB) || (+b === hB) - (+a === hB));
-  for (const b of order) { const L = BMx[b].filter(u => u.p && u.c); if (!L.length) continue; let x = 0, y = 0; L.forEach(u => { x += u.c[0]; y += u.c[1] }); x = x / L.length * IW * view.s + view.x; y = y / L.length * IW * view.s + view.y;
-    if (x < -40 || y < -30 || x > W + 40 || y > H + 30) continue; const on = +b === selB, hot = +b === hB;
-    const lab = (view.s > .22 || on || hot) ? tx(`بلوك ${b}`, `Block ${b}`) : String(b); ctx.font = `700 ${on ? 14 : 12.5}px ${ff}`; const w = ctx.measureText(lab).width + 22, h = on ? 28 : 24;
-    if (!on && !hot && placed.some(p => Math.abs(p[0] - x) < (p[2] + w) / 2 + 4 && Math.abs(p[1] - y) < h + 2)) continue; placed.push([x, y, w]);
-    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); ctx.fillStyle = on || hot ? "#FEA470" : "#0E1F2F"; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.lineWidth = 1; ctx.strokeStyle = on || hot ? "#0E1F2F33" : "rgba(235,239,246,.28)"; ctx.stroke(); ctx.fillStyle = on || hot ? "#0E1F2F" : "#EBEFF6"; ctx.fillText(lab, x, y + .5) }
+  /* labels: centred on each block and turned along its long side */
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const ff = getComputedStyle(document.body).fontFamily; const placed = [];
+  const order = Object.keys(BO).sort((a, b) => (+b === selB) - (+a === selB) || (+b === hB) - (+a === hB));
+  for (const b of order) { const o = BO[b], on = +b === selB, hot = +b === hB; const x = o.c[0] * IW * view.s + view.x, y = o.c[1] * IW * view.s + view.y; if (x < -60 || y < -40 || x > W + 60 || y > H + 40) continue;
+    const Lp = o.L * IW * view.s, Wp = Math.min(o.W, o.r * 2) * IW * view.s; if (!on && !hot && Wp < 13) continue;
+    const fs = Math.max(11, Math.min(on || hot ? 17 : 15, Wp * .42 + 4)); ctx.font = `700 ${fs}px ${ff}`;
+    const full = tx(`بلوك ${b}`, `Block ${b}`), w1 = ctx.measureText(full).width + fs * 1.3, lab = (w1 < Lp * .7 || on || hot) ? full : String(b);
+    const w = ctx.measureText(lab).width + fs * 1.3, h = fs + 9; const a = o.a * Math.PI / 180;
+    if (!on && !hot && placed.some(p => Math.hypot(p[0] - x, p[1] - y) < (p[2] + w) / 2.4)) continue; placed.push([x, y, w]);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.abs(o.a) > 70 && Lp < 3 * w ? 0 : a);
+    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 4); ctx.fillStyle = on || hot ? "#FEA470" : "rgba(14,31,47,.86)"; ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.lineWidth = 1; ctx.strokeStyle = on || hot ? "rgba(14,31,47,.25)" : "rgba(235,239,246,.25)"; ctx.stroke();
+    ctx.fillStyle = on || hot ? "#0E1F2F" : "#EBEFF6"; ctx.fillText(lab, 0, 1); ctx.restore() }
   ctx.restore();
 };
 
