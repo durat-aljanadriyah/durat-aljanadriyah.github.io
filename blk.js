@@ -20,7 +20,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard{--dir:-1}[dir=rtl] #bcard{--dir:1}
 @media (min-width:861px) and (max-width:1180px){#bcard{bottom:142px}}
 #bcard .kf div:last-child:nth-child(odd){grid-column:1/-1}
-@media (min-width:600px) and (max-width:860px){#bcard .pls{grid-template-columns:repeat(6,1fr)!important}#bcard .kf{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#bcard .kf div:last-child:nth-child(odd){grid-column:auto}}
+@media (min-width:600px) and (max-width:860px){#bcard .pls{grid-template-columns:repeat(6,1fr)!important}#bcard .kf{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}#bcard .kf div:last-child:nth-child(odd){grid-column:auto!important}#bcard .plan{max-width:560px;margin-inline:auto}}
 #bcard.on{opacity:1;transform:none;pointer-events:auto}
 #bcard .hd{position:relative;padding:16px 18px 14px;background:#0E1F2F;border-bottom:2px solid #FEA470}
 #bcard .hd::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:10px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.35}
