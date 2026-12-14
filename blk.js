@@ -53,6 +53,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
 @media (max-width:760px){#bcard{top:auto;bottom:0;inset-inline-end:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
+body.blkmode .am{opacity:.35;transition:opacity .3s}body.blkmode .am:hover{opacity:1}
 
 `; document.head.appendChild(css);
 
