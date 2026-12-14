@@ -35,7 +35,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .plan canvas{display:block;width:100%;height:auto}
 #bcard .kf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 #bcard .kf div{padding:10px 12px;border-radius:12px;background:rgba(235,239,246,.06);box-shadow:inset 0 0 0 1px rgba(235,239,246,.08)}
-#bcard .kf b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:start}[dir=rtl] #bcard .kf b{text-align:right}
+#bcard .kf b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:left}[dir=rtl] #bcard .kf b{text-align:right}#bcard .kf span{display:block;text-align:start}
 #bcard .kf span{font-size:11.5px;color:#a9b8c4}
 #bcard .sh{margin:16px 2px 8px;font-size:12.5px;font-weight:600;color:#c6d2dc;display:flex;justify-content:space-between}
 #bcard .pls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
