@@ -56,7 +56,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
 @media (max-width:860px){#bcard{top:auto;bottom:0;inset-inline-start:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
-#bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
+#bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}@media (min-width:861px){#bcard.min{bottom:auto}}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
 @media (max-width:860px){body.bcon #copB,body.bcon #zNav,body.bcon #ctrl,body.bcon #cmp,body.bcon #bar{opacity:0!important;pointer-events:none!important}}
 body.blkmode .zl{display:none!important}
 @media (max-width:860px){.hdr a.home.lock,.hdr a.home{height:40px!important;min-height:0!important;padding-block:0!important}.hdr a.home img,.hdr a.home .logo{max-height:26px!important;width:auto!important}}
@@ -92,7 +92,8 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
   ctx.save(); ctx.setTransform(k, 0, 0, k, view.x * dpr, view.y * dpr); ctx.lineJoin = "round";
   if (selB != null && BO[selB]) { const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1); Vp.addPath(path(selB)); ctx.globalAlpha = .42; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
   for (const b in BO) { const on = +b === selB, hot = +b === hB, P = path(b);
-    if (on || hot) { /* no extra tint over the land-use colours: a clean double outline only */ ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 4.2 : 3.4); ctx.strokeStyle = "#0E1F2F"; ctx.stroke(P); ctx.lineWidth = px * (on ? 2.2 : 1.8); ctx.strokeStyle = on ? "#FEA470" : "#ffffff"; ctx.stroke(P) }
+    if (on || hot) { /* no extra tint over the land-use colours: a clean double outline only */ ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 4.2 : 3.4); ctx.strokeStyle = "#0E1F2F"; ctx.stroke(P); ctx.lineWidth = px * (on ? 2.2 : 1.8); ctx.strokeStyle = on ? "#FEA470" : "#ffffff"; ctx.stroke(P);
+      if (on && window.__bflash) { const t = (performance.now() - window.__bflash - 650) / 1250; if (t > 0 && t < 1) { const e = Math.sin(t * Math.PI); ctx.globalAlpha = .55 * e; ctx.lineWidth = px * (4 + 10 * e); ctx.strokeStyle = "#FEA470"; ctx.stroke(P); ctx.globalAlpha = .18 * e; ctx.fillStyle = "#FEA470"; ctx.fill(P); ctx.globalAlpha = 1 } } }
     else { ctx.globalAlpha = .7; ctx.lineWidth = px * 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(P); ctx.globalAlpha = 1 } }
   ctx.restore();
   /* labels: centred on each block and turned along its long side */
@@ -125,7 +126,7 @@ async function fillCard(b) {
   card.dir = ar ? "rtl" : "ltr";
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
     <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراضٍ سكنية تجارية","Residential-commercial plots"],C:["أراضٍ تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
-    <div class="more">${tx("عرض تفاصيل البلوك", "Show block details")} ↑</div><div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
+    <div class="more">${tx("عرض تفاصيل البلوك", "Show block details")}</div><div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
     <div class="bd"><div class="plan"><div class="fzload" style="height:200px"></div></div>
     <div class="kf"><div><b class="num">${L.length}</b><span>${tx("عدد القطع", "Plots")}</span></div><div><b class="num">${av}</b><span>${tx("متاحة", "Available")}</span></div>
     <div><b class="num">${L.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0])}</b><span>${tx("المساحات م²", "Areas m²")}</span></div><div><b class="num">${L[0].n}–${L[L.length - 1].n}</b><span>${tx("أرقام القطع", "Plot numbers")}</span></div>
@@ -142,15 +143,16 @@ card.addEventListener("click", e => { const a = e.target.closest("[data-a]"), p 
   if (!a) return; const k = a.dataset.a;
   if (k === "x") return closeCard();
   if (k === "share" || k === "pdf") { window.track && track("block_share", { block: b }); return DujPlot.shareBlock(b) }
-  if (k === "fit") { if (innerWidth <= 860) card.classList.add("min"); return setTimeout(() => fitBlock(b), 60) } });
+  if (k === "fit") { card.classList.add("min"); return setTimeout(() => { fitBlock(b); flashBlock() }, 60) } });
 card.addEventListener("click", e => { if (card.classList.contains("min") && e.target.closest(".hd") && !e.target.closest("[data-a]")) { card.classList.remove("min"); setTimeout(() => fitBlock(window.__bsel), 60) } });
 
 function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); if (!L.length) return; let a = 1e9, c = 1e9, d = -1e9, e = -1e9; L.forEach(u => { a = Math.min(a, u.bb[0]); c = Math.min(c, u.bb[1]); d = Math.max(d, u.bb[2]); e = Math.max(e, u.bb[3]) });
-  const { w, h } = vp(), cardW = card.classList.contains("on") && innerWidth > 860 ? 400 : 0, bottom = innerWidth <= 860 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - 84 - bottom - 30;
+  const { w, h } = vp(), mn = card.classList.contains("min"), cardW = card.classList.contains("on") && !mn && innerWidth > 860 ? 400 : 0, top0 = mn && innerWidth > 860 ? Math.max(84, card.getBoundingClientRect().bottom + 12) : 84, bottom = innerWidth <= 860 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - top0 - bottom - 30;
   let s = Math.min(aw / ((d - a) * IW), ah / ((e - c) * IW)) * .9; s = Math.max(minS, Math.min(maxS * .9, s));
-  const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? aw / 2 + 40 : cardW + aw / 2 + 40) : w / 2, sy = 84 + ah / 2 + 15;
+  const cx = (a + d) / 2 * IW, cy = (c + e) / 2 * IW, ar = AR(); const sx = cardW ? (ar ? aw / 2 + 40 : cardW + aw / 2 + 40) : w / 2, sy = top0 + ah / 2 + 15;
   go({ s, x: sx - cx * s, y: sy - cy * s }, 900) }
 
+function flashBlock() { const t0 = performance.now(); window.__bflash = t0; const tick = () => { lastV = ""; frame(); if (performance.now() - t0 < 1900 && window.__bflash === t0) requestAnimationFrame(tick); else { window.__bflash = 0; lastV = ""; frame() } }; setTimeout(() => requestAnimationFrame(tick), 650) }
 window.blkSelect = async function (b, o = {}) {
   b = +b; const L = blocks()[b]; if (!L || !L.length) { toast(tx(`لا يوجد بلوك ${b} في المرحلة الأولى`, `No block ${b} in Phase 1`)); return }
   if (!BLK_MODE) setMode(true);
