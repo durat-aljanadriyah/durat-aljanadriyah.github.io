@@ -81,9 +81,9 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
   const BO = (S && S.bo) || {}, selB = window.__bsel, hB = window.__bh, BMx = blocks();
   const path = b => { const P = new Path2D(); (BO[b] ? BO[b].o : []).forEach(r => { r.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath() }); return P };
   ctx.save(); ctx.setTransform(k, 0, 0, k, view.x * dpr, view.y * dpr); ctx.lineJoin = "round";
-  if (selB != null && BO[selB]) { const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1); Vp.addPath(path(selB)); ctx.globalAlpha = .5; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
+  if (selB != null && BO[selB]) { const Vp = new Path2D(); const vx0 = -view.x / view.s / IW, vy0 = -view.y / view.s / IW; Vp.rect(vx0 - .05, vy0 - .05, W / view.s / IW + .1, H / view.s / IW + .1); Vp.addPath(path(selB)); ctx.globalAlpha = .42; ctx.fillStyle = "#06121a"; ctx.fill(Vp, "evenodd"); ctx.globalAlpha = 1 }
   for (const b in BO) { const on = +b === selB, hot = +b === hB, P = path(b);
-    if (on || hot) { ctx.globalAlpha = on ? .16 : .2; ctx.fillStyle = "#FEA470"; ctx.fill(P); ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 3 : 2.4); ctx.strokeStyle = "#FEA470"; ctx.stroke(P) }
+    if (on || hot) { /* no extra tint over the land-use colours: a clean double outline only */ ctx.globalAlpha = 1; ctx.lineWidth = px * (on ? 4.2 : 3.4); ctx.strokeStyle = "#0E1F2F"; ctx.stroke(P); ctx.lineWidth = px * (on ? 2.2 : 1.8); ctx.strokeStyle = on ? "#FEA470" : "#ffffff"; ctx.stroke(P) }
     else { ctx.globalAlpha = .7; ctx.lineWidth = px * 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(P); ctx.globalAlpha = 1 } }
   ctx.restore();
   /* labels: centred on each block and turned along its long side */
