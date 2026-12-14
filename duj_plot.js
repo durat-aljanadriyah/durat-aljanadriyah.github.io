@@ -322,7 +322,7 @@ async function shareAny(o) {
     if (k === "copy") { try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } return }
     await ready;
     if (k === "img") { if (SH.png) dl(SH.png, `${o.name}.png`); note(tx("تم حفظ الصورة", "Image saved")); return }
-    if (k === "pdf") { if (!SH.pdf) return; if (!(await nshare(file(SH.pdf, "pdf", "application/pdf")))) { dl(SH.pdf, `${o.name}.pdf`); note(tx("تم حفظ ملف PDF", "PDF saved")) } return }
+    if (k === "pdf") { if (!SH.pdf) return; dl(SH.pdf, `${o.name}.pdf`); note(tx("تم تنزيل ملف PDF", "PDF downloaded")); return }   /* PDF always downloads; sharing lives under "More" */
     if (k === "more") { if (SH.png && await nshare(file(SH.png, "png", "image/png"))) return; if (navigator.share) { try { await navigator.share({ title: t, text: msg, url }) } catch (er) { } return } try { await navigator.clipboard.writeText(url); note(tx("تم نسخ الرابط", "Link copied")) } catch (er) { } } };
 }
 function shClose() { const d = document.getElementById("dsh"); if (d) d.classList.remove("on") }
@@ -369,6 +369,7 @@ function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const na = -(r + (G.north || 0) * Math.PI / 180); if (o.north !== false) { const nx = X + W - 30, ny = Y + 30; c.save(); c.translate(nx, ny); c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fillStyle = dark ? "#13243a" : "rgba(255,255,255,.9)"; c.fill(); c.rotate(na); c.beginPath(); c.moveTo(0, -11); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fillStyle = "#FEA470"; c.fill(); c.restore() }
   return { k };
 }
+const USEP = { V: ["Villa plots", "أراضي فلل سكنية"], M: ["Residential-commercial plots", "أراضٍ سكنية تجارية"], C: ["Commercial plots", "أراضٍ تجارية"], X: ["Commercial complex plot", "أرض مجمع تجاري"] };
 async function blockSheet(b, link) {
   await load(); try { await document.fonts.ready } catch (e) { }
   const ar = AR(), font = getComputedStyle(document.body).fontFamily, pl = blockPlots(b);
@@ -378,44 +379,53 @@ async function blockSheet(b, link) {
   const T = (t, xx, y, s, w = 500, col = "#0B1F2F", a = al) => { c.font = `${w} ${s}px ${font}`; c.fillStyle = col; c.textAlign = a; c.textBaseline = "alphabetic"; c.fillText(t, xx, y); return c.measureText(t).width };
   const RR = (X, Y, W, H, r, fill, stroke) => { c.beginPath(); c.roundRect(X, Y, W, H, r); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke() } };
   const [lk, wh, mz, fz] = await Promise.all([img("img/DuratAljanadriyah_Lockup_PowderBlue.svg"), img("img/waheej_h.png"), img("img/malaz_white.png"), img("img/fence_h.png")]);
-  /* navy header band with brand lockups and the pattern edge */
-  c.fillStyle = "#0E1F2F"; c.fillRect(0, 0, Wc, 360);
-  if (fz) { const h = 22, w = fz.width / fz.height * h; for (let xx = 0; xx < Wc; xx += w) c.drawImage(fz, xx, 360, w, h) }
-  if (lk) { const h = 74, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 34, w, h) }
-  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } };
-    put(mz, 56, 42); if (ar) xx += 46; else xx -= 46; put(wh, 58, 40) }
-  T(tx("دليل البلوك · المرحلة الأولى", "Block guide · Phase 1"), S0, 176, 26, 600, "#FEA470");
-  T(tx(`بلوك ${b}`, `Block ${b}`), S0, 280, 112, 700, "#EBEFF6");
-  const uses = [...new Set(pl.map(u => u.ty))];
-  { let xx = S0; uses.forEach(ty => { const lab = USE[ty][ar ? 1 : 0]; c.font = `600 26px ${font}`; const w = c.measureText(lab).width + 54; const X0 = ar ? xx - w : xx; RR(X0, 300, w, 44, 22, "rgba(255,255,255,.08)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 24 : X0 + 24, 322, 8, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 42 : X0 + 42, 331, 26, 600, "#EBEFF6", al); xx = ar ? xx - w - 12 : xx + w + 12 }) }
-  /* stats */
-  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
   const f0 = v => fmt(v, Number.isInteger(v) || v >= 1000 ? 0 : 2);
-  const KF = [[String(pl.length), tx("قطعة", "plots")], [String(av), tx("متاحة", "available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("قطع زاوية", "corner plots")]];
-  if (el) KF.push([String(el), tx("محطة كهرباء", "with station")]);
-  { const n = KF.length, g = 14, w = (Wc - 2 * M - g * (n - 1)) / n, y = 404; KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w - i * g : M + i * (w + g); RR(X0, y, w, 112, 18, "#ffffff"); c.fillStyle = "#FEA470"; c.fillRect(ar ? X0 + w - 6 : X0, y + 18, 6, 76); let s = 40; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 34 && s > 22) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, y + 62, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, y + 96, 21, 500, "#5b6f80", "center") }) }
-  /* plan */
-  const py = 540, ph = 560; blockDraw(c, b, M, py, Wc - 2 * M, ph, font, { area: true, maxFs: 40 });
-  /* plot table */
-  const ty0 = py + ph + 34; T(tx("قطع البلوك", "Plots in this block"), S0, ty0, 26, 700, "#0B1F2F");
-  const rows = pl.length, cols = rows > 14 ? 2 : 1, per = Math.ceil(rows / cols), avail = Hc - 150 - (ty0 + 22), rh = Math.min(42, avail / per), cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(13, Math.min(21, rh * .5));
-  pl.forEach((u, i) => { const col = Math.floor(i / per), row = i % per, X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), y = ty0 + 22 + row * rh;
-    if (row % 2 === 0) RR(X0, y, cw, rh - 2, 8, "#ffffff");
-    const d = (u.x && u.x.d) || []; const pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
-    c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), y + rh * .66, fs * 1.05, 700, "#0B1F2F", A2);
-    T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.42), y + rh * .66, fs * .95, 500, "#2b3f50", A2); c.restore();
-    T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), y + rh * .66, fs, 600, "#0B1F2F", A2);
-    T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.63), y + rh * .66, fs * .92, 500, "#2b3f50", A2);
-    let fx = ar ? X0 + 18 : X0 + cw - 18; const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .5, Math.min(9, rh * .22), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? 24 : -24 };
-    if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") });
-  /* legend + footer */
-  { const ly = Hc - 140; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly, 9, 0, 7); c.fillStyle = "#FEA470"; c.fill(); T(tx("قطعة زاوية", "Corner plot"), ar ? Wc - M - 26 : M + 26, ly + 7, 19, 500, "#2b3f50");
-    c.beginPath(); c.arc(ar ? Wc - M - 189 : M + 189, ly, 9, 0, 7); c.fillStyle = "#FFC94A"; c.fill(); T(tx("محطة كهرباء على الحد", "Electricity station on edge"), ar ? Wc - M - 206 : M + 206, ly + 7, 19, 500, "#2b3f50");
-    T(tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · metres"), E0, ly + 7, 17, 500, "#7d8f9e", alO) }
-  const fy = Hc - 104; c.fillStyle = "#0E1F2F"; c.fillRect(0, fy, Wc, 104);
-  { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 28px ${font}`; const w = c.measureText(t1).width + 52; RR(ar ? Wc - M - w : M, fy + 24, w, 56, 28, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 62, 28, 700, "#0B1F2F", "center") }
-  { const lk_ = (link || "").replace(/^https?:\/\//, ""); T(tx("افتح البلوك على المخطط التفاعلي", "Open this block on the interactive masterplan"), E0, fy + 44, 19, 600, "#9fd0e0", alO); c.save(); c.direction = "ltr"; c.font = `600 18px ${font}`; c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 74); c.restore() }
-  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر والمسوق الحصري: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer & exclusive marketer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 10, 14, 500, "#6f8ea3", "center");
+  /* header band: logos, then a calm title block */
+  const HB = 300; c.fillStyle = "#0E1F2F"; c.fillRect(0, 0, Wc, HB);
+  if (fz) { const h = 18, w = fz.width / fz.height * h; for (let xx = 0; xx < Wc; xx += w) c.drawImage(fz, xx, HB, w, h) }
+  if (lk) { const h = 62, w = lk.width / lk.height * h; c.drawImage(lk, ar ? Wc - M - w : M, 32, w, h) }
+  { let xx = ar ? M : Wc - M; const put = (im, h, y) => { if (!im) return; const w = im.width / im.height * h; if (ar) { c.drawImage(im, xx, y, w, h); xx += w } else { xx -= w; c.drawImage(im, xx, y, w, h) } };
+    put(mz, 46, 40); if (ar) xx += 40; else xx -= 40; put(wh, 48, 38) }
+  c.fillStyle = "rgba(235,239,246,.14)"; c.fillRect(M, 122, Wc - 2 * M, 1.5);
+  T(tx("دليل البلوك · المرحلة الأولى", "Block guide · Phase 1"), S0, 172, 22, 600, "#FEA470");
+  const tw = T(tx(`بلوك ${b}`, `Block ${b}`), S0, 248, 72, 700, "#EBEFF6");
+  /* uses on the same line as the title, plural wording */
+  { let xx = ar ? S0 - tw - 34 : S0 + tw + 34; [...new Set(pl.map(u => u.ty))].forEach(ty => { const lab = USEP[ty][ar ? 1 : 0]; c.font = `600 22px ${font}`; const w = c.measureText(lab).width + 46; const X0 = ar ? xx - w : xx;
+    RR(X0, 212, w, 40, 20, "rgba(255,255,255,.07)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 20 : X0 + 20, 232, 7, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 36 : X0 + 36, 240, 22, 600, "#EBEFF6"); xx = ar ? xx - w - 10 : xx + w + 10 }) }
+  /* key figures */
+  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("قطع زاوية", "Corner plots")]];
+  if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
+  const ky = HB + 52; { const n = KF.length, g = 12, w = (Wc - 2 * M - g * (n - 1)) / n; KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w - i * g : M + i * (w + g); RR(X0, ky, w, 96, 14, "#ffffff"); c.fillStyle = "#FEA470"; c.fillRect(ar ? X0 + w - 5 : X0, ky + 22, 5, 52);
+    let s = 34; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 30 && s > 20) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, ky + 50, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, ky + 80, 19, 500, "#5b6f80", "center") }) }
+  /* table geometry first, so the plan takes the space that is left */
+  const rows = pl.length, cols = rows > 16 ? 2 : 1, per = Math.ceil(rows / cols), rh = cols === 1 ? Math.min(46, Math.max(34, 460 / per)) : Math.min(36, 760 / per);
+  const tableH = 44 + per * rh, FOOT = 104, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
+  const py = top, ph = Math.max(360, Math.min(820, bottomTable - tableH - 70 - py));
+  c.save(); c.shadowColor = "rgba(14,31,47,.18)"; c.shadowBlur = 26; c.shadowOffsetY = 8; RR(M, py, Wc - 2 * M, ph, 18, "#dfe5eb"); c.restore();
+  blockDraw(c, b, M, py, Wc - 2 * M, ph, font, { area: true, maxFs: 46, minFs: 13 });
+  /* plot table with a header row and fixed columns */
+  const t0 = py + ph + 50; T(tx("قطع البلوك", "Plots in this block"), S0, t0, 26, 700, "#0B1F2F");
+  const cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(14, Math.min(21, rh * .48));
+  const COLS = [[.02, tx("القطعة", "Plot")], [.17, tx("المساحة", "Area")], [.40, tx("الأبعاد م", "Dimensions m")], [.64, tx("الواجهة", "Facing")], [.86, tx("ملاحظات", "Notes")]];
+  for (let col = 0; col < cols; col++) { const X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
+    const hy = t0 + 18; c.fillStyle = "#0E1F2F"; RR(X0, hy, cw, 40, 10, "#0E1F2F"); COLS.forEach(([f, l]) => T(l, pos(f), hy + 27, 16, 600, "#EBEFF6", A2));
+    pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rh; if (i % 2 === 0) RR(X0, y, cw, rh - 2, 8, "#ffffff");
+      const d = (u.x && u.x.d) || [], by = y + rh * .64;
+      c.save(); c.direction = "ltr"; T(String(u.n), pos(.02), by, fs * 1.05, 700, "#0B1F2F", A2);
+      T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.40), by, fs * .95, 500, "#2b3f50", A2); c.restore();
+      T(`${f0(u.area)} ${tx("م²", "m²")}`, pos(.17), by, fs, 600, "#0B1F2F", A2);
+      T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.64), by, fs * .92, 500, "#2b3f50", A2);
+      let fx = pos(.86) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rh * .48, Math.min(8, rh * .2), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -22 : 22 };
+      if (u.corner) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
+  /* legend */
+  { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(tx("قطعة زاوية", "Corner plot"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
+    const x2 = ar ? Wc - M - 24 - w1 - 36 : M + 24 + w1 + 36; c.beginPath(); c.arc(x2, ly - 6, 8, 0, 7); c.fillStyle = "#FFC94A"; c.fill(); T(tx("محطة كهرباء على الحد", "Electricity station on edge"), ar ? x2 - 15 : x2 + 15, ly, 18, 500, "#2b3f50");
+    T(tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · metres"), E0, ly, 16, 500, "#7d8f9e", alO) }
+  const fy = Hc - FOOT; c.fillStyle = "#0E1F2F"; c.fillRect(0, fy, Wc, FOOT);
+  { const t1 = tx("للاستفسار  920066268", "Enquiries  920066268"); c.font = `700 26px ${font}`; const w = c.measureText(t1).width + 50; RR(ar ? Wc - M - w : M, fy + 24, w, 54, 27, "#EBEFF6"); T(t1, ar ? Wc - M - w / 2 : M + w / 2, fy + 60, 26, 700, "#0B1F2F", "center") }
+  { const lk_ = (link || "").replace(/^https?:\/\//, ""); T(tx("افتح البلوك على المخطط التفاعلي", "Open this block on the interactive masterplan"), E0, fy + 44, 18, 600, "#9fd0e0", alO); c.save(); c.direction = "ltr"; c.font = `600 17px ${font}`; c.fillStyle = "#EBEFF6"; c.textAlign = ar ? "left" : "right"; c.fillText(lk_, E0, fy + 72); c.restore() }
+  T(tx("ترخيص الإعلان 7201245176 · فال 1200024739 · المطوّر والمسوق الحصري: وهيج العقارية · مدير الصندوق: الملز كابيتال", "Ad licence 7201245176 · FAL 1200024739 · Developer & exclusive marketer: Waheej · Fund manager: Malaz Capital"), Wc / 2, Hc - 10, 13, 500, "#6f8ea3", "center");
   return cv;
 }
 function shareBlock(b) {

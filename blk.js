@@ -111,7 +111,7 @@ async function fillCard(b) {
   const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, cr = L.filter(u => u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
   card.dir = ar ? "rtl" : "ltr";
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
-    <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${V[t][lang]}</span>`).join("")}</div>
+    <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراضٍ سكنية تجارية","Residential-commercial plots"],C:["أراضٍ تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
     <div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
     <div class="bd"><div class="plan"><div class="fzload" style="height:200px"></div></div>
     <div class="kf"><div><b class="num">${L.length}</b><span>${tx("عدد القطع", "Plots")}</span></div><div><b class="num">${av}</b><span>${tx("متاحة", "Available")}</span></div>
