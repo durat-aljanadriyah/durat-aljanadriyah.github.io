@@ -4,7 +4,7 @@
    - plot / block interest signals feed the CRM demand reports */
 (function () {
   "use strict";
-  var CRM = "https://durat-crm.netlify.app";
+  var CRM = "https://durat-crm.pages.dev";
   var sid = (function () { try { var s = localStorage.getItem("duj_sid"); if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("duj_sid", s) } return s } catch (e) { return "" } })();
   var q = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "gclid", "fbclid"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k) });
@@ -47,5 +47,7 @@
   if (/masterplan/.test(location.pathname)) {
     var data = null, tries = 0;
     fetch(CRM + "/api/public/inventory").then(function (r) { return r.json() }).then(function (d) { data = d; (function wait() { if (!apply(data) && tries++ < 60) setTimeout(wait, 500) })() }).catch(function () { });
+    // keep statuses fresh while the page is open: every 60 s, only when the tab is visible
+    setInterval(function () { if (document.hidden) return; fetch(CRM + "/api/public/inventory", { cache: "no-store" }).then(function (r) { return r.json() }).then(function (d) { apply(d) }).catch(function () { }) }, 60000);
   }
 })();
