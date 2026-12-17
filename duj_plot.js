@@ -164,7 +164,7 @@ function insights(u) {
   if (s.areas.length > 5) { const p = pct(s.areas, u.area); if (p >= 60) out.push(["size", tx(`أكبر من ${p}% من ${usePl} في ${ph}`, `Larger than ${p}% of ${usePl} in ${ph}`)]); else if (p <= 25) out.push(["size", tx(`أصغر من ${100 - p}% من ${usePl} في ${ph}`, `Smaller than ${100 - p}% of ${usePl} in ${ph}`)]) }
   const fr = x.d && x.d[0], mf = med(s.fronts); if (fr && mf && fr >= mf * 1.15) out.push(["front", tx(`واجهة ${N0(fr)} م، والوسيط في فئتها ${N0(mf)} م`, `${N0(fr)} m frontage; the median for its type is ${N0(mf)} m`)]);
   const ss = (x.s || []).filter(q => q[0] === "s"), wk = (x.s || []).filter(q => q[0] === "w");
-  if (x.head) out.push(["corner", tx(`رأس بلوك على ${x.head} شوارع`, `Block head on ${x.head} streets`)]);
+  if (x.head) out.push(["corner", window.headL ? window.headL(x, AR()) : tx("رأس بلوك", "Block head")]);
   else if (x.c2) out.push(["corner", tx("قطعة زاوية على شارعين", "Corner plot on two streets")]);
   else if (x.th) out.push(["corner", tx("تطل على شارعين متقابلين (أمامي وخلفي)", "Faces two opposite streets (front and back)")]);
   else if (u.corner) out.push(["corner", tx("قطعة زاوية في البلوك", "Corner position in its block")]);

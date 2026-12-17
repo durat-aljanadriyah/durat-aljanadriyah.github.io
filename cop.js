@@ -105,7 +105,7 @@ function slots(n0){const s={plots:[],bad:[],ty:new Set(),st:new Set(),zn:"",fc:n
  /* facing: direction of the widest street frontage */
  {const d=dirs(n);if(d.length){d.forEach(x=>s.fc.add(x));s.k++}}
  /* frontage layout */
- if(/(?:^| )(?:را[سٔ]|رؤوس|روس) (?:ال)?بلو?ك|(?:^| )(?:علي |ب)?(?:3|ثلاث|ثلاثه) شوارع|block head|three streets|3 streets/.test(n)){s.head=1;s.k++}
+ if(/(?:^| )(?:را[سٔ]|رؤوس|روس) (?:ال)?بلو?ك|(?:^| )(?:علي |ب)?(?:3|ثلاث|ثلاثه) (?:شوارع|جهات|واجهات)|block head|three streets|3 streets|three sides/.test(n)){s.head=1;s.k++}
  if(/شارعين متقابلين|(?:من )?الامام و ?الخلف|امام و ?خلف|من الجهتين|front and back|front and rear|streets front and back|through plot|double fronted|back street/.test(n)){s.land=1;s.k++}
  else if(/(?:^| )(?:علي |ب)?شارعين(?= |$)|(?:^| )(?:two|2) (?:streets|street frontages|frontages)|(?:^| )واجهتين(?= |$)|double frontage/.test(n)){s.park=1;s.k++}
  if(has(n,"ركن|ركنيه|ركنيات|زاويه|زوايا|corner|corners")){s.corner=1;s.k++}
@@ -162,7 +162,7 @@ function sideS(s){const ar=L==="ar",nm=s[4]&&RN[s[4]]?RN[s[4]][ar?0:1]:null,w=s[
  const k=s[0]==="w"?tr("ممر مشاة","walkway"):tr("شارع","street");
  return w?tr(`${k} عرضه ${w} م${dir}`,`${aN(w)} ${w} m ${k}${dir}`):tr(`${k}${dir} (العرض ${CONF()})`,`a ${k}${dir} (width ${CONF()})`)}
 function streetsS(u){const x=u.x||{},l=x.s||[];let t=l.length?tr(`تطل على ${l.map(sideS).join("، و")}.`,`It borders ${l.map(sideS).join(", ")}.`):tr(`الشوارع المحيطة بها ${CONF()}.`,`Its surrounding streets are ${CONF()}.`);
- if(u.head)t+=tr(` وهي رأس بلوك على ${u.head} شوارع.`,` It is a block head on ${u.head} streets.`);else if(u.corner&&u.land)t+=tr(" وهي قطعة زاوية، وعلى شارعين متقابلين."," It is a corner plot with streets front and back.");else if(u.corner)t+=tr(" وهي قطعة زاوية."," It is a corner plot.");else if(u.land)t+=tr(" وهي على شارعين متقابلين."," It has streets front and back.");return t}
+ if(u.head)t+=" "+(window.headL?headL(u.x,L==="ar"):tr("رأس بلوك","Block head"))+".";else if(u.corner&&u.land)t+=tr(" وهي قطعة زاوية، وعلى شارعين متقابلين."," It is a corner plot with streets front and back.");else if(u.corner)t+=tr(" وهي قطعة زاوية."," It is a corner plot.");else if(u.land)t+=tr(" وهي على شارعين متقابلين."," It has streets front and back.");return t}
 function dimS(u){const d=(u.x&&u.x.d)||[];return d[0]&&d[1]?tr(`حوالي ${fA(d[0])} × ${fA(d[1])} م (الواجهة × العمق)`,`about ${fA(d[0])} × ${fA(d[1])} m (frontage × depth)`):CONF()}
 function priceS(u){if(!shown(u))return "";const p=u.x&&u.x.ppm;return tr(`، وسعرها ${N(u.price)} ر.س${p?` (${N(p)} ر.س/م²)`:""}`,`, listed at SAR ${N(u.price)}${p?` (SAR ${N(p)}/m²)`:""}`)}
 function plotFacts(u){const x=u.x||{};
