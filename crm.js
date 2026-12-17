@@ -32,16 +32,30 @@
     } catch (e) { }
   };
 
-  /* live statuses */
+  /* live statuses and prices: the CRM decides. Prices appear only when the phase has "show prices" on in the CRM. */
   function apply(d) {
     if (typeof U === "undefined" || !U || !U.length || !d || !d.plots) return false;
-    var changed = 0;
+    var show = !!(d.phases && d.phases.P1 && d.phases.P1.show_prices), changed = 0, priced = 0;
     U.forEach(function (u) {
       var x = d.plots[u.n]; if (!x) return;
       var st = x[0] === "s" ? "s" : x[0] === "a" ? (x[1] ? "r" : "a") : "r";      // frozen plots show as not available
       if (u.st !== st) { u.st = st; changed++ }
+      var pr = show && x[2] > 0 ? x[2] : 0;
+      if ((u.price || 0) !== pr) { u.price = pr; if (u.x) u.x.ppm = pr && u.area ? Math.round(pr / u.area) : 0; changed++ }
+      if (pr) priced++;
     });
-    if (changed) { try { if (typeof layerDirty !== "undefined") layerDirty = 1; applyF() } catch (e) { try { frame() } catch (_) { } } }
+    var on = show && priced > 0;
+    if (on !== (window.ANARA_PRICES !== false)) {
+      window.ANARA_PRICES = on; document.body.classList.toggle("noprice", !on);
+      try { if (typeof POL !== "undefined") POL.price = on } catch (e) { }
+      changed++;
+    }
+    if (changed) {
+      try { var ps = U.filter(function (u) { return u.price }).map(function (u) { return u.price });
+        if (ps.length && typeof LIM !== "undefined" && typeof F !== "undefined") { var wasAll = !LIM.pr || (F.pr[0] === LIM.pr[0] && F.pr[1] === LIM.pr[1]); LIM.pr = [Math.floor(Math.min.apply(null, ps) / 1e4) * 1e4, Math.ceil(Math.max.apply(null, ps) / 1e4) * 1e4]; if (wasAll) F.pr = LIM.pr.slice() } } catch (e) { }
+      try { if (typeof layerDirty !== "undefined") layerDirty = 1; applyF() } catch (e) { try { frame() } catch (_) { } }
+      try { if (typeof sel !== "undefined" && sel && byN[sel]) cardFill(byN[sel]) } catch (e) { }
+    }
     return true;
   }
   if (/masterplan/.test(location.pathname)) {

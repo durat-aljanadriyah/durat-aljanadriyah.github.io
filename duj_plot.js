@@ -215,7 +215,7 @@ async function sheet(u, link) {
   T(USE[u.ty][ar ? 1 : 0], S0, HY + HH - 38, 40, 500, "#dbe4ea");
   { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 104;
     pills.forEach((p, i) => { c.font = `600 26px ${font}`; const w = c.measureText(p).width + (i ? 44 : 70); const X = ar ? px : px - w; RR(X, py - 40, w, 58, 29, i ? "rgba(11,31,47,.7)" : "rgba(111,207,151,.18)", "rgba(255,255,255,.22)"); if (!i) { c.beginPath(); c.arc(ar ? X + w - 30 : X + 30, py - 11, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill() } T(p, X + w / 2 + (i ? 0 : (ar ? -12 : 12)), py - 2, 26, 600, "#EBEFF6", "center"); px = ar ? px + w + 12 : px - w - 12 });
-    T(tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, 30, 600, "#cfe6f3", alO) }
+    T(window.ANARA_PRICES !== false && u.price > 0 && u.st !== "s" ? `${fmt(u.price)} ${tx("ر.س", "SAR")}` : tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, 30, 600, "#cfe6f3", alO) }
   /* plan */
   const EL = x.el && x.el.length ? x.el[0] : null;
   const py = HY + HH + 26, ph = EL ? 470 : 520, pw = Wc - 2 * M, Hp = Math.round(476 * ph / pw), ps = prims(u.n, u, 476, Hp);
