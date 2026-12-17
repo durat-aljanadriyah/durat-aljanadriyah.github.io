@@ -105,6 +105,7 @@ function slots(n0){const s={plots:[],bad:[],ty:new Set(),st:new Set(),zn:"",fc:n
  /* facing: direction of the widest street frontage */
  {const d=dirs(n);if(d.length){d.forEach(x=>s.fc.add(x));s.k++}}
  /* frontage layout */
+ if(/(?:^| )(?:را[سٔ]|رؤوس|روس) (?:ال)?بلو?ك|(?:^| )(?:علي |ب)?(?:3|ثلاث|ثلاثه) شوارع|block head|three streets|3 streets/.test(n)){s.head=1;s.k++}
  if(/شارعين متقابلين|(?:من )?الامام و ?الخلف|امام و ?خلف|من الجهتين|front and back|front and rear|streets front and back|through plot|double fronted|back street/.test(n)){s.land=1;s.k++}
  else if(/(?:^| )(?:علي |ب)?شارعين(?= |$)|(?:^| )(?:two|2) (?:streets|street frontages|frontages)|(?:^| )واجهتين(?= |$)|double frontage/.test(n)){s.park=1;s.k++}
  if(has(n,"ركن|ركنيه|ركنيات|زاويه|زوايا|corner|corners")){s.corner=1;s.k++}
@@ -161,7 +162,7 @@ function sideS(s){const ar=L==="ar",nm=s[4]&&RN[s[4]]?RN[s[4]][ar?0:1]:null,w=s[
  const k=s[0]==="w"?tr("ممر مشاة","walkway"):tr("شارع","street");
  return w?tr(`${k} عرضه ${w} م${dir}`,`${aN(w)} ${w} m ${k}${dir}`):tr(`${k}${dir} (العرض ${CONF()})`,`a ${k}${dir} (width ${CONF()})`)}
 function streetsS(u){const x=u.x||{},l=x.s||[];let t=l.length?tr(`تطل على ${l.map(sideS).join("، و")}.`,`It borders ${l.map(sideS).join(", ")}.`):tr(`الشوارع المحيطة بها ${CONF()}.`,`Its surrounding streets are ${CONF()}.`);
- if(u.corner&&u.land)t+=tr(" وهي قطعة زاوية، وعلى شارعين متقابلين."," It is a corner plot with streets front and back.");else if(u.corner)t+=tr(" وهي قطعة زاوية."," It is a corner plot.");else if(u.land)t+=tr(" وهي على شارعين متقابلين."," It has streets front and back.");return t}
+ if(u.head)t+=tr(` وهي رأس بلوك على ${u.head} شوارع.`,` It is a block head on ${u.head} streets.`);else if(u.corner&&u.land)t+=tr(" وهي قطعة زاوية، وعلى شارعين متقابلين."," It is a corner plot with streets front and back.");else if(u.corner)t+=tr(" وهي قطعة زاوية."," It is a corner plot.");else if(u.land)t+=tr(" وهي على شارعين متقابلين."," It has streets front and back.");return t}
 function dimS(u){const d=(u.x&&u.x.d)||[];return d[0]&&d[1]?tr(`حوالي ${fA(d[0])} × ${fA(d[1])} م (الواجهة × العمق)`,`about ${fA(d[0])} × ${fA(d[1])} m (frontage × depth)`):CONF()}
 function priceS(u){if(!shown(u))return "";const p=u.x&&u.x.ppm;return tr(`، وسعرها ${N(u.price)} ر.س${p?` (${N(p)} ر.س/م²)`:""}`,`, listed at SAR ${N(u.price)}${p?` (SAR ${N(p)}/m²)`:""}`)}
 function plotFacts(u){const x=u.x||{};
@@ -190,14 +191,14 @@ function fDesc(){const p=[];const ar=L==="ar";
  if(F.xw)p.push(F.xw[0]===F.xw[1]?tr(`على شارع ${F.xw[0]} م`,`on a ${F.xw[0]} m street`):tr(`الشارع الرئيسي ${F.xw[0]} م أو أعرض`,`main street ${F.xw[0]} m or wider`));
  if(F.rd)p.push(tr("على "+RN[F.rd][0],"on "+RN[F.rd][1]));
  if(F.nr.size)p.push(tr("خلال 300 م بخط مستقيم من ","within 300 m (straight line) of ")+[...F.nr].map(amThe).join(ar?" و":" and "));
- if(F.corner)p.push(tr("قطع زاوية","corner plots"));if(F.land)p.push(tr("على شارعين متقابلين","streets front and back"));if(F.park)p.push(tr("زاوية على شارعين","corner on two streets"));
+ if(F.corner)p.push(tr("قطع زاوية","corner plots"));if(F.land)p.push(tr("على شارعين متقابلين","streets front and back"));if(F.park)p.push(tr("زاوية على شارعين","corner on two streets"));if(F.head)p.push(tr("رأس بلوك","block heads"));
  return p.join(ar?"، ":", ")||tr("كل القطع","all plots")}
-function fReset(){F.st=new Set(["a","r","s"]);F.ty=new Set(["V","M","C","X"]);F.zn="";F.pr=[...LIM.pr];F.ar=[...LIM.ar];F.fc=new Set();F.sw=new Set();F.nr=new Set();F.corner=0;F.land=0;F.park=0;F.rd="";F.xw=null;F.blk=0}
+function fReset(){F.st=new Set(["a","r","s"]);F.ty=new Set(["V","M","C","X"]);F.zn="";F.pr=[...LIM.pr];F.ar=[...LIM.ar];F.fc=new Set();F.sw=new Set();F.nr=new Set();F.corner=0;F.land=0;F.park=0;F.head=0;F.rd="";F.xw=null;F.blk=0}
 function fApply(){try{vbDraw()}catch(e){}try{barDraw()}catch(e){}try{chips()}catch(e){}try{ranges()}catch(e){}applyF()}
 function fSet(s){if(fSet._m&&s.nr.size){s=Object.assign({},s,{nr:new Set([...F.nr,...s.nr])})}if(s.ty.size)F.ty=new Set(s.ty);if(s.st.size)F.st=new Set(s.st);if(s.zn)F.zn=s.zn;if(s.fc.size)F.fc=new Set(s.fc);
  if(s.pr)F.pr=[Math.max(LIM.pr[0],s.pr[0]==null?LIM.pr[0]:s.pr[0]===s.pr[1]?LIM.pr[0]:s.pr[0]),Math.min(LIM.pr[1],s.pr[1]==null?LIM.pr[1]:s.pr[1])];
  if(s.ar)F.ar=[Math.max(LIM.ar[0],s.ar[0]==null?LIM.ar[0]:s.ar[0]),Math.min(LIM.ar[1],s.ar[1]==null?LIM.ar[1]:s.ar[1])];
- if(s.sw.size){F.sw=new Set(s.sw);F.xw=null}if(s.xw){F.xw=s.xw;F.sw=new Set()}if(s.nr.size)F.nr=new Set(s.nr);if(s.corner)F.corner=1;if(s.land)F.land=1;if(s.park)F.park=1;if(s.rd)F.rd=s.rd;if(s.blk)F.blk=s.blk}
+ if(s.sw.size){F.sw=new Set(s.sw);F.xw=null}if(s.xw){F.xw=s.xw;F.sw=new Set()}if(s.nr.size)F.nr=new Set(s.nr);if(s.corner)F.corner=1;if(s.land)F.land=1;if(s.park)F.park=1;if(s.head)F.head=1;if(s.rd)F.rd=s.rd;if(s.blk)F.blk=s.blk}
 /* the copilot's extra conditions (named road, exact street width, block) sit on top of the engine's match() */
 const xMatch=u=>(!F.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===F.rd))&&(!F.xw||(u.front>=F.xw[0]&&u.front<=F.xw[1]))&&(!F.blk||(u.x&&u.x.b)===F.blk);
 const onList=()=>U.filter(u=>u.on);
@@ -207,7 +208,7 @@ function bestView(l){const c={};l.forEach(u=>{if(u&&u.v)c[u.v]=(c[u.v]||0)+1});r
 function inView(l,f){const v=bestView(l);if(v&&v!==VW&&l.filter(inV).length<l.length*.5){Promise.resolve(setView(v)).then(()=>setTimeout(f,80)).catch(()=>f())}else f()}
 function fitOn(){MA=1;const l=onList();if(!l.length||l.length>=U.length){try{fitSite(900)}catch(e){}return}
  inView(l,()=>{const m=onList().filter(inV);if(m.length)go(fitBox(bbox(m),.86),1100);else fitSite(900)})}
-function matchS(u,s){return u.st==="a"&&(!s.ty.size||s.ty.has(u.ty))&&(!s.zn||u.z===s.zn)&&(!s.fc.size||s.fc.has(u.face))&&(!s.corner||u.corner)&&(!s.land||u.land)&&(!s.park||u.park>=2)&&(!s.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===s.rd))&&(!s.blk||(u.x&&u.x.b)===s.blk)&&(!s.ar||((s.ar[0]==null||u.area>=s.ar[0])&&(s.ar[1]==null||u.area<=s.ar[1])))&&(!s.sw.size||s.sw.has(swK(u.front)))&&(!s.xw||(u.front>=s.xw[0]&&u.front<=s.xw[1]))}
+function matchS(u,s){return u.st==="a"&&(!s.ty.size||s.ty.has(u.ty))&&(!s.zn||u.z===s.zn)&&(!s.fc.size||s.fc.has(u.face))&&(!s.corner||u.corner)&&(!s.land||u.land)&&(!s.park||u.park>=2)&&(!s.head||u.head>=3)&&(!s.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===s.rd))&&(!s.blk||(u.x&&u.x.b)===s.blk)&&(!s.ar||((s.ar[0]==null||u.area>=s.ar[0])&&(s.ar[1]==null||u.area<=s.ar[1])))&&(!s.sw.size||s.sw.has(swK(u.front)))&&(!s.xw||(u.front>=s.xw[0]&&u.front<=s.xw[1]))}
 
 /* ---------- reply object ---------- */
 const R=()=>({t:[],cards:[],chips:[],run:[]});
