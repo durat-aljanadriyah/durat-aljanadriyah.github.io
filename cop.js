@@ -198,7 +198,7 @@ function fApply(){try{vbDraw()}catch(e){}try{barDraw()}catch(e){}try{chips()}cat
 function fSet(s){if(fSet._m&&s.nr.size){s=Object.assign({},s,{nr:new Set([...F.nr,...s.nr])})}if(s.ty.size)F.ty=new Set(s.ty);if(s.st.size)F.st=new Set(s.st);if(s.zn)F.zn=s.zn;if(s.fc.size)F.fc=new Set(s.fc);
  if(s.pr)F.pr=[Math.max(LIM.pr[0],s.pr[0]==null?LIM.pr[0]:s.pr[0]===s.pr[1]?LIM.pr[0]:s.pr[0]),Math.min(LIM.pr[1],s.pr[1]==null?LIM.pr[1]:s.pr[1])];
  if(s.ar)F.ar=[Math.max(LIM.ar[0],s.ar[0]==null?LIM.ar[0]:s.ar[0]),Math.min(LIM.ar[1],s.ar[1]==null?LIM.ar[1]:s.ar[1])];
- if(s.sw.size){F.sw=new Set(s.sw);F.xw=null}if(s.xw){F.xw=s.xw;F.sw=new Set()}if(s.nr.size)F.nr=new Set(s.nr);if(s.corner)F.corner=1;if(s.land)F.land=1;if(s.park)F.park=1;if(s.head)F.head=1;if(s.rd)F.rd=s.rd;if(s.blk)F.blk=s.blk}
+ if(s.sw.size){F.sw=new Set(s.sw);F.xw=null}if(s.xw){F.xw=s.xw;F.sw=new Set()}if(s.nr.size)F.nr=new Set(s.nr);if(s.corner)F.corner=1;if(s.land)F.land=1;if(s.park)F.head=1;if(s.head)F.head=1;if(s.rd)F.rd=s.rd;if(s.blk)F.blk=s.blk}
 /* the copilot's extra conditions (named road, exact street width, block) sit on top of the engine's match() */
 const xMatch=u=>(!F.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===F.rd))&&(!F.xw||(u.front>=F.xw[0]&&u.front<=F.xw[1]))&&(!F.blk||(u.x&&u.x.b)===F.blk);
 const onList=()=>U.filter(u=>u.on);
@@ -208,7 +208,7 @@ function bestView(l){const c={};l.forEach(u=>{if(u&&u.v)c[u.v]=(c[u.v]||0)+1});r
 function inView(l,f){const v=bestView(l);if(v&&v!==VW&&l.filter(inV).length<l.length*.5){Promise.resolve(setView(v)).then(()=>setTimeout(f,80)).catch(()=>f())}else f()}
 function fitOn(){MA=1;const l=onList();if(!l.length||l.length>=U.length){try{fitSite(900)}catch(e){}return}
  inView(l,()=>{const m=onList().filter(inV);if(m.length)go(fitBox(bbox(m),.86),1100);else fitSite(900)})}
-function matchS(u,s){return u.st==="a"&&(!s.ty.size||s.ty.has(u.ty))&&(!s.zn||u.z===s.zn)&&(!s.fc.size||s.fc.has(u.face))&&(!s.corner||u.corner)&&(!s.land||u.land)&&(!s.park||u.park>=2)&&(!s.head||u.head>=3)&&(!s.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===s.rd))&&(!s.blk||(u.x&&u.x.b)===s.blk)&&(!s.ar||((s.ar[0]==null||u.area>=s.ar[0])&&(s.ar[1]==null||u.area<=s.ar[1])))&&(!s.sw.size||s.sw.has(swK(u.front)))&&(!s.xw||(u.front>=s.xw[0]&&u.front<=s.xw[1]))}
+function matchS(u,s){return u.st==="a"&&(!s.ty.size||s.ty.has(u.ty))&&(!s.zn||u.z===s.zn)&&(!s.fc.size||s.fc.has(u.face))&&(!s.corner||u.corner)&&(!s.land||u.land)&&(!s.park||u.park>=2||u.head>=2)&&(!s.head||u.head>=2)&&(!s.rd||((u.x&&u.x.s)||[]).some(q=>q[4]===s.rd))&&(!s.blk||(u.x&&u.x.b)===s.blk)&&(!s.ar||((s.ar[0]==null||u.area>=s.ar[0])&&(s.ar[1]==null||u.area<=s.ar[1])))&&(!s.sw.size||s.sw.has(swK(u.front)))&&(!s.xw||(u.front>=s.xw[0]&&u.front<=s.xw[1]))}
 
 /* ---------- reply object ---------- */
 const R=()=>({t:[],cards:[],chips:[],run:[]});
