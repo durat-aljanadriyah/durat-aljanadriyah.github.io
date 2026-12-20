@@ -13,10 +13,18 @@
   var seen = {};
   function ev(kind, plot, block) { var k = kind + ":" + (plot || "") + ":" + (block || ""); if (seen[k]) return; seen[k] = 1; post("event", { kind: kind, plot: plot || null, block: block || null, sid: sid }) }
 
+  /* journey: every meaningful action, batched (pages, location points, zones, filters, search, plots, assistant questions…) */
+  var page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index", jq = [], jt = null;
+  function jflush() { if (!jq.length) return; var items = jq.splice(0, 40); post("journey", { sid: sid, page: page, items: items }); jt = null }
+  function jpush(name, data) { jq.push({ name: name, data: data || {}, page: page }); if (jq.length >= 20) jflush(); else if (!jt) jt = setTimeout(jflush, 4000) }
+  addEventListener("pagehide", jflush); document.addEventListener("visibilitychange", function () { if (document.hidden) jflush() });
+  jpush("page_view", Object.assign({ page: page, lang: document.documentElement.lang || "", ref: (document.referrer && new URL(document.referrer).host !== location.host) ? new URL(document.referrer).host : "" }, utm));
+
   /* listen to the site's own analytics calls */
   var orig = window.track;
   window.track = function (name, p) {
     try { if (orig) orig.apply(this, arguments) } catch (e) { }
+    try { jpush(String(name), p) } catch (e) { }
     try {
       p = p || {};
       if (name === "villa_view") ev("plot_view", p.plot);
