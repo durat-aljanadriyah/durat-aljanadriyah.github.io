@@ -9,7 +9,8 @@
   var q = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "gclid", "fbclid"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k) });
   try { if (Object.keys(utm).length) sessionStorage.setItem("duj_utm", JSON.stringify(utm)); else utm = JSON.parse(sessionStorage.getItem("duj_utm") || "{}") } catch (e) { }
-  function post(path, body) { try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
+  var EMB = window.parent !== window && /durat-crm/.test(document.referrer || "");   // shown inside the CRM: staff, not a visitor
+  function post(path, body) { if (EMB && path !== "lead") return; try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
   var seen = {};
   function ev(kind, plot, block) { var k = kind + ":" + (plot || "") + ":" + (block || ""); if (seen[k]) return; seen[k] = 1; post("event", { kind: kind, plot: plot || null, block: block || null, sid: sid }) }
 
@@ -24,6 +25,7 @@
   var orig = window.track;
   window.track = function (name, p) {
     try { if (orig) orig.apply(this, arguments) } catch (e) { }
+    try { if (EMB && name === "villa_view" && p && p.plot) parent.postMessage({ type: "duj-plot", n: +p.plot }, CRM) } catch (e) { }
     try { jpush(String(name), p) } catch (e) { }
     try {
       p = p || {};
