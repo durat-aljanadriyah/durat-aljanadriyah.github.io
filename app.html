@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Durat Al Janadriyah · درّة الجنادرية</title>
+<title>Durat Al Janadriyah · درة الجنادرية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -460,7 +460,7 @@ const T={
   nav:{home:['Home','الرئيسية'],location:['Location','الموقع'],masterplan:['Masterplan','المخطط'],gallery:['Gallery','المعرض'],invest:['Invest','استثمر']},
   available:['Available','متاحة'],reserved:['Reserved','محجوزة'],sold:['Sold','مباعة'],
   talk:['Talk to sales','تحدث مع المبيعات'],explore:['Explore the masterplan','استكشف المخطط'],
-  register:['Register interest','سجّل اهتمامك'],reserve:['Reserve plot','احجز القطعة'],
+  register:['Register interest','سجل اهتمامك'],reserve:['Reserve plot','احجز القطعة'],
   save:['Save','حفظ'],compare:['Compare','قارن'],share:['Share','مشاركة'],onreq:['Price on request','السعر عند الطلب']
 };
 const st=(s)=> s==='a'?T.available:s==='r'?T.reserved:T.sold;
@@ -532,7 +532,7 @@ function chrome(){
   const steps=[['home',tx('Home','الرئيسية')],['location',tx('Location','الموقع')],['masterplan',tx('Masterplan','المخطط')]];
   const nav=$('#nav'); nav.className='tbar plain';
   nav.innerHTML=`
-    <div class="tb-logo" onclick="go('home')">${logoEmb(30)}<div><div class="nm">${tx('Durat Al Janadriyah','درّة الجنادرية')}</div><div class="by">${tx('By Waheej Real Estate','بتطوير وحيج العقارية')}</div></div></div>
+    <div class="tb-logo" onclick="go('home')">${logoEmb(30)}<div><div class="nm">${tx('Durat Al Janadriyah','درة الجنادرية')}</div><div class="by">${tx('By Waheej Real Estate','بتطوير وحيج العقارية')}</div></div></div>
     <div class="tb-sp"></div>
     <div class="steps">${steps.map((s,i)=>`${i?'<span class="sep"></span>':''}<div class="st ${CURVIEW===s[0]?'on':''}" onclick="go('${s[0]}')"><span class="n">${i+1}</span>${s[1]}</div>`).join('')}</div>
     <div class="tb-sp"></div>
@@ -556,7 +556,7 @@ RENDER.home=(el)=>{
     <div class="bg"><img src="assets/aerial.jpg" alt=""></div>
     <div class="in">
       <h1 class="disp">${tx('Where life comes together.','هنا، تجتمع تفاصيل الحياة.')}</h1>
-      <p class="sub">${tx('Durat Al Janadriyah by Waheej — an integrated land community on Khurais and Dammam roads, East Riyadh. Choose your plot on an interactive plan, protected by escrow.','درّة الجنادرية — مجتمع أراضٍ متكامل على طريقي خريص والدمام شرق الرياض. اختر قطعتك على مخطط تفاعلي بحماية حساب الضمان.')}</p>
+      <p class="sub">${tx('Durat Al Janadriyah by Waheej — an integrated land community on Khurais and Dammam roads, East Riyadh. Choose your plot on an interactive plan, protected by escrow.','درة الجنادرية — مجتمع أراض متكامل على طريقي خريص والدمام شرق الرياض. اختر قطعتك على مخطط تفاعلي بحماية حساب الضمان.')}</p>
       <div class="exp-cards">
         <div class="exp-card" onclick="go('location')"><span class="ec-ic">${icon('pin',24)}</span><div class="ec-t">${tx('Explore the location','استكشف الموقع')}</div></div>
         <div class="exp-card hi" onclick="go('masterplan')"><span class="ec-ic">${icon('layers',24,'#0A1824')}</span><div class="ec-t">${tx('Explore the masterplan','استكشف المخطط')}</div></div>
@@ -571,8 +571,8 @@ RENDER.home=(el)=>{
 
   <div class="sec"><div class="wrap">
     <div class="kick">${tx('THE MASTERPLAN AT A GLANCE','المخطط بالأرقام')}</div>
-    <h2 class="h2">${tx('An integrated land masterplan','مخطط أراضٍ متكامل')}</h2>
-    <p class="lead">${tx('One documented deed of 1.5 million m² in East Riyadh — planned across four land uses with dedicated mosques, parks, schools and healthcare.','صك واحد موثّق بمساحة ١٫٥ مليون م² في شرق الرياض — مخطط على أربعة استخدامات مع مساجد وحدائق ومدارس ورعاية صحية.')}</p>
+    <h2 class="h2">${tx('An integrated land masterplan','مخطط أراض متكامل')}</h2>
+    <p class="lead">${tx('One documented deed of 1.5 million m² in East Riyadh — planned across four land uses with dedicated mosques, parks, schools and healthcare.','صك واحد موثق بمساحة ١٫٥ مليون م² في شرق الرياض — مخطط على أربعة استخدامات مع مساجد وحدائق ومدارس ورعاية صحية.')}</p>
     <div class="grid g4" style="margin-top:26px">
       ${[[fmt(OFFICIAL.totalArea)+' m²',tx('Total planned area','إجمالي المساحة المخططة')],
          [fmt(OFFICIAL.plots),tx('Saleable plots','قطعة قابلة للبيع')],
@@ -595,7 +595,7 @@ RENDER.home=(el)=>{
     <h2 class="h2">${tx('Residential and commercial land choices','خيارات الأراضي السكنية والتجارية')}</h2>
     <div class="grid g3" style="margin-top:24px">
       ${[['assets/aerial2.jpg',tx('Residential Villas','فيلات سكنية'),OFFICIAL.villas,tx('Private homes across varied locations and dimensions.','منازل خاصة بمواقع وأبعاد متنوعة.')],
-         ['assets/aerial3.jpg',tx('Residential Buildings','مبانٍ سكنية'),OFFICIAL.apts,tx('Larger developments connected to roads and services.','تطويرات أكبر متصلة بالطرق والخدمات.')],
+         ['assets/aerial3.jpg',tx('Residential Buildings','مبان سكنية'),OFFICIAL.apts,tx('Larger developments connected to roads and services.','تطويرات أكبر متصلة بالطرق والخدمات.')],
          ['assets/location.jpg',tx('Commercial','تجاري'),OFFICIAL.com,tx('Retail and services within a growing district.','تجزئة وخدمات في حي ينمو.')]].map(c=>`
         <div class="card tile"><img src="${c[0]}" alt=""><div class="cap"><div style="font-family:var(--fs);font-weight:800;font-size:17px">${c[1]}</div>
           <div style="color:var(--accent2);font-size:13px;font-weight:700;margin:4px 0 8px">${fmt(c[2].n)} ${tx('plots','قطعة')} · ${fmt(c[2].a)} m²</div>
@@ -615,16 +615,16 @@ RENDER.home=(el)=>{
 
   <div class="sec alt"><div class="wrap" style="text-align:center">
     <div class="kick">${tx('BEGIN WITH LAND THAT HOLDS YOUR VISION','ابدأ بأرض تحمل رؤيتك')}</div>
-    <h2 class="h2">${tx('Start your next step at Durrat Al Janadriyah','ابدأ خطوتك التالية في درّة الجنادرية')}</h2>
+    <h2 class="h2">${tx('Start your next step at Durrat Al Janadriyah','ابدأ خطوتك التالية في درة الجنادرية')}</h2>
     <div style="display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap">
       <button class="btn btn-pri btn-lg" onclick="go('masterplan')">${tx('Explore available plots','استكشف القطع المتاحة')}</button>
-      <button class="btn btn-ghost btn-lg" onclick="window.open(waLink('${tx('Hi, I would like to register my interest in Durrat Al Janadriyah.','مرحباً، أرغب بتسجيل اهتمامي في درّة الجنادرية.')}'))">${tx('Register your interest','سجّل اهتمامك')}</button>
+      <button class="btn btn-ghost btn-lg" onclick="window.open(waLink('${tx('Hi, I would like to register my interest in Durrat Al Janadriyah.','مرحبا، أرغب بتسجيل اهتمامي في درة الجنادرية.')}'))">${tx('Register your interest','سجل اهتمامك')}</button>
     </div>
     <div class="footer" style="margin-top:46px">
       <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><span>${tx('Developed by','بتطوير')}</span><img src="assets/waheej.svg" alt="Waheej" style="height:38px;width:auto;filter:brightness(0) invert(1);opacity:.85"></div>
       <div style="margin-top:6px">${tx('Established','تأسست')} ${OFFICIAL.developer.est} · ${OFFICIAL.developer.years} ${tx('years of experience','سنة من الخبرة')}</div>
-      <div style="margin-top:10px">© 2026 ${tx('Durat Al Janadriyah','درّة الجنادرية')} · ${tx('Platform by YOVI Studios','المنصة من يوفي ستوديوز')}</div>
-      <div class="xs" style="margin-top:8px;max-width:680px;margin-inline:auto">${tx('All plans, prices and plot statuses are for guidance and may be updated without notice; nothing here is a binding offer. Prices shown on request. Distances are straight-line unless labelled as drive time.','جميع المخططات والأسعار وحالات القطع استرشادية وقد تُحدّث دون إشعار؛ لا شيء هنا يمثل عرضاً ملزماً. الأسعار عند الطلب. المسافات بالخط المستقيم ما لم تُذكر كزمن قيادة.')}</div>
+      <div style="margin-top:10px">© 2026 ${tx('Durat Al Janadriyah','درة الجنادرية')} · ${tx('Platform by YOVI Studios','المنصة من يوفي ستوديوز')}</div>
+      <div class="xs" style="margin-top:8px;max-width:680px;margin-inline:auto">${tx('All plans, prices and plot statuses are for guidance and may be updated without notice; nothing here is a binding offer. Prices shown on request. Distances are straight-line unless labelled as drive time.','جميع المخططات والأسعار وحالات القطع استرشادية وقد تحدث دون إشعار؛ لا شيء هنا يمثل عرضا ملزما. الأسعار عند الطلب. المسافات بالخط المستقيم ما لم تذكر كزمن قيادة.')}</div>
     </div>
   </div></div>`;
 };
@@ -673,11 +673,11 @@ function locCat(c){LCAT=c;$$('.catc').forEach(b=>b.classList.toggle('on',b.datas
   if(window.__lmk)window.__lmk.forEach((m,i)=>{const show=c==='all'||LOC[i].cat===c;m.setOpacity(show?1:0.25);});}
 window.locCat=locCat;
 function initLocMap(){
-  if(typeof L==='undefined'){$('#lmap').innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)">${tx('Map needs an internet connection.','الخريطة تحتاج اتصالاً بالإنترنت.')}</div>`;return;}
+  if(typeof L==='undefined'){$('#lmap').innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)">${tx('Map needs an internet connection.','الخريطة تحتاج اتصالا بالإنترنت.')}</div>`;return;}
   if(LMAP){try{LMAP.remove();}catch(e){}LMAP=null;}
   LMAP=L.map('lmap',{zoomControl:false,attributionControl:false}).setView(PROJ,12);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(LMAP);
-  L.marker(PROJ,{icon:L.divIcon({className:'',iconSize:[150,44],iconAnchor:[75,44],html:`<div class="proj-mk">${icon('pin',16,'#0A1824')} ${tx('Durat Al Janadriyah','درّة الجنادرية')}</div>`})}).addTo(LMAP);
+  L.marker(PROJ,{icon:L.divIcon({className:'',iconSize:[150,44],iconAnchor:[75,44],html:`<div class="proj-mk">${icon('pin',16,'#0A1824')} ${tx('Durat Al Janadriyah','درة الجنادرية')}</div>`})}).addTo(LMAP);
   window.__lmk=LOC.map((p,i)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:`<div class="poi-mk">${p.min}'</div>`})}).addTo(LMAP);m.on('click',()=>selPlace(i));return m;});
   locFit();setTimeout(()=>LMAP&&LMAP.invalidateSize(),200);
 }
@@ -701,8 +701,8 @@ const GAL=[['aerial1',tx('Community aerial — sunset','منظر جوي — ال
   ['aerial3',tx('Integrated masterplan','المخطط المتكامل')]];
 RENDER.gallery=(el)=>{
   el.innerHTML=`<div class="sec"><div class="wrap"><div class="kick">${tx('GALLERY','المعرض')}</div>
-    <h2 class="h2">${tx('Where the future takes shape','حيث يتشكّل المستقبل')}</h2>
-    <p class="lead">${tx('Life at Durat Al Janadriyah — mosques, parks, promenades and lakeside homes across the community.','الحياة في درّة الجنادرية — مساجد وحدائق وممشى ومنازل على البحيرة.')}</p>
+    <h2 class="h2">${tx('Where the future takes shape','حيث يتشكل المستقبل')}</h2>
+    <p class="lead">${tx('Life at Durat Al Janadriyah — mosques, parks, promenades and lakeside homes across the community.','الحياة في درة الجنادرية — مساجد وحدائق وممشى ومنازل على البحيرة.')}</p>
     <div class="gal" style="margin-top:24px">${GAL.map((g,i)=>`<figure class="gal-item ${i===0?'wide':''}" onclick="lightbox('${g[0]}','${g[1].replace(/'/g,'')}')"><img src="assets/${g[0]}.jpg" loading="lazy" alt=""><figcaption>${g[1]}</figcaption></figure>`).join('')}</div>
   </div></div>`;
 };
@@ -711,10 +711,10 @@ window.lightbox=lightbox;
 RENDER.invest=(el)=>{
   el.innerHTML=`<div class="sec"><div class="wrap"><div class="kick">${tx('INVEST','استثمر')}</div>
     <h2 class="h2">${tx('An opportunity that begins with land','فرصة تبدأ بالأرض')}</h2>
-    <p class="lead">${tx('Buy off-plan the protected way: payments go to a REGA-supervised escrow account, released to the developer only against verified construction milestones.','اشترِ على الخارطة بالطريقة المحمية: تذهب الدفعات لحساب ضمان خاضع لإشراف الهيئة، ويُصرف للمطوّر مقابل مراحل بناء موثّقة.')}</p>
+    <p class="lead">${tx('Buy off-plan the protected way: payments go to a REGA-supervised escrow account, released to the developer only against verified construction milestones.','اشتر على الخارطة بالطريقة المحمية: تذهب الدفعات لحساب ضمان خاضع لإشراف الهيئة، ويصرف للمطور مقابل مراحل بناء موثقة.')}</p>
     <div class="grid g3" style="margin-top:24px">
       ${[['lock',tx('Escrow-protected','بحماية الضمان'),tx('Every riyal held in a supervised escrow account.','كل ريال في حساب ضمان خاضع للإشراف.')],
-         ['check',tx('Wafi / REGA licensed','مرخّص وافي والهيئة'),tx('Off-plan sold under the Wafi system and the REGA standard contract.','بيع على الخارطة بنظام وافي والعقد الموحّد للهيئة.')],
+         ['check',tx('Wafi / REGA licensed','مرخص وافي والهيئة'),tx('Off-plan sold under the Wafi system and the REGA standard contract.','بيع على الخارطة بنظام وافي والعقد الموحد للهيئة.')],
          ['home',tx('Freehold land','أرض تمليك'),tx('Residential, commercial and mixed-use plots across four land uses.','قطع سكنية وتجارية ومختلطة في أربعة استخدامات.')]].map(c=>`
         <div class="card" style="padding:22px"><span class="ic amen" style="width:44px;height:44px;border-radius:11px;background:rgba(70,123,131,.14);display:grid;place-items:center;margin-bottom:12px">${icon(c[0],22,'var(--accent2)')}</span>
         <div style="font-family:var(--fs);font-weight:800;font-size:16px">${c[1]}</div><div class="mut sm" style="margin-top:6px">${c[2]}</div></div>`).join('')}
@@ -760,7 +760,7 @@ RENDER.masterplan=(el)=>{
         <button class="tool" onclick="mpZoom(.82)" title="+">${icon('plus',18)}</button>
         <button class="tool" onclick="mpZoom(1.2)" title="-">${icon('minus',18)}</button>
         <button class="tool" id="spinBtn" onclick="mpSpin()" title="${tx('Auto-rotate','دوران تلقائي')}">${icon('rotate',18)}</button>
-        <button class="tool" id="tourBtn" onclick="mpTour()" title="${tx('Guided tour','جولة موجّهة')}">${icon('sparkle',18)}</button>
+        <button class="tool" id="tourBtn" onclick="mpTour()" title="${tx('Guided tour','جولة موجهة')}">${icon('sparkle',18)}</button>
       </div>
       <div class="mp-tip" id="mpTip"></div>
       <div class="tour-cap glass" id="tourCap" style="display:none"></div>
@@ -793,7 +793,7 @@ function renderViews(){const v=$('#mpViews');if(!v)return;
   if(MODE!=='3d'||!window.__mp3d){v.style.display='none';return;}v.style.display='flex';
   v.innerHTML=`<div class="layer-toggle"><button class="${DN==='day'?'on':''}" onclick="mpDayNight('day')">${tx('Day','نهار')}</button><button class="${DN==='night'?'on':''}" onclick="mpDayNight('night')">${tx('Night','ليل')}</button></div>
     <span class="vsep"></span>
-    ${[['carousel',tx('Carousel','عرض دوّار')],['aerial',tx('Fit all','ملء الكل')],['p1',tx('Phase 1','مرحلة ١')],['p2',tx('Phase 2','مرحلة ٢')]].map(o=>`<button class="vbtn" onclick="mpView('${o[0]}')">${o[1]}</button>`).join('')}`;
+    ${[['carousel',tx('Carousel','عرض دوار')],['aerial',tx('Fit all','ملء الكل')],['p1',tx('Phase 1','مرحلة ١')],['p2',tx('Phase 2','مرحلة ٢')]].map(o=>`<button class="vbtn" onclick="mpView('${o[0]}')">${o[1]}</button>`).join('')}`;
 }
 function mpDayNight(m){DN=m;if(window.__mp3d)window.__mp3d.setDayNight(m);renderViews();}
 window.mpDayNight=mpDayNight;
@@ -887,11 +887,11 @@ function bindPan(){const svg=$('#mpsvg');let drag=false,sx,sy;
 /* guided masterplan tour */
 let tourStep=0,tourTimer=null;
 const TOUR=[
-  ['entrance',tx('Welcome to Durrat Al Janadriyah','مرحباً بك في درّة الجنادرية'),tx('1.5M m² of planned land in East Riyadh, entered from Khurais and Dammam roads.','أرض مخططة في شرق الرياض، مدخلها من طريقي خريص والدمام.')],
+  ['entrance',tx('Welcome to Durrat Al Janadriyah','مرحبا بك في درة الجنادرية'),tx('1.5M m² of planned land in East Riyadh, entered from Khurais and Dammam roads.','أرض مخططة في شرق الرياض، مدخلها من طريقي خريص والدمام.')],
   ['villa',tx('The residential heart','قلب السكن'),tx('1,930 villa plots across the community — the largest land use.','١٬٩٣٠ قطعة فيلات — أكبر استخدام للأرض.')],
   ['com',tx('The commercial spine','المحور التجاري'),tx('78 commercial plots serve daily needs and retail.','٧٨ قطعة تجارية تخدم الاحتياجات اليومية.')],
   ['community',tx('Mosques, parks & facilities','المساجد والحدائق والمرافق'),tx('Dedicated plots for mosques, parks, education and healthcare.','قطع مخصصة للمساجد والحدائق والتعليم والصحة.')],
-  ['all',tx('Now it is yours to explore','الآن استكشفها بنفسك'),tx('Filter by size, use, facing and corner — tap any plot to open its card.','صفِّ حسب المساحة والاستخدام والواجهة والزاوية — اضغط أي قطعة.')]
+  ['all',tx('Now it is yours to explore','الآن استكشفها بنفسك'),tx('Filter by size, use, facing and corner — tap any plot to open its card.','صف حسب المساحة والاستخدام والواجهة والزاوية — اضغط أي قطعة.')]
 ];
 function mpTour(){if(tourTimer){stopTour();return;}$('#tourBtn').classList.add('on');tourStep=0;stepTour();}
 function stepTour(){if(tourStep>=TOUR.length){stopTour();return;}
@@ -977,10 +977,10 @@ window.openPlot=openPlot;
 function closeDrawer(){$('#scrim').classList.remove('open');$('#drawer').classList.remove('open');$$('#mpsvg .plot.hl').forEach(p=>p.classList.remove('hl'));}
 window.closeDrawer=closeDrawer;
 function toggleSave(id){const i=SHORT.indexOf(id);if(i<0)SHORT.push(id);else SHORT.splice(i,1);
-  localStorage.setItem('duj_short',JSON.stringify(SHORT));updShortBadge();openPlot(id);toast(i<0?tx('Saved to shortlist','أُضيفت للمحفوظة'):tx('Removed','أُزيلت'));}
+  localStorage.setItem('duj_short',JSON.stringify(SHORT));updShortBadge();openPlot(id);toast(i<0?tx('Saved to shortlist','أضيفت للمحفوظة'):tx('Removed','أزيلت'));}
 window.toggleSave=toggleSave;
 function sharePlot(id){const url=location.origin+location.pathname+'#plot='+id;
-  if(navigator.share)navigator.share({title:'Durrat — '+id,url});else{navigator.clipboard?.writeText(url);toast(tx('Link copied','نُسخ الرابط'));}}
+  if(navigator.share)navigator.share({title:'Durrat — '+id,url});else{navigator.clipboard?.writeText(url);toast(tx('Link copied','نسخ الرابط'));}}
 window.sharePlot=sharePlot;
 
 /* ===== shortlist + compare ===== */
@@ -992,7 +992,7 @@ function openShortlist(){const items=SHORT.map(id=>byId[id]).filter(Boolean);
   openModal();}
 window.openShortlist=openShortlist;
 function addCompare(id){if(CMP.includes(id)){toast(tx('Already comparing','مضافة للمقارنة'));return;}if(CMP.length>=3){toast(tx('Compare up to 3','المقارنة حتى ٣'));return;}
-  CMP.push(id);renderCmpBar();toast(tx('Added to compare','أُضيفت للمقارنة'));}
+  CMP.push(id);renderCmpBar();toast(tx('Added to compare','أضيفت للمقارنة'));}
 window.addCompare=addCompare;
 function renderCmpBar(){const bar=$('#cmpBar');bar.classList.toggle('show',CMP.length>0);
   $('#cmpItems').innerHTML=CMP.map(id=>`<span class="cmp-chip">${id}<span class="x" onclick="rmCompare('${id}')">${icon('close',14)}</span></span>`).join('');}
@@ -1028,8 +1028,8 @@ function copAnswer(q){
   const type=/villa|فيلا/.test(s)?'villa':/commercial|تجار/.test(s)?'com':/building|شقق|مبنى|apartment/.test(s)?'apt':null;
   const mPrice=s.match(/(\d[\d,\.]*)\s*(million|m|مليون|k|ألف)?/);
   if(/payment|دفع|قسط|سداد/.test(s)){go('invest');return say('Plots use a 10% deposit, 15% on contract, and the balance over 36 months — official prices are on request. Opening the calculator.','القطع بدفعة ١٠٪ و١٥٪ عند العقد والباقي على ٣٦ شهر، والأسعار الرسمية عند الطلب. أفتح الحاسبة لك.');}
-  if(/location|where|موقع|اين|أين/.test(s)){go('location');return say('Durrat is in Al Janadriyah, East Riyadh — 23 min to King Khalid Airport. Opening the location.','درّة في حي الجنادرية شرق الرياض — ٢٣ دقيقة لمطار الملك خالد. أفتح الموقع.');}
-  if(/how many|floors|كم دور|أدوار|بناء/.test(s)){return say('Indicative building rules: villas up to 2 floors at 60% coverage, buildings up to 4 at 50%, commercial up to 3 at 65%. The developer building code confirms per plot.','أنظمة استرشادية: الفيلات حتى دورين بنسبة ٦٠٪، المباني حتى ٤ بنسبة ٥٠٪، التجاري حتى ٣ بنسبة ٦٥٪. يؤكّدها كود البناء لكل قطعة.');}
+  if(/location|where|موقع|اين|أين/.test(s)){go('location');return say('Durrat is in Al Janadriyah, East Riyadh — 23 min to King Khalid Airport. Opening the location.','درة في حي الجنادرية شرق الرياض — ٢٣ دقيقة لمطار الملك خالد. أفتح الموقع.');}
+  if(/how many|floors|كم دور|أدوار|بناء/.test(s)){return say('Indicative building rules: villas up to 2 floors at 60% coverage, buildings up to 4 at 50%, commercial up to 3 at 65%. The developer building code confirms per plot.','أنظمة استرشادية: الفيلات حتى دورين بنسبة ٦٠٪، المباني حتى ٤ بنسبة ٥٠٪، التجاري حتى ٣ بنسبة ٦٥٪. يؤكدها كود البناء لكل قطعة.');}
   // filter the map
   if(wantCorner||face||type||wantMosque||wantPark){
     go('masterplan');setTimeout(()=>{
@@ -1049,7 +1049,7 @@ function copAnswer(q){
       `وجدت ${n} ${type?TYPES[type].ar:'قطعة'} متاحة${wantCorner?' زاوية':''}${face?' بواجهة '+FACE[face][1]:''}. أعرضها على المخطط وأفتح أفضل خيار.`);
   }
   return say('I can filter the plan by size, use, facing, corner, and find the closest plots to a mosque or park. Try "north-facing villa" or "biggest corner plot". For prices, the sales team will confirm.',
-    'أقدر أصفّي المخطط حسب المساحة والاستخدام والواجهة والزاوية وأجد الأقرب لمسجد أو حديقة. جرّب "فيلا بواجهة شمالية" أو "أكبر قطعة زاوية". الأسعار يؤكّدها فريق المبيعات.');
+    'أقدر أصفي المخطط حسب المساحة والاستخدام والواجهة والزاوية وأجد الأقرب لمسجد أو حديقة. جرب "فيلا بواجهة شمالية" أو "أكبر قطعة زاوية". الأسعار يؤكدها فريق المبيعات.');
 }
 function matchF2(type,face,corner){return u=>true;} // placeholder to count (uses matchF after set); simplified
 function copilot(q){if(!q.trim())return;const log=$('#copLog');
@@ -1079,8 +1079,8 @@ function boot(){
     <div class="scrim" id="modalScrim" onclick="closeModal()"><div class="glass modal-box" id="modalBox" onclick="event.stopPropagation()"></div></div>
     <div class="cmpbar" id="cmpBar"><div class="mut sm" style="white-space:nowrap">${tx('Compare','قارن')}:</div><div class="cmp-items" id="cmpItems"></div><button class="btn btn-pri" onclick="openCompare()">${tx('Compare now','قارن الآن')}</button></div>
     <div class="copilot"><div class="glass cop-panel" id="copPanel">
-      <div class="cop-h">${icon('sparkle',20,'var(--accent2)')}<div><div style="font-weight:800;font-size:14px" class="fs">${tx('Ask Durrat','اسأل درّة')}</div><div class="mut xs">${tx('Powered by YOVI','مدعوم من يوفي')}</div></div></div>
-      <div class="cop-log" id="copLog"><div class="msg a">${tx('Hi! Tell me what you are looking for — size, use, facing, corner, or closest to a mosque.','مرحباً! صِف ما تبحث عنه — المساحة، الاستخدام، الواجهة، الزاوية، أو الأقرب لمسجد.')}</div></div>
+      <div class="cop-h">${icon('sparkle',20,'var(--accent2)')}<div><div style="font-weight:800;font-size:14px" class="fs">${tx('Ask Durrat','اسأل درة')}</div><div class="mut xs">${tx('Powered by YOVI','مدعوم من يوفي')}</div></div></div>
+      <div class="cop-log" id="copLog"><div class="msg a">${tx('Hi! Tell me what you are looking for — size, use, facing, corner, or closest to a mosque.','مرحبا! صف ما تبحث عنه — المساحة، الاستخدام، الواجهة، الزاوية، أو الأقرب لمسجد.')}</div></div>
       <div class="cop-sug">${SUG.map(x=>`<span class="s" onclick="copilot('${x.replace(/'/g,"")}')">${x}</span>`).join('')}</div>
       <div class="cop-in"><input id="copIn" placeholder="${tx('Ask anything…','اسأل أي شيء…')}" onkeydown="if(event.key==='Enter')copilot(this.value)"><button onclick="copilot(document.getElementById('copIn').value)">${icon('send',18,'#0A1824')}</button></div>
     </div><button class="cop-fab" onclick="toggleCop()">${icon('sparkle',24,'#0A1824')}</button></div>
@@ -1210,8 +1210,8 @@ function initSatMap(){
   if(!window.DURRAT_GEO){host.innerHTML=`<div class="mp-fallback">${tx('Satellite view data unavailable.','بيانات عرض القمر الصناعي غير متوفرة.')}</div>`;return;}
   // Leaflet loads from CDN async — wait for it rather than falling back on cold boot
   if(typeof L==='undefined'){
-    if(SAT_WAIT<40){SAT_WAIT++;if(SAT_WAIT===1)host.innerHTML=`<div class="mp-fallback">${tx('Loading satellite view…','جارٍ تحميل عرض القمر الصناعي…')}</div>`;setTimeout(()=>{if(MODE==='sat')initSatMap();},250);return;}
-    host.innerHTML=`<div class="mp-fallback">${tx('Satellite view needs an internet connection.','عرض القمر الصناعي يحتاج اتصالاً بالإنترنت.')}</div>`;return;
+    if(SAT_WAIT<40){SAT_WAIT++;if(SAT_WAIT===1)host.innerHTML=`<div class="mp-fallback">${tx('Loading satellite view…','جار تحميل عرض القمر الصناعي…')}</div>`;setTimeout(()=>{if(MODE==='sat')initSatMap();},250);return;}
+    host.innerHTML=`<div class="mp-fallback">${tx('Satellite view needs an internet connection.','عرض القمر الصناعي يحتاج اتصالا بالإنترنت.')}</div>`;return;
   }
   SAT_WAIT=0;
   if(SATMAP){try{SATMAP.remove();}catch(e){}SATMAP=null;SATLAYERS={};}

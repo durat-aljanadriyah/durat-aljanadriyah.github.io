@@ -17,7 +17,7 @@ shopping:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d=
 health:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12H9l1-1.5 2 4 2-6 1.5 3.5h5.3"/>',
 landmark:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/>',
 leisure:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>'};
-const CAT={ar:{all:"الكل",road:"طرق",airport:"مطار",education:"تعليم",shopping:"تسوّق",health:"صحة",landmark:"معلم",leisure:"ترفيه"},en:{all:"All",road:"Roads",airport:"Airport",education:"Education",shopping:"Shopping",health:"Health",landmark:"Landmark",leisure:"Leisure"}};
+const CAT={ar:{all:"الكل",road:"طرق",airport:"مطار",education:"تعليم",shopping:"تسوق",health:"صحة",landmark:"معلم",leisure:"ترفيه"},en:{all:"All",road:"Roads",airport:"Airport",education:"Education",shopping:"Shopping",health:"Health",landmark:"Landmark",leisure:"Leisure"}};
 const hrefL=k=>k==="home"?`./?lang=${lang}`:href(k);
 const map=$("#lmap"),w=$("#lw"),svg=$("#lsvg"),ov=$("#lov"),cv=$("#lcv"),cx2=cv.getContext("2d"),NS="http://www.w3.org/2000/svg";
 let D=null,W=0,H=0,minS=.02,maxS=2.2,anim=0,dirty=1,sel=-1,cat="all",C=null;const v={s:.1,x:0,y:0};
@@ -188,6 +188,6 @@ addEventListener("keydown",e=>{if(e.key==="Escape")unpick()});
   const q=new URLSearchParams(location.search).get("place");if(q){const i=D.places.findIndex(p=>p.c===q);if(i>=0)setTimeout(()=>pick(i),3600)}})();
 
 $("#pcS").onclick=()=>{const p=D.places[sel];if(!p)return;const ar=lang==="ar";const url=`${location.origin}${location.pathname}?place=${p.c}&lang=${lang}`;
- const title=ar?`${p.n.ar} · ${p.t} دقيقة من درّة الجنادرية`:`${p.n.en} · ${p.t} min from Durat Al Janadriyah`;AnaraShare({url,title,text:title+(ar?` (${p.m} كم)`:` (${p.m} km)`),img:"img/loc_teaser3.webp"})};
+ const title=ar?`${p.n.ar} · ${p.t} دقيقة من درة الجنادرية`:`${p.n.en} · ${p.t} min from Durat Al Janadriyah`;AnaraShare({url,title,text:title+(ar?` (${p.m} كم)`:` (${p.m} km)`),img:"img/loc_teaser3.webp"})};
 
 document.addEventListener("pointerdown",e=>{const p=$("#lpanel");if(!p||p.classList.contains("min"))return;if(e.target.closest("#lpanel,#pcard,.lctrl,#lcmp,.hdr,#ahint"))return;p.classList.add("min");document.body.classList.add("pmin");pick._auto=0},true);

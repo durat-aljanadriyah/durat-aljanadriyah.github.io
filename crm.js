@@ -11,6 +11,15 @@
   try { if (Object.keys(utm).length) sessionStorage.setItem("duj_utm", JSON.stringify(utm)); else utm = JSON.parse(sessionStorage.getItem("duj_utm") || "{}") } catch (e) { }
   var EMB = window.parent !== window && /durat-crm/.test(document.referrer || "");   // shown inside the CRM: staff, not a visitor
   function post(path, body) { if (EMB && path !== "lead") return; try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
+  /* Cloudflare Turnstile (invisible): only switched on when the CRM publishes a site key */
+  var ts = { id: null, token: "" };
+  if (!EMB) try { fetch(CRM + "/api/public/turnstile").then(function (r) { return r.json() }).then(function (c) {
+    if (!c || !c.site_key) return;
+    window.__dujTs = function () { try { var el = document.createElement("div"); el.style.cssText = "position:fixed;bottom:0;left:0;z-index:-1;opacity:0"; document.body.appendChild(el);
+      ts.id = turnstile.render(el, { sitekey: c.site_key, appearance: "interaction-only", "refresh-expired": "auto", callback: function (t) { ts.token = t } }) } catch (e) { } };
+    var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__dujTs&render=explicit"; sc.async = true; document.head.appendChild(sc);
+  }).catch(function () { }) } catch (e) { }
+  function tsTake() { var t = ts.token; ts.token = ""; try { if (ts.id != null) turnstile.reset(ts.id) } catch (e) { } return t }
   var seen = {};
   function ev(kind, plot, block) { var k = kind + ":" + (plot || "") + ":" + (block || ""); if (seen[k]) return; seen[k] = 1; post("event", { kind: kind, plot: plot || null, block: block || null, sid: sid }) }
 
@@ -37,7 +46,7 @@
       else if (name === "compare_open") ev("compare");
       else if (name === "generate_lead") {
         var n = document.getElementById("rN"), ph = document.getElementById("rP"), pf = document.querySelector("#rPf [aria-pressed=true]");
-        if (n && ph) post("lead", { name: n.value.trim(), phone: ph.value.trim(), plot: p.plot, source: "website", channel: "masterplan", message: (pf ? pf.textContent.trim() : "") + (p.similar_request ? " · طلب قطعة مشابهة" : ""), lang: document.documentElement.lang, utm: utm, sid: sid, page: location.pathname });
+        if (n && ph) post("lead", { name: n.value.trim(), phone: ph.value.trim(), plot: p.plot, source: "website", channel: "masterplan", message: (pf ? pf.textContent.trim() : "") + (p.similar_request ? " · طلب قطعة مشابهة" : ""), lang: document.documentElement.lang, utm: utm, sid: sid, page: location.pathname, cf_turnstile: tsTake() });
       }
     } catch (e) { }
   };
