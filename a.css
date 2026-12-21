@@ -6,7 +6,7 @@
   --ink:#eaedf0;--ink-2:#eaedf0b8;--ink-3:#eaedf080;--ink-4:#eaedf040;--rule:#eaedf01f;
   --tint:#102f4552;--tint-dark:#0b21318a;--tint-strong:#0b2131cc;
   --av:#7fa84a;--rs:#d9a94a;--sd:#8e8a7c;
-  --f:"IBM Plex Sans Arabic",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --f:Almarai,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);--swell:cubic-bezier(.34,1.56,.64,1);
   --logo-star:#fff;--logo-word:#fff;--g:16px
 }
