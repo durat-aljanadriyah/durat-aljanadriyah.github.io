@@ -9,7 +9,10 @@
   var q = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "gclid", "fbclid"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k) });
   try { if (Object.keys(utm).length) sessionStorage.setItem("duj_utm", JSON.stringify(utm)); else utm = JSON.parse(sessionStorage.getItem("duj_utm") || "{}") } catch (e) { }
-  var EMB = window.parent !== window && /durat-crm/.test(document.referrer || "");   // shown inside the CRM: staff, not a visitor
+  /* shown inside the CRM (staff, not a visitor): confirmed by the CRM's postMessage handshake (c.js) or an exact CRM referrer origin */
+  var CRM_ORIGINS = ["https://durat-crm.pages.dev", "https://demo.durat-crm.pages.dev"];
+  function isEmb() { if (window.DUJ_EMBED) return true; if (window.parent === window) return false; try { return CRM_ORIGINS.indexOf(new URL(document.referrer).origin) >= 0 } catch (e) { return false } }
+  var EMB = isEmb(); document.addEventListener("duj-embed", function () { EMB = true });
   function post(path, body) { if (EMB && path !== "lead") return; try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
   /* Cloudflare Turnstile (invisible): only switched on when the CRM publishes a site key */
   var ts = { id: null, token: "" };
@@ -20,6 +23,22 @@
     var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__dujTs&render=explicit"; sc.async = true; document.head.appendChild(sc);
   }).catch(function () { }) } catch (e) { }
   function tsTake() { var t = ts.token; ts.token = ""; try { if (ts.id != null) turnstile.reset(ts.id) } catch (e) { } return t }
+  /* the interest form waits for the CRM to confirm the lead; if it can't, the lead is kept here and re-sent (on the next visit and every 30 s) */
+  var LQ = "duj-lead-q";
+  function qGet() { try { return JSON.parse(localStorage.getItem(LQ) || "[]") } catch (e) { return [] } }
+  function qSet(a) { try { localStorage.setItem(LQ, JSON.stringify(a.slice(-10))) } catch (e) { } }
+  function sendNow(body) {
+    return fetch(CRM + "/api/public/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (r.ok) return "ok"; return (r.status >= 500 || r.status === 429) ? "retry" : "bad" })
+      .catch(function () { return "retry" });
+  }
+  window.dujSendLead = function (d) {
+    var body = { name: d.name, phone: d.phone, plot: d.plot || null, source: "website", channel: d.channel || "masterplan", message: d.message || "", lang: document.documentElement.lang, utm: utm, sid: sid, page: location.pathname,
+      consent: { service: true, marketing: !!d.marketing, version: "2026-12-22", at: new Date().toISOString() }, cf_turnstile: tsTake() };
+    return sendNow(body).then(function (st) { if (st === "retry") { var q = qGet(); body.cf_turnstile = ""; q.push(body); qSet(q) } return { ok: st === "ok", queued: st === "retry" } });
+  };
+  function flushQ() { var q = qGet(); if (!q.length) return; var b = q[0]; sendNow(b).then(function (st) { if (st !== "retry") { var r = qGet(); r.shift(); qSet(r); if (r.length) setTimeout(flushQ, 1500) } }) }
+  setTimeout(flushQ, 3000); setInterval(flushQ, 30000);
   var seen = {};
   function ev(kind, plot, block) { var k = kind + ":" + (plot || "") + ":" + (block || ""); if (seen[k]) return; seen[k] = 1; post("event", { kind: kind, plot: plot || null, block: block || null, sid: sid }) }
 
@@ -45,10 +64,6 @@
       else if (name === "share" && p.plot) ev("share", +p.plot);
       else if (name === "villa_save") ev("save", p.plot);
       else if (name === "compare_open") ev("compare");
-      else if (name === "generate_lead") {
-        var n = document.getElementById("rN"), ph = document.getElementById("rP"), pf = document.querySelector("#rPf [aria-pressed=true]");
-        if (n && ph) post("lead", { name: n.value.trim(), phone: ph.value.trim(), plot: p.plot, source: "website", channel: "masterplan", message: (pf ? pf.textContent.trim() : "") + (p.similar_request ? " · طلب قطعة مشابهة" : ""), lang: document.documentElement.lang, utm: utm, sid: sid, page: location.pathname, cf_turnstile: tsTake() });
-      }
     } catch (e) { }
   };
 
@@ -80,8 +95,13 @@
   }
   if (/masterplan/.test(location.pathname)) {
     var data = null, tries = 0;
-    fetch(CRM + "/api/public/inventory").then(function (r) { return r.json() }).then(function (d) { data = d; (function wait() { if (!apply(data) && tries++ < 60) setTimeout(wait, 500) })() }).catch(function () { });
+    /* if the CRM can't be reached, say so: statuses on the plan may be out of date (never show everything as confidently available) */
+    function stale(on) { window.DUJ_STATUS_STALE = !!on; document.body && document.body.classList.toggle("ststale", !!on); var b = document.getElementById("stBan");
+      if (on && !b) { b = document.createElement("div"); b.id = "stBan"; b.setAttribute("role", "status"); b.style.cssText = "position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);background:rgba(232,135,90,.95);color:#0a1c2a;font:600 12.5px/1.4 var(--f,Almarai,sans-serif);padding:7px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+        b.textContent = document.documentElement.lang === "en" ? "Plot statuses are not up to date right now. Please confirm with the sales team on 920066268." : "حالة القطع غير محدثة الآن. نرجو التأكد من فريق المبيعات على 920066268."; document.body.appendChild(b) }
+      if (!on && b) b.remove() }
+    fetch(CRM + "/api/public/inventory").then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { data = d; stale(false); (function wait() { if (!apply(data) && tries++ < 60) setTimeout(wait, 500) })() }).catch(function () { setTimeout(function () { stale(true) }, 1500) });
     // keep statuses fresh while the page is open: every 60 s, only when the tab is visible
-    setInterval(function () { if (document.hidden) return; fetch(CRM + "/api/public/inventory", { cache: "no-store" }).then(function (r) { return r.json() }).then(function (d) { apply(d) }).catch(function () { }) }, 60000);
+    setInterval(function () { if (document.hidden) return; fetch(CRM + "/api/public/inventory", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { apply(d); stale(false) }).catch(function () { stale(true) }) }, 60000);
   }
 })();

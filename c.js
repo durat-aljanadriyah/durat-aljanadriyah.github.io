@@ -1,45 +1,55 @@
-/* Prices: false shows every villa as "Price on request" across the platform, copilot and AI. Set true when final prices are approved. */
+/* Prices: the CRM decides (crm.js sets window.ANARA_PRICES from the phase's "show prices" switch). Until it answers, prices stay hidden. */
 window.ANARA_PRICES=false;
-/* ANALYTICS — paste the IDs here when the accounts exist; empty = off.
-   ga4: Google Analytics 4 measurement ID (G-XXXXXXXXXX) · clarity: Microsoft Clarity project ID (heatmaps + session replays)
-   Add ?debug=1 to any page URL to see every event in the browser console. */
+/* Sales WhatsApp: the 920 line has WhatsApp. Every wa.me link on the site uses this number. */
+window.SALES_WA="966920066268";window.SALES_TEL="920066268";
+/* ANALYTICS — GA4 measurement ID and Microsoft Clarity project ID.
+   Privacy (PDPL): nothing is measured before the visitor chooses. GA4 runs in Consent Mode v2 with everything denied by default;
+   Clarity (heatmaps and session recordings) is loaded only after the visitor allows it. Add ?debug=1 to see every event in the console. */
 const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
 (function(){const A=ANALYTICS,dbg=/[?&]debug=1/.test(location.search);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(!window.gtag)window.gtag=gtag;
  const page=((location.pathname.split("/").pop()||"index.html").replace(".html","")||"index");
+ const CK="duj-consent",CV="2026-12-22";
+ const read=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||"null");return c&&c.v===CV?c:null}catch(e){return null}};
+ let C=read();
+ gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
  if(A.ga4){const s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+A.ga4;document.head.appendChild(s);gtag("js",new Date());gtag("config",A.ga4,{page_title:document.title})}
- if(A.clarity){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity)}
+ let clarityOn=false;
+ function loadClarity(){if(clarityOn||!A.clarity)return;clarityOn=true;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity);try{clarity("consent")}catch(e){}}
+ function apply(c){gtag("consent","update",{analytics_storage:c&&c.a?"granted":"denied"});if(c&&c.r)loadClarity();else if(clarityOn){try{clarity("consent",false)}catch(e){}}}
+ if(C)apply(C);
+ window.dujConsent=()=>C;
+ /* consent banner: accept / reject / choose (analytics, session recording); the footer link «إعدادات الخصوصية» reopens it */
+ const T=()=>document.documentElement.lang==="en"?{t:"Your privacy",p:"We use analytics and, with your permission, session recordings and heatmaps to improve this site. Nothing is measured until you choose.",a:"Accept all",r:"Reject",s:"Choose",an:"Analytics (visits and pages)",rc:"Session recordings and heatmaps",sv:"Save my choice",pol:"Privacy notice"}
+  :{t:"خصوصيتك",p:"نستخدم أدوات قياس الزيارات، وبإذنك تسجيل الجلسات والخرائط الحرارية، لتحسين الموقع. لا نقيس أي شيء قبل أن تختار.",a:"قبول الكل",r:"رفض",s:"اختيار",an:"قياس الزيارات والصفحات",rc:"تسجيل الجلسات والخرائط الحرارية",sv:"حفظ اختياري",pol:"إشعار الخصوصية"};
+ function save(a,r){C={a:!!a,r:!!r,v:CV,t:new Date().toISOString()};try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}apply(C);close();try{window.track&&track("consent_set",{analytics:C.a?1:0,recording:C.r?1:0})}catch(e){}}
+ function close(){const b=document.getElementById("dujcb");if(b)b.remove()}
+ function open(det){close();const t=T(),b=document.createElement("div");b.id="dujcb";b.setAttribute("role","dialog");b.setAttribute("aria-labelledby","dujcbT");b.dir=document.documentElement.lang==="en"?"ltr":"rtl";
+  b.innerHTML=`<style>#dujcb{position:fixed;z-index:2147483000;inset-inline:12px;bottom:12px;max-width:440px;margin-inline-start:auto;background:rgba(10,28,42,.96);color:#eaedf0;border:1px solid rgba(234,237,240,.16);border-radius:16px;padding:16px 16px 14px;font:13.5px/1.6 var(--f,Almarai,system-ui,sans-serif);box-shadow:0 18px 50px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#dujcb b{display:block;font-size:15px;margin-bottom:4px}#dujcb p{margin:0 0 10px;color:#c9d3db}#dujcb a{color:#eaedf0;text-decoration:underline}#dujcb .row{display:flex;gap:8px;flex-wrap:wrap}#dujcb button{font:inherit;border-radius:10px;padding:8px 14px;border:1px solid rgba(234,237,240,.28);background:transparent;color:#eaedf0;cursor:pointer}#dujcb button.pri{background:#eaedf0;color:#0a1c2a;border-color:#eaedf0;font-weight:700}#dujcb label{display:flex;gap:8px;align-items:center;margin:6px 0}#dujcb input{width:18px;height:18px;accent-color:#e8875a}#dujcb .det{display:${det?"block":"none"};margin:2px 0 10px}</style>
+  <b id="dujcbT">${t.t}</b><p>${t.p} <a href="privacy.html">${t.pol}</a></p>
+  <div class="det"><label><input type="checkbox" id="dujcbA" ${C&&C.a?"checked":""}> ${t.an}</label><label><input type="checkbox" id="dujcbR" ${C&&C.r?"checked":""}> ${t.rc}</label></div>
+  <div class="row"><button type="button" class="pri" data-c="all">${t.a}</button><button type="button" data-c="no">${t.r}</button><button type="button" data-c="${det?"save":"det"}">${det?t.sv:t.s}</button></div>`;
+  b.addEventListener("click",e=>{const k=e.target.closest("[data-c]");if(!k)return;const v=k.dataset.c;if(v==="all")save(1,1);else if(v==="no")save(0,0);else if(v==="det")open(1);else save(b.querySelector("#dujcbA").checked,b.querySelector("#dujcbR").checked)});
+  (document.body||document.documentElement).appendChild(b);const f=b.querySelector("button.pri");if(det)b.querySelector("input").focus();}
+ window.dujPrivacy=()=>open(1);
+ const boot=()=>{if(!C&&!/[?&]embed=1/.test(location.search))setTimeout(()=>open(0),900);
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-privacy]");if(a){e.preventDefault();open(1)}})};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
  const seen={};
+ /* events never carry what a visitor typed (questions, names, phones) */
+ const STRIP=/^(q|query|text|message|name|phone|mobile|email|search_term)$/i;
  window.track=function(n,p,once){if(once){const k=n+JSON.stringify(p||{});if(seen[k])return;seen[k]=1}p=Object.assign({page_name:page,ui_lang:document.documentElement.lang||"",input:matchMedia("(pointer:coarse)").matches?"touch":"mouse"},p||{});
-  if(dbg)console.log("[track]",n,p);try{if(A.ga4)gtag("event",n,p)}catch(e){}try{if(A.clarity&&window.clarity){clarity("event",n);if(p.plot)clarity("set","plot",String(p.plot))}}catch(e){}};
+  const g={};for(const k in p)if(!STRIP.test(k))g[k]=p[k];
+  if(dbg)console.log("[track]",n,g);try{if(A.ga4)gtag("event",n,g)}catch(e){}try{if(clarityOn&&window.clarity){clarity("event",n);if(g.plot)clarity("set","plot",String(g.plot))}}catch(e){}};
  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href],[data-ev]");if(!a)return;
   if(a.dataset.ev){track(a.dataset.ev,{label:(a.textContent||"").trim().slice(0,40)});return}
   const h=a.getAttribute("href")||"";if(/^tel:/.test(h))track("call_click",{number:h.slice(4)});else if(/maps\.app\.goo|google\.[a-z.]+\/maps/.test(h))track("directions_click",{label:(a.closest("#pcard")&&a.closest("#pcard").querySelector("h3,b")||{}).textContent||""});else if(/wa\.me|whatsapp/.test(h))track("whatsapp_click");
-  else if(/(location|masterplan)\.html/.test(h))track("nav_click",{to:h.match(/(location|masterplan)/)[1],label:(a.textContent||"").trim().slice(0,40)})},true);
+  else if(/(location|masterplan)(\.html)?/.test(h))track("nav_click",{to:(h.match(/(location|masterplan)/)||[])[1],label:(a.textContent||"").trim().slice(0,40)})},true);
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lang .chip[data-l]");if(b&&b.getAttribute("aria-pressed")!=="true")track("language_change",{to:b.dataset.l})},true);
 })();
-/* first-party visit summary for the YOVI analytics report: one small record per page view, no personal data */
-(function(){try{if(window.__anaraStat||navigator.webdriver||/^(localhost|127\.)/.test(location.hostname)&&!window.__statTest)return;window.__anaraStat=1;
- const rid=()=>Math.random().toString(36).slice(2,9),ss=(k,mk)=>{try{let v=sessionStorage.getItem(k);if(!v){v=mk();sessionStorage.setItem(k,v)}return v}catch(e){return mk()}};
- let first=0;const u=(()=>{try{let v=localStorage.getItem("anara-uid");if(!v){v=rid()+rid().slice(0,3);localStorage.setItem("anara-uid",v);first=1}return v}catch(e){return rid()}})();
- const pg=window.__statPage||({index:"home","":"home",masterplan:"mp",location:"loc"})[(location.pathname.split("/").pop()||"").replace(".html","")]||"other";
- const w=Math.min(screen.width,innerWidth||screen.width),d=w<700?"m":w<1100&&matchMedia("(pointer:coarse)").matches?"t":"d";
- let ref="";try{const h=document.referrer?new URL(document.referrer).hostname:"";if(h&&h!==location.hostname)ref=h.replace(/^www\./,"").slice(0,28)}catch(e){}
- const R={v:rid()+rid().slice(0,3),s:ss("anara-sid",()=>"z"+rid().slice(0,5)),u,f:first,p:pg,l:"",d,r:ref,w:0,e:{},pl:[],rm:[],c:[],x:{}};
- let vis=document.visibilityState==="visible"?Date.now():0,acc=0,dirty=1,sent=0,last="";
- const secs=()=>Math.round((acc+(vis?Date.now()-vis:0))/1000);
- const push=(a,v,max)=>{v=String(v);if(v&&!a.includes(v)&&a.length<max)a.push(v)};
- const T=window.track;window.track=function(n,p){try{p=p||{};if(Object.keys(R.e).length<24||R.e[n])R.e[n]=(R.e[n]||0)+1;dirty=1;
-   if(n==="villa_view"&&p.plot)push(R.pl,p.plot,12);if(n==="room_view"&&p.room)push(R.rm,p.room,14);if(n==="tour_view"&&p.plot)R.x.plot=String(p.plot).slice(0,6);
-   if(n==="place_view"&&p.place){R.x.places=R.x.places||[];push(R.x.places,String(p.place).slice(0,22),6)}if(n==="search"&&p.search_term)R.x.search=String(p.search_term).slice(0,8);
-   if(n==="generate_lead"){R.x.lead=(R.x.lead||0)+1;if(p.plot)R.x.leadPlot=String(p.plot).slice(0,6)}if(n==="view_change"&&p.view)R.x.view=String(p.view).slice(0,4);if(n==="filter_apply"){R.x.ft=[p.types||"",p.status||"",p.zone||""].join("|").slice(0,16);if(p.price_max)R.x.pmax=+p.price_max||0}if(n==="compare_open"&&p.plots)R.x.cmp=String(p.plots).slice(0,20);if(n==="tour_start")R.x.guided=1;if(n==="zone_select"&&p.zone)R.x.zone=String(p.zone).slice(0,4)}catch(e){}
-  return T&&T.apply(this,arguments)};
- const flush=()=>{try{R.w=secs();R.l=document.documentElement.lang||"";let b=JSON.stringify(R);while(b.length>950&&R.c.length){R.c.length=Math.floor(R.c.length*.6);b=JSON.stringify(R)}if(sent>=4||(!dirty&&b===last)||R.w<1)return;last=b;dirty=0;sent++;
-   const U="";if(U&&!(navigator.sendBeacon&&navigator.sendBeacon(U,b)))fetch(U,{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(e){}};
- /* where people tap, as a share of the page (for the heatmaps) */
- addEventListener("pointerdown",e=>{try{if(R.c.length>=40)return;const D=document.documentElement,W=Math.max(D.scrollWidth,innerWidth),H=Math.max(D.scrollHeight,innerHeight);R.c.push([Math.max(0,Math.min(99,Math.round(e.pageX/W*100))),Math.max(0,Math.min(99,Math.round(e.pageY/H*100)))]);dirty=1}catch(_){}},true);
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(vis){acc+=Date.now()-vis;vis=0}flush()}else if(!vis)vis=Date.now()});
- addEventListener("pagehide",()=>{if(vis){acc+=Date.now()-vis;vis=0}flush()});
- window.__statFlush=flush}catch(e){}})();
+/* embedded inside the CRM: confirmed by a postMessage handshake from the exact CRM origin (never by the referrer) */
+(function(){window.DUJ_EMBED=false;if(window.parent===window)return;const OK=["https://durat-crm.pages.dev","https://demo.durat-crm.pages.dev"];
+ addEventListener("message",e=>{if(OK.includes(e.origin)&&e.data&&e.data.type==="duj-embed"){window.DUJ_EMBED=true;window.DUJ_EMBED_ORIGIN=e.origin;try{document.dispatchEvent(new Event("duj-embed"))}catch(_){}}});
+ try{parent.postMessage({type:"duj-hello"},"*")}catch(e){}})();
 /* kiosk: big touch screens (or ?kiosk=1) get larger controls */
 (function(){try{const q=new URLSearchParams(location.search).get("kiosk");if(q==="1")sessionStorage.setItem("anaraKiosk","1");if(q==="0")sessionStorage.removeItem("anaraKiosk")}catch(e){}
  function k(){let on=false;try{on=sessionStorage.getItem("anaraKiosk")==="1"}catch(e){}on=on||(innerWidth>=1700&&matchMedia("(pointer:coarse)").matches);
