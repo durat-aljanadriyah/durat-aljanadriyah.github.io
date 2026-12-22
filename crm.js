@@ -35,7 +35,12 @@
   /* the interest form waits for the CRM to confirm the lead. If the CRM can't be reached, the lead is kept on this device and re-sent
      (while the page is open, every 30 s, and on the next visit). Kept at most 7 days, at most 5 requests; each request carries one
      idempotency key so a re-send is never counted twice. */
+  /* a preview copy of the site (a branch address such as preview-x.durat-aljanadriyah.pages.dev, or a local file server) is not
+     the live site: the CRM only receives registrations from the live site, so nothing is kept or re-sent from a preview copy */
+  var PREVIEW = /^[^.]+\.durat-aljanadriyah\.pages\.dev$/i.test(location.hostname) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  window.dujPreview = PREVIEW;
   var LQ = "duj-lead-q", LQ_TTL = 7 * 864e5, LQ_MAX = 5, LQ_TRIES = 200;
+  if (PREVIEW) { try { localStorage.removeItem(LQ) } catch (e) { } }
   function qGet() { try { var now = Date.now(), a = JSON.parse(localStorage.getItem(LQ) || "[]"); if (!Array.isArray(a)) a = [];
     var ch = 0; a.forEach(function (x) { if (x && x.phone && (!x.idem || !x.q_at)) { x.idem = x.idem || rid() + rid(); x.q_at = x.q_at || now; x.q_n = x.q_n || 0; ch = 1 } });   // requests queued by the older script are kept, not dropped
     var k = a.filter(function (x) { return x && x.idem && x.q_at && now - x.q_at < LQ_TTL && (x.q_n || 0) < LQ_TRIES });
@@ -56,13 +61,13 @@
     var body = { idem: rid() + rid(), name: d.name, phone: d.phone, plot: d.plot || null, source: "website", channel: d.channel || "masterplan", message: d.message || "", lang: document.documentElement.lang, utm: utm, sid: sid(), page: location.pathname,
       consent: { service: true, marketing: !!d.marketing, version: "2026-12-22", at: new Date().toISOString() }, cf_turnstile: tsTake() };
     var p = sendNow(body).then(function (st) {
-      if (st === "retry") { var q = qGet(); body.cf_turnstile = ""; body.q_at = Date.now(); body.q_n = 0; q.push(body); qSet(q) }
+      if (st === "retry" && !PREVIEW) { var q = qGet(); body.cf_turnstile = ""; body.q_at = Date.now(); body.q_n = 0; q.push(body); qSet(q) }
       setTimeout(function () { delete sending[key] }, st === "ok" ? 60000 : 0);
-      return { ok: st === "ok", queued: st === "retry", message: st === "bad" ? lastMsg : "" } });
+      return { ok: st === "ok", queued: st === "retry" && !PREVIEW, preview: PREVIEW && st !== "ok", message: st === "bad" ? lastMsg : "" } });
     sending[key] = p; return p;
   };
   var flushing = false;
-  function flushQ() { if (flushing) return; var q = qGet(); if (!q.length) return; flushing = true; var b = q[0];
+  function flushQ() { if (flushing || PREVIEW) return; var q = qGet(); if (!q.length) return; flushing = true; var b = q[0];
     sendNow(b).then(function (st) { flushing = false; var r = qGet(), i = -1; r.forEach(function (x, j) { if (x.idem === b.idem) i = j }); if (i < 0) return;
       if (st === "retry") { r[i].q_n = (r[i].q_n || 0) + 1; qSet(r); return }
       r.splice(i, 1); qSet(r); if (st === "ok") { try { window.track && window.track("lead_resent", { channel: b.channel }) } catch (e) { } } if (r.length) setTimeout(flushQ, 1500) }) }

@@ -45,3 +45,14 @@ html[lang=en] h1.vh [lang=ar],html:not([lang=en]) h1.vh [lang=en]{display:none}
  :is(#bar,.cats,#fAct,#zsw) .chip>:is(span,b,small){overflow:visible!important;text-overflow:clip!important;max-width:none!important}
  :is(.cats,#fAct){overflow-x:auto;scrollbar-width:none}
 }
+
+/* Wave L · the three buttons of the "request sent / not sent" dialog never wrap their words: side by side when they fit, stacked full-width on a phone */
+.rgf .row>a,.rgf .row>button{white-space:nowrap;min-width:0}
+.rgok .row{flex-wrap:wrap}.rgok .row>a,.rgok .row>button{flex:1 1 150px}
+@media(max-width:520px){.rgok .row{flex-direction:column}.rgok .row>a,.rgok .row>button{flex:none;width:100%}}
+
+/* Wave L · where the window has no room for the plot card beside the open assistant, the card steps aside instead of covering it */
+#card.noroom{opacity:0!important;pointer-events:none!important}
+
+/* Wave L · the "status not up to date" notice moves to the top while a plot card is open, so the card never covers it */
+body.sel #stBan{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important}

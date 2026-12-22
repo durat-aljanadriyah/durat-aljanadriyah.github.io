@@ -22,14 +22,24 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
   gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
   const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+A.ga4;document.head.appendChild(s);
   gtag("js",new Date());gtag("config",A.ga4,{page_title:document.title})}
- function loadClarity(){if(!A.clarity||FRAMED)return;clOn=true;if(clLoaded){try{clarity("consent")}catch(e){}return}clLoaded=true;
+ function loadClarity(){if(!A.clarity||FRAMED)return;clBlock=false;clOn=true;if(clLoaded){try{clarity("consent")}catch(e){}return}clLoaded=true;
   (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity);try{clarity("consent")}catch(e){}}
  /* remove a cookie on every domain level it may have been set on */
  function killCookies(re){try{const hs=location.hostname.split("."),doms=[""];for(let i=0;i<hs.length-1;i++)doms.push("."+hs.slice(i).join("."));
   document.cookie.split(";").forEach(c=>{const n=c.split("=")[0].trim();if(!n||!re.test(n))return;doms.forEach(d=>{document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"+(d?";domain="+d:"")})})}catch(e){}}
  function stopGA(){if(A.ga4)window["ga-disable-"+A.ga4]=true;if(gaLoaded){try{gtag("consent","update",{analytics_storage:"denied"})}catch(e){}}gaOn=false;killCookies(/^(_ga|_gid|_gat|_gcl)/);
   try{localStorage.removeItem("duj_sid")}catch(e){}}
- function stopClarity(){if(clLoaded){try{clarity("consent",false)}catch(e){}try{clarity("stop")}catch(e){}}clOn=false;killCookies(/^(_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/);
+ /* once the visitor says no, nothing more goes to Clarity in this page view: its sends are refused first, then the tag is
+    stopped and taken out. (Telling the tag "consent withdrawn" made it send once more, so that call is not made.) */
+ let clBlock=false;const clHost=u=>{try{return /(^|\.)clarity\.ms$/i.test(new URL(String(u&&u.url||u),location.href).hostname)}catch(e){return false}};
+ function guardClarity(){if(window.__dujClGuard)return;window.__dujClGuard=true;
+  try{const sb=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);if(sb)navigator.sendBeacon=function(u,d){return clBlock&&clHost(u)?true:sb(u,d)}}catch(e){}
+  try{const f=window.fetch&&window.fetch.bind(window);if(f)window.fetch=function(u,o){return clBlock&&clHost(u)?Promise.resolve(typeof Response==="function"?new Response(null,{status:204}):{ok:true,status:204,json:()=>Promise.resolve({}),text:()=>Promise.resolve("")}):f(u,o)}}catch(e){}
+  try{const X=XMLHttpRequest.prototype,op=X.open,sd=X.send;X.open=function(m,u){this.__clU=u;return op.apply(this,arguments)};X.send=function(){if(clBlock&&clHost(this.__clU))return;return sd.apply(this,arguments)}}catch(e){}}
+ function stopClarity(){clBlock=true;if(clLoaded){guardClarity();try{clarity("stop")}catch(e){}
+   try{document.querySelectorAll('script[src*="clarity.ms"],iframe[src*="clarity.ms"]').forEach(x=>x.remove())}catch(e){}
+   try{delete window.clarity}catch(e){window.clarity=undefined}clLoaded=false}
+  clOn=false;killCookies(/^(_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/);
   try{Object.keys(sessionStorage).forEach(k=>{if(/^_cl/.test(k))sessionStorage.removeItem(k)})}catch(e){}}
  function apply(c){if(c&&c.a)loadGA();else stopGA();if(c&&c.r)loadClarity();else stopClarity();
   try{document.dispatchEvent(new CustomEvent("duj-consent",{detail:{a:!!(c&&c.a),r:!!(c&&c.r)}}))}catch(e){}}
