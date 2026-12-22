@@ -28,7 +28,8 @@
   function jflush() { if (!jq.length) return; var items = jq.splice(0, 40); post("journey", { sid: sid, page: page, items: items }); jt = null }
   function jpush(name, data) { jq.push({ name: name, data: data || {}, page: page }); if (jq.length >= 20) jflush(); else if (!jt) jt = setTimeout(jflush, 4000) }
   addEventListener("pagehide", jflush); document.addEventListener("visibilitychange", function () { if (document.hidden) jflush() });
-  jpush("page_view", Object.assign({ page: page, lang: document.documentElement.lang || "", ref: (document.referrer && new URL(document.referrer).host !== location.host) ? new URL(document.referrer).host : "" }, utm));
+  var dev = (function () { var w = Math.min(screen.width, innerWidth || screen.width); return w < 700 ? "m" : (w < 1100 && matchMedia("(pointer:coarse)").matches) ? "t" : "d" })();
+  jpush("page_view", Object.assign({ page: page, dev: dev, lang: document.documentElement.lang || "", ref: (document.referrer && new URL(document.referrer).host !== location.host) ? new URL(document.referrer).host : "" }, utm));
 
   /* listen to the site's own analytics calls */
   var orig = window.track;
