@@ -33,7 +33,8 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
   try{Object.keys(sessionStorage).forEach(k=>{if(/^_cl/.test(k))sessionStorage.removeItem(k)})}catch(e){}}
  function apply(c){if(c&&c.a)loadGA();else stopGA();if(c&&c.r)loadClarity();else stopClarity();
   try{document.dispatchEvent(new CustomEvent("duj-consent",{detail:{a:!!(c&&c.a),r:!!(c&&c.r)}}))}catch(e){}}
- if(C)apply(C);
+ /* no choice stored yet: nothing is measured, and cookies left by the old site (before consent existed) are cleared */
+ if(C)apply(C);else{try{stopGA();stopClarity()}catch(e){}}
  window.dujConsent=()=>FRAMED?null:C;
  /* consent banner: accept / reject / choose (measurement, session recording); «إعدادات الخصوصية» on every page reopens it */
  const T=()=>document.documentElement.lang==="en"?{t:"Your privacy",p:"With your permission we measure visits (Google Analytics and our own visit log) and record sessions and heatmaps (Microsoft Clarity) to improve this site. Nothing is loaded or measured until you accept, and you can change your choice any time.",a:"Accept all",r:"Reject",s:"Choose",an:"Visit measurement (Google Analytics and our visit log)",rc:"Session recordings and heatmaps (Microsoft Clarity)",sv:"Save my choice",pol:"Privacy notice",set:"Privacy settings"}

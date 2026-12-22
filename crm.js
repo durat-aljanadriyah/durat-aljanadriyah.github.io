@@ -127,9 +127,11 @@
   if (/masterplan/.test(location.pathname)) {
     var data = null, tries = 0;
     /* if the CRM can't be reached, say so: statuses on the plan may be out of date (never show everything as confidently available) */
+    function stTxt() { return document.documentElement.lang === "en" ? "Plot statuses are not up to date right now. Please confirm with the sales team on 920066268." : "حالة القطع غير محدثة الآن. نرجو التأكد من فريق المبيعات على 920066268." }
     function stale(on) { window.DUJ_STATUS_STALE = !!on; document.body && document.body.classList.toggle("ststale", !!on); var b = document.getElementById("stBan");
-      if (on && !b) { b = document.createElement("div"); b.id = "stBan"; b.setAttribute("role", "status"); b.style.cssText = "position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);background:rgba(232,135,90,.95);color:#0a1c2a;font:600 12.5px/1.4 var(--f,Almarai,sans-serif);padding:7px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)";
-        b.textContent = document.documentElement.lang === "en" ? "Plot statuses are not up to date right now. Please confirm with the sales team on 920066268." : "حالة القطع غير محدثة الآن. نرجو التأكد من فريق المبيعات على 920066268."; document.body.appendChild(b) }
+      if (on && !b) { b = document.createElement("div"); b.id = "stBan"; b.setAttribute("role", "status"); b.style.cssText = "position:fixed;z-index:41;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translateX(-50%);max-width:min(92vw,520px);text-align:center;pointer-events:none;background:rgba(232,135,90,.95);color:#0a1c2a;font:600 12.5px/1.4 var(--f,Almarai,sans-serif);padding:7px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+        document.body.appendChild(b); if (!stale.obs) { stale.obs = new MutationObserver(function () { var x = document.getElementById("stBan"); if (x) x.textContent = stTxt() }); stale.obs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) } }
+      if (on && b) b.textContent = stTxt();
       if (!on && b) b.remove() }
     fetch(CRM + "/api/public/inventory").then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { data = d; stale(false); (function wait() { if (!apply(data) && tries++ < 60) setTimeout(wait, 500) })() }).catch(function () { setTimeout(function () { stale(true) }, 1500) });
     // keep statuses fresh while the page is open: every 60 s, only when the tab is visible

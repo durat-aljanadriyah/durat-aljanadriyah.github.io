@@ -179,6 +179,8 @@ document.addEventListener("submit", e => { if (!e.target || e.target.id !== "sFo
 /* ---------- boot ---------- */
 function boot() { if (typeof U === "undefined" || !U.length || !document.getElementById("sForm")) return setTimeout(boot, 300);
   document.body.appendChild(sw); document.body.appendChild(card); { const f = document.getElementById("fp"); if (f) new MutationObserver(() => { if (!f.classList.contains("hide") && card.classList.contains("on")) closeCard() }).observe(f, { attributes: true, attributeFilter: ["class"] }) } swDraw(); swPos(); addEventListener("resize", swPos); setInterval(swPos, 1500);
+  /* language switch: everything this file drew is drawn again in the new language (switch, open suggestions, open block card) */
+  new MutationObserver(() => { swDraw(); swPos(); const sg = document.getElementById("sug"); if (sg && sg.classList.contains("on")) { sg.classList.remove("on"); sg.innerHTML = "" } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   const sIn = document.getElementById("sIn"); if (sIn) { sIn.setAttribute("inputmode", "text"); const ph = () => sIn.placeholder = tx("رقم القطعة أو البلوك (ب12)", "Plot or block no. (b12)"); ph(); new MutationObserver(ph).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) }
   const q = new URLSearchParams(location.search); const bq = +q.get("block"); if (q.get("by") === "block" || bq) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
 boot();

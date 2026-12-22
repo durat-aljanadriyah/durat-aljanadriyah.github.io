@@ -7,7 +7,7 @@
 /* one source of truth for prices: the CRM switch applied by crm.js (window.ANARA_PRICES), read live */
 const POL={get price(){return window.ANARA_PRICES!==false},set price(v){},status:true,counts:true};
 const shown=u=>!!(POL.price&&u&&u.price>0&&u.st!=="s");
-const TELN="920066268",WEB="durrat.waheejsa.com/ar";
+const TELN="920066268";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const isAr=s=>/[؀-ۿ]/.test(s);
 let L="ar";/* language of the current reply */
@@ -229,7 +229,7 @@ const R=()=>({t:[],cards:[],chips:[],run:[]});
 const chipQ=(ar,en)=>({q:tr(ar,en)});
 const SALES=()=>({l:tr("سجل اهتمامك","Register interest"),a:"reg:"+(sel||"")});
 const LOCC=()=>({l:tr("افتح صفحة الموقع","Open the location page"),a:"href:location.html"});
-const CALLS=()=>tr(`الرقم الموحد ${TELN}، أو الموقع ${WEB}`,`the unified number ${TELN} or ${WEB}`);
+const CALLS=()=>tr(`الرقم الموحد ${TELN} أو واتساب على الرقم نفسه`,`the unified number ${TELN}, or WhatsApp on the same number`);const WAC=()=>({l:tr("واتساب المبيعات","WhatsApp sales"),a:"wa"});
 
 /* ---------- approved knowledge (DUJ project facts) ---------- */
 const DRIVE=[["dammam","طريق الدمام|الدمام|dammam road|dammam",6,"طريق الدمام","Dammam Road"]];
@@ -263,7 +263,7 @@ function know(n,ty){know.ty=ty||null;/* returns [{i,t,chips,run}] in order of ap
  add(/(?:^| )(?:ال)?(?:مجمع|مشروع|حي|مخطط) (?:مغلق|مسور|مسكر)|(?:^| )(?:حراسه|حراسات|حارس|سكيورتي|بوابات امنيه)(?= |$)|gated|security|guards?(?= |$)/,"تفاصيل الأمن والبوابات يأكدها لك فريق المبيعات طال عمرك.","Security and gate arrangements are confirmed by the sales team.",{chips:sales,sens:1});
  add(/دعم (?:ال)?سكني|الدعم السكني|(?:^| )سكني(?= (?:دعم|برنامج))|الصندوق العقاري|صندوق التنميه|housing support|sakani|redf/,"برامج الدعم السكني والتمويل عند فريق المبيعات طال عمرك، يوضحون لك المتاح.","Housing support and financing programmes are handled by the sales team, who will explain what is available.",{chips:sales,sens:1});
  add(/كم (?:مدخل|بوابه)|عدد (?:ال)?(?:مداخل|بوابات)|how many (?:entrances|gates|entries)/,"درة الجنادرية واجهتها الشرقية على طريق خريص، وعدد المداخل وتفاصيلها يأكدها لك فريق المبيعات.","Durat Al Janadriyah's eastern frontage is on Khurais Road. The number of entrances and their details are confirmed by the sales team.",{chips:sales,sens:1});
- add(/الموقع (?:الالكتروني|الرسمي)|موقعكم (?:الالكتروني|الرسمي|علي النت)|رابط الموقع|(?:^| )(?:الويب|ويب سايت|website|web site|site address|url)(?= |$)|(?:^| )(?:ايميل|email)(?= |$)/,`الموقع الرسمي ${WEB}، والرقم الموحد ${TELN}.`,`The official website is ${WEB}, and the unified number is ${TELN}.`,{id:"web"});
+ add(/الموقع (?:الالكتروني|الرسمي)|موقعكم (?:الالكتروني|الرسمي|علي النت)|رابط الموقع|(?:^| )(?:الويب|ويب سايت|website|web site|site address|url)(?= |$)|(?:^| )(?:ايميل|email)(?= |$)/,`هذا هو موقع المخطط التفاعلي، وروابط وهيج العقارية الرسمية في أسفل الصفحة الرئيسية. والرقم الموحد ${TELN}.`,`This is the interactive plan site; Waheej Real Estate's official links are at the foot of the home page. The unified number is ${TELN}.`,{id:"web"});
  /* sensitive topics: always the sales team */
  const S2=(re,ar,en)=>add(re,ar,en,{chips:sales,sens:1});
  S2(/تقسيط|اقساط|قسط|دفعات|خطه (?:ال)?دفع|خطط (?:ال)?دفع|طريقه (?:ال)?(?:دفع|سداد)|جدول (?:ال)?(?:دفع|سداد|دفعات)|كيف (?:ادفع|اسدد|الدفع|السداد)|installments?|instalments?|payment (?:plan|schedule|terms|options)|how (?:do|can) i pay/,"السداد طال عمرك على خطوتين بلا أقساط: ضمان حجز 5% تحوله خلال 24 ساعة من توقيع نموذج الضمان، وهو ليس جزءا من قيمة الأرض ويرد لك عند الإفراغ. ثم تسدد كامل قيمة الأرض 100% عند الإفراغ. وتضاف ضريبة التصرفات العقارية 5%. فريق المبيعات يؤكد لك التفاصيل.","Payment is in two steps, with no instalments: a 5% reservation guarantee transferred within 24 hours of signing the guarantee form. It is not part of the land price and is paid back to you at title transfer. You then pay the full land price (100%) at title transfer. The 5% real-estate transaction tax is added. The sales team confirms the details.");
@@ -279,8 +279,8 @@ function know(n,ty){know.ty=ty||null;/* returns [{i,t,chips,run}] in order of ap
  S2(/محامي|قانوني|عقد قانوني|legal advice|lawyer|قضيه/,"ما أقدم استشارة قانونية، وفريق المبيعات يزودك بنموذج العقد والشروط.","I can't give legal advice; the sales team will share the contract and terms.");
  S2(/استثمار|استثمر|invest/,"ما أقدر أعطي رأيا ماليا، لكن ننصحك بزيارة المشروع، وفريق المبيعات يوضح لك التفاصيل.","I cannot give a financial opinion, but I recommend visiting the project. The sales team will explain the details.");
  {const av=U.filter(u=>u.st==="a").length;add(/(?:^| )كم (?:عدد )?(?:ال)?(?:قطع|قطعه|اراضي|ارض|وحدات|وحده)|عدد (?:ال)?(?:قطع|اراضي|وحدات)|(?:^| )كم (?:باقي|بقي|متاح|متوفر)|how many (?:plots|lots|units|lands)|how many (?:are )?(?:left|available)|number of plots/,`في درة الجنادرية ${N(U.length+(window.P2N?P2N.size:0))} قطعة. المرحلة الأولى معروضة للبيع الآن وفيها ${N(U.length)} قطعة: ${useSummary().replace(/^في درة الجنادرية /,"")} والمتاح منها ${N(av)} قطعة. والمرحلة الثانية ${window.P2N?N(P2N.size)+" قطعة ":""}قريبا. التوفر يتغير، وفريق المبيعات يأكده لك.`,`Durat Al Janadriyah has ${N(U.length+(window.P2N?P2N.size:0))} plots. Phase 1 is on sale now with ${N(U.length)} plots: ${useSummary().replace(/^Durat Al Janadriyah has /,"")} ${N(av)} of them are available. Phase 2${window.P2N?" ("+N(P2N.size)+" plots)":""} is coming soon. Availability changes, so the sales team confirms it.`,{chips:[Object.assign(chipQ("ورني القطع المتاحة","Show available plots"),{y:1}),SALES()]})}
- if(!out.some(x=>x.id==="dp")){const re=/سعر|اسعار|بكم|كم (?:قيمه|قيمتها|تكلف)|price|prices|cost|how much/;const pl=U.filter(u=>shown(u)&&u.st==="a"&&(!know.ty||!know.ty.size||know.ty.has(u.ty)));
-  if(pl.length){const mn=Math.min(...pl.map(u=>u.price));const nm=know.ty&&know.ty.size===1?TYN[[...know.ty][0]][L==="ar"?0:1]:tr("القطع","plots");add(re,`أسعار ${nm} المتاحة على المخطط تبدأ من ${N(mn)} ر.س طال عمرك، وكل قطعة سعرها ظاهر في بطاقتها. عطني رقم القطعة وأعطيك سعرها، وخطط الدفع عند فريق المبيعات.`,`Available ${nm} on the plan start from SAR ${N(mn)}, and each plot shows its price on its card. Give me a plot number for its price. Payment plans are with the sales team.`,{sens:1,price:1,chips:[SALES()]})}
+ if(!out.some(x=>x.id==="dp")){const re=/^(?!.*(?:deposit|guarantee|down ?payment|ضمان|عربون|مقدم)).*(?:سعر|اسعار|بكم|كم (?:قيمه|قيمتها|تكلف)|price|prices|cost|how much)/;const pl=U.filter(u=>shown(u)&&u.st==="a"&&(!know.ty||!know.ty.size||know.ty.has(u.ty)));
+  if(pl.length){const mn=Math.min(...pl.map(u=>u.price));const nm=know.ty&&know.ty.size===1?TYN[[...know.ty][0]][L==="ar"?0:1]:tr("القطع","plots");add(re,`أسعار ${nm} المتاحة على المخطط تبدأ من ${N(mn)} ر.س طال عمرك، وكل قطعة سعرها ظاهر في بطاقتها. عطني رقم القطعة وأعطيك سعرها. وطريقة السداد واحدة: ضمان حجز 5% يرد لك عند الإفراغ، ثم كامل قيمة الأرض عند الإفراغ.`,`Available ${nm} on the plan start from SAR ${N(mn)}, and each plot shows its price on its card. Give me a plot number for its price. There is one way to pay: a 5% reservation guarantee that is paid back at title transfer, then the full land price at title transfer.`,{sens:1,price:1,chips:[SALES()]})}
   else S2(re,"السعر عند الطلب، وفريق المبيعات يعطيك السعر لأي قطعة تختارها.","Prices are on request. The sales team will give you the price of any plot you choose.")}
  /* project */
  add(/مرافق|خدمات (?:المشروع|المخطط|داخل)|وش فيه|ايش فيه|وش يميز|مميزات|amenit|facilities|what is (?:in|inside) (?:the project|the plan)|features|services in the plan/,AMEN().replace(/\.$/,"")+". قل لي أي واحد منها وأوريك مكانه على المخطط، أو أصفي لك القطع القريبة منه.",AMEN()+" Name one and I will show you where it is on the plan, or filter the plots close to it.",{chips:[chipQ("وين الجامع؟","Where is the jami?"),chipQ("قطع قريبة من حديقة","Plots near a park")],run:()=>amTour(["jami","mosque","school","health","mall","municipal","park"],tr("خدمات المخطط","Services in the plan"))});
@@ -365,7 +365,9 @@ function clause(raw){const n=nz(raw),r=R(),s=slots(n);const words=n.split(" ").l
  if(HOWBUY.test(n)&&!REGASK.test(n)){r.t.push(tr("الخطوات طال عمرك: تختار القطعة، ثم يصدر لك فريق المبيعات نموذج ضمان الحجز وتوقعه، وتحول ضمان الحجز 5% خلال 24 ساعة من التوقيع إلى الحساب البنكي المذكور في النموذج، ثم تسدد كامل قيمة الأرض 100% عند الإفراغ ويرد لك ضمان الحجز. وتضاف ضريبة التصرفات العقارية 5%. فريق المبيعات يؤكد لك التفاصيل. تبي أسجل اهتمامك؟","The steps: you choose a plot, the sales team issues the reservation guarantee form and you sign it, you transfer the 5% reservation guarantee within 24 hours of signing to the bank account stated on the form, then you pay the full land price (100%) at title transfer and the guarantee is paid back to you. A 5% real-estate transaction tax is added. The sales team confirms the details. Shall I register your interest?"));r.chips.push(Object.assign(SALES(),{y:1}),chipQ("ورني القطع المتاحة","Show available plots"));return r}
  /* 0e «أو» between two different conditions. The plan filter can only narrow, so the two conditions are counted separately and together, and the visitor picks which to show. */
  {const mo=/^(.+?) (?:او|or) (.+)$/.exec(n);if(mo&&!s.plots.length){const sa=slots(mo[1]),sb=slots(mo[2]);const sig=x=>["ty","st","fc","sw","nr"].filter(k=>x[k].size).concat(["zn","pr","ar","xw","corner","land","park","head","rd","blk"].filter(k=>x[k]));const ga=sig(sa),gb=sig(sb);
-   if(ga.length&&gb.length&&!sa.pr&&!sb.pr&&(!ga.some(k=>gb.includes(k))||(ga.join()==="nr"&&gb.join()==="nr"))){
+   /* one list said in two halves («فلل شمالية أو جنوبية», «فلل أو تجارية») is a plain multi-choice the filter handles itself; anything else is a real either/or */
+   const SETK=["ty","st","fc","sw"],sub=(x,y)=>x.every(k=>y.includes(k)),shared=ga.filter(k=>gb.includes(k)),oneList=(sub(ga,gb)||sub(gb,ga))&&shared.length>0&&shared.every(k=>SETK.includes(k));
+   if(ga.length&&gb.length&&!sa.pr&&!sb.pr&&(!oneList||(ga.join()==="nr"&&gb.join()==="nr"))){
     const A=U.filter(u=>matchS(u,sa)),B=U.filter(u=>matchS(u,sb)),inB=new Set(B.map(u=>u.n)),both=A.filter(u=>inB.has(u.n)),un=[...A,...B.filter(u=>!A.includes(u))];
     const rawP=String(raw).replace(/[?؟]/g," ").split(/\s+(?:أو|او|or)\s+/i),pa=(rawP[0]||"").trim(),pb=rawP.slice(1).join(tr(" أو "," or ")).trim();
     if(!un.length){r.t.push(tr("ما لقيت قطعا متاحة تطابق أيا من الشرطين. خفف الشروط شوي وأدور لك من جديد.","No available plots match either condition. Loosen the conditions and I will search again."));return r}
@@ -402,7 +404,7 @@ function clause(raw){const n=nz(raw),r=R(),s=slots(n);const words=n.split(" ").l
   if(list.length===1){if(!cmp.includes(list[0]))cmp.push(list[0]);r.run.push(trayDraw);r.t.push(tr(`أضفت القطعة ${list[0]} للمقارنة. عطني رقم القطعة الثانية.`,`Plot ${list[0]} is added. Give me the second plot number.`));return r}
   r.t.push(tr("أبشر، عطني أرقام القطع اللي تبي تقارن بينها، مثل: قارن 151 و 152.","Sure. Give me the plot numbers to compare, for example: compare 151 and 152."));return r}
  /* 3 sales number (only when asked) */
- if(/(?:رقم|جوال|هاتف|تلفون|واتس|واتساب|number|phone|whatsapp)[ء-يa-z ]{0,16}(?:مبيعات|تواصل|sales|contact|موحد|unified)|رقم التواصل|رقمكم|ارقامكم|الرقم الموحد|contact number|phone number|sales number|unified number|رقم المبيعات|كيف (?:اتواصل|اكلم)|how (?:do|can) i contact/.test(n)){r.t.push(tr(`الرقم الموحد لدرة الجنادرية ${TELN} طال عمرك، والموقع ${WEB}.`,`The Durat Al Janadriyah unified number is ${TELN}, and the website is ${WEB}.`));r.chips.push({l:tr("اتصل الآن","Call now"),a:"tel"},SALES());return r}
+ if(/(?:رقم|جوال|هاتف|تلفون|واتس|واتساب|number|phone|whatsapp)[ء-يa-z ]{0,16}(?:مبيعات|تواصل|sales|contact|موحد|unified)|رقم التواصل|رقمكم|ارقامكم|الرقم الموحد|contact number|phone number|sales number|unified number|رقم المبيعات|كيف (?:اتواصل|اكلم)|how (?:do|can) i contact/.test(n)){r.t.push(tr(`الرقم الموحد لدرة الجنادرية ${TELN} طال عمرك، وعليه واتساب أيضا.`,`The Durat Al Janadriyah unified number is ${TELN}; it is on WhatsApp too.`));r.chips.push({l:tr("اتصل الآن","Call now"),a:"tel"},WAC(),SALES());return r}
  /* 4 register, visit, sales */
  if(has(n,"سجل|سجلني|سجلي|تسجيل|مهتم|مهتمه|اهتمام|اهتمامي|احجز|احجزلي|حجز|ازور|زياره|موعد|معاينه|حولني|حولي|register|interested|interest|book|booking|reserve|visit|appointment|viewing|callback")||/(?:كلم|اكلم|تواصل|اتواصل|وصلني)[ء-ي ]{0,10}(?:مبيعات|المبيعات)|فريق المبيعات|(?:talk|speak|contact|connect)[a-z ]{0,10}sales|sales team|call me|contact me|sign me up|اشتري|ابي اشتري|(?:^| )buy(?= |$)|يكلمني|يكلمنا|يتصل (?:بي|علي|فيني)|اتصلوا|كلموني|دقوا علي|call ?back|someone (?:to )?call/.test(n)){
   const visit=has(n,"احجز|احجزلي|حجز|ازور|زياره|موعد|معاينه|book|booking|visit|appointment|viewing");const pn=s.plots[0]||sel||null;
@@ -535,6 +537,7 @@ const ALIAS=[[/^(?:رجع|رجعلي|رجعها|رجعه)(?: لي)? (?:كل شي
  [/where exactly|exact location|exactly where|located exactly/,"وين المشروع","where is the project"],
  [/شامل(?:ه)? (?:ال)?ضريبه|مع الضريبه|بدون ضريبه|includ\w* (?:the )?(?:vat|tax)|(?:vat|tax) included/,"كم الضريبه","vat"],
  [/تفاوض|يتفاوض|اخر سعر|نهايي السعر|negotia|best price|final price|last price/,"خصم","discount"]];
+const DEALASK=/(?:^| )(?:ال)?(?:خصم|خصومات|تخفيض|تخفيضات)(?=[ ؟?]|$)|تفاوض|يتفاوض|اخر سعر|نهايي السعر|(?:تنزل|تنزلون|نزلو|نزلوا|ينزل)[ء-ي ]{0,10}(?:السعر|سعر)|(?:تحجز|احجز|حجز|تمسك|امسك|خل|خلو|خلوا)(?:ون|و|وا)?(?:ها|ه)? لي[ء-ي ]{0,24}(?:لين|الي|حتي|لمده|اسبوع|شهر|ايام|يوم)|(?:^| )discounts?(?=[ ?]|$)|negotia|best price|final price|last price|lower (?:the )?price|hold (?:it|this|the plot|that)(?: plot)? for me|keep (?:it|this|the plot) for me|reserve (?:it|this) for me until/;
 const HUN={ثلاث:300,اربع:400,أربع:400,خمس:500,ست:600,سبع:700,ثمان:800,ثمن:800,تسع:900};
 function fixQ(raw){let t=String(raw).replace(/[،,.!؛…]+(?=\s|$)/g," ").replace(/\s+/g," ").trim()
   .replace(/^(?:ألو|الو|آلو|الوو|allo|alo|hallo)(?=\s|$)/i,"هلا")
@@ -552,6 +555,8 @@ function fixQ(raw){let t=String(raw).replace(/[،,.!؛…]+(?=\s|$)/g," ").repla
 
 /* ---------- a whole message ---------- */
 function answer(raw){QM=/[؟?]/.test(String(raw))?1:0;L=isAr(raw)?"ar":/[a-z]/i.test(raw)?"en":L||cl();if(L!==cl()){CL=L;try{labels();greet()}catch(e){}}micL="";try{raw=fixQ(raw)}catch(e){}
+ /* a discount, a price negotiation or "hold it for me": decided by the sales team only. No promise, and a real way to reach them. */
+ {const qd=nz(raw);if(DEALASK.test(qd)&&!ELIG.test(qd)){const r=R();r.t.push(tr(`الخصم ومدة الحجز يقررهما فريق المبيعات وحده طال عمرك، وما أقدر أوعدك بخصم ولا بحجز القطعة من هنا. كلمهم على ${CALLS()}، أو سجل اهتمامك ويتواصلون معك ويعطونك الجواب.`,`Discounts and how long a plot can be held are decided by the sales team only, so I cannot promise a discount or hold the plot from here. Reach them on ${CALLS()}, or register your interest and they will contact you with an answer.`));r.chips.push(Object.assign(SALES(),{y:1}),{l:tr("اتصل الآن","Call now"),a:"tel"},WAC());return r}}
  /* prices are on request: any price, budget or cheapest question goes to the sales team */
  if(!POL.price){const qn=nz(raw);if(/سعر|اسعار|بكم|بكام|قيمه|تكلف|ميزاني|مليون|ملايين|الف ريال|ريال|(?:^| )ر س(?= |$)|(?:^| )(?:ال)?(?:ارخص|رخيص|رخيصه|غالي|غاليه|اغلي)(?= |$)|(?:^| )(?:ال)?(?:خصم|خصومات)(?= |$)|عرض سعر|price|cost|budget|how much|million|riyal|(?:^| )sar(?= |$)|cheap|expensive|afford|discount|per (?:m2|meter|metre|sqm|square)/.test(qn)&&!PAYQ.test(qn)&&!ELIG.test(qn)){const r=R();r.t.push(tr(`الأسعار عند الطلب طال عمرك، وفريق المبيعات يعطيك سعر أي قطعة تختارها على ${CALLS()}. وطريقة السداد واحدة: ضمان حجز 5% يرد لك عند الإفراغ، ثم سداد كامل قيمة الأرض 100% عند الإفراغ. سجل اهتمامك ويتواصلون معك.`,`Prices are on request. The sales team will give you the price of any plot you choose, on ${CALLS()}. There is one way to pay: a 5% reservation guarantee that is paid back to you at title transfer, then the full land price (100%) at title transfer. Register your interest and they will contact you.`));r.chips.push(SALES(),chipQ("ورني القطع المتاحة","Show available plots"));if(sel)r.cards.push(sel);return r}}
  const parts=raw.split(/[؟?\n]+|\s+(?:ثم|وبعدين|وبعدها|and then|then|after that)\s+|\s+(?=و(?:سجل|قارن|ودني|ورني|افتح|احجز|امسح)[ء-ي]*(?:\s|$))|\s+and\s+(?=(?:register|compare|show|open|take|book|clear|reset)\b)/i).map(x=>x.trim()).filter(Boolean);
@@ -656,6 +661,8 @@ body.copSp #pins .px,body.copSp #pins .zl{opacity:0!important;pointer-events:non
  body.copO #bar,body.copO #ctrl,body.copO #todB,body.copO #hint,body.copO #tray{opacity:0!important;pointer-events:none!important}
  body.copO #card{opacity:0!important;pointer-events:none!important}
 }
+/* between phone and desktop there is no room for the plot card beside the open assistant: the card steps aside (as on phones) and never slides off the edge */
+@media (min-width:861px) and (max-width:960px){body.copO #card{opacity:0!important;pointer-events:none!important}}
 @media (prefers-reduced-motion:reduce){#cop,#copB,#cop .m,#cop .pc,#cop .ch{animation:none!important;transition:opacity .2s!important}#copB .pl{display:none}}
 #cop .mic[hidden]{display:none!important}
 `;
@@ -668,7 +675,9 @@ let micL="";
 function micLang(){return micL||cl()}
 function micPaint(){const b=el.querySelector(".ml");if(!b)return;const to=cl()==="ar"?"en":"ar";b.textContent=to==="ar"?"العربية":"English";b.setAttribute("aria-label",to==="ar"?"التحويل إلى العربية":"Switch to English");b.lang=to}
 function freshChat(){try{spotStop()}catch(e){}hist=[];log.innerHTML="";greeted=1;greet();log.scrollTop=0}
-function setChatLang(l){CL=l;L=l;micL="";labels();freshChat();save()}
+/* a language switch keeps the conversation: only an untouched chat (greeting alone) is started again in the new language */
+const talked=()=>hist.some(h=>/class="m u\b/.test(h));
+function setChatLang(l){CL=l;L=l;micL="";labels();if(!talked())freshChat();save()}
 function micStart(){if(!SR){post("a",`<p>${tr("المتصفح هذا ما يدعم الإدخال الصوتي. اكتب سؤالك طال عمرك.","This browser does not support voice input. Please type your question.")}</p>`);return}
  const prev=rec;micStop(true);let r1;try{r1=micStart.R||(micStart.R=new SR())}catch(e){return}const my=(micStart.n=(micStart.n||0)+1);rec=r1;r1.t0=Date.now();const ML=micLang();r1.lang=ML==="en"?"en-US":"ar-SA";r1.interimResults=true;r1.continuous=false;r1.maxAlternatives=4;let heard="",sent=0,live=0,tm=[];
  const hint=(ar,en)=>{clearTimeout(micStart.ht);inp.placeholder=ML==="ar"?ar:en;micStart.ht=setTimeout(()=>{if(!listening)inp.placeholder=UI().ph},4500)};clearTimeout(micStart.ht);
@@ -751,7 +760,7 @@ function act(a){const [k,v]=a.split(":");const n=+v;
  else if(k==="list"){toggle(0);setTimeout(()=>{fp(true);const b=$('#fp [data-tab="l"]');b&&b.click()},200)}
  else if(k==="reset"){fReset();fApply();fitSite(900);post("a",`<p>${tr("رجعت المخطط يعرض كل القطع.","The plan shows all plots again.")}</p>`);save()}
  else if(k==="lang"){setChatLang(v);try{if(SR)micStart()}catch(e){}return}
- else if(k==="tel"){location.href="tel:"+TELN}else if(k==="href"){location.href=v+"?lang="+lang}
+ else if(k==="tel"){location.href="tel:"+TELN}else if(k==="wa"){try{window.open("https://wa.me/"+(window.SALES_WA||"966920066268"),"_blank","noopener")}catch(e){location.href="https://wa.me/"+(window.SALES_WA||"966920066268")}}else if(k==="href"){location.href=v+"?lang="+lang}
  window.track&&track("copilot_action",{action:k})}
 let lastQ="",lastQT=0;
 let viaMic=0;
@@ -788,7 +797,7 @@ function hook(){{const _go=window.go;if(typeof _go==="function")window.go=functi
  const _p=window.pins;window.pins=function(){_p.apply(this,arguments);try{PG.forEach(g=>{g.el.style.transform=`translate(${g.p[0]*IW*view.s+view.x}px,${g.p[1]*IW*view.s+view.y}px)`})}catch(e){}if(!SP)return;try{const sc=view.s;for(let i=0;i<SP.items.length;i++){const it=SP.items[i];if(it.el&&!it.el.isConnected){spotStop();return}const x=it.p[0]*IW*sc+view.x,y=it.p[1]*IW*sc+view.y;if(it.mk)it.mk.style.transform=`translate(${x}px,${y}px)`;if(i===SP.i){SP.veil.style.setProperty("--sx",x+"px");SP.veil.style.setProperty("--sy",y+"px")}}}catch(e){}};
  /* the visitor takes the map back: the guided camera lets go */
  {const m=$("#map");const off=e=>{if(SP&&!(e.target.closest&&e.target.closest(".copMk,.am.copOn")))spotStop()};m.addEventListener("pointerdown",off,true);m.addEventListener("wheel",off,{capture:true,passive:true});document.addEventListener("keydown",e=>{if(e.key==="Escape")spotStop()})}
- const _r=window.render;let _pl=lang;window.render=function(){_r.apply(this,arguments);try{if(lang!==_pl){_pl=lang;CL="";L=lang;micL="";labels();if(greeted)freshChat();save()}else labels()}catch(e){}}}
+ const _r=window.render;let _pl=lang;window.render=function(){_r.apply(this,arguments);try{if(lang!==_pl){_pl=lang;CL="";L=lang;micL="";labels();if(greeted&&!talked())freshChat();save()}else labels()}catch(e){}}}
 function start(){if(typeof U==="undefined"||!U.length||typeof S==="undefined"||!S){return setTimeout(start,250)}build();hook();window.DujCopilot={ask:t=>{toggle(1);ask(t)},answer:t=>{try{spotStop(1)}catch(e){}return answer(t)},open:()=>toggle(1),close:()=>toggle(0)}}
 start();
 })();

@@ -34,3 +34,14 @@ html[lang=en] .phmix .sep::before{content:","}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
  .rv{opacity:1!important;transform:none!important}
 }
+
+/* Wave K */
+/* the hidden page heading is read in the page language only */
+html[lang=en] h1.vh [lang=ar],html:not([lang=en]) h1.vh [lang=en]{display:none}
+/* phones: a chip never cuts its own words; rows that hold chips scroll sideways instead */
+@media (max-width:480px){
+ .lang .chip{min-width:40px!important;padding:0 6px!important}
+ :is(#bar,.cats,#fAct,#zsw,.hdr .views) .chip{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+ :is(#bar,.cats,#fAct,#zsw) .chip>:is(span,b,small){overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+ :is(.cats,#fAct){overflow-x:auto;scrollbar-width:none}
+}

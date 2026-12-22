@@ -14,7 +14,24 @@
  let last=null;
  function watch(d){new MutationObserver(()=>{const on=d.classList.contains("on");if(on&&!d._open){d._open=1;last=document.activeElement;setTimeout(()=>{const f=d.querySelector(".mb "+FOC)||d.querySelector(FOC);f&&f.focus({preventScroll:true})},60)}else if(!on&&d._open){d._open=0;try{last&&last.focus({preventScroll:true})}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["class"]});
   d.addEventListener("keydown",e=>{if(e.key!=="Tab"||!d.classList.contains("on"))return;const f=[...d.querySelectorAll(FOC)].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],b=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}})}
- function boot(){skip();label();const m=document.getElementById("modal");if(m)watch(m);
+ /* every control gets a name in the page language: fixed English labels in the markup are translated, and a control whose
+    words are hidden (icon-only at this width) is named from its own hidden words, its title or its image */
+ const EN_AR={"Zoom in":"تكبير","Zoom out":"تصغير","Show all":"عرض المخطط كاملا","Full screen":"ملء الشاشة","Exit full screen":"الخروج من ملء الشاشة","Share":"مشاركة","Cancel":"إلغاء","Close":"إغلاق","prev":"السابق","next":"التالي","Previous":"السابق","Next":"التالي","Search":"بحث","Language":"اللغة","Journey":"خطوات الجولة","Reset view":"إعادة ضبط العرض","Rotate":"تدوير","Menu":"القائمة","Back":"رجوع","Play":"تشغيل","Pause":"إيقاف مؤقت","Filters":"التصفية","Saved":"المحفوظات","Compass":"البوصلة","Toggle":"تبديل","Show the area":"عرض المنطقة المحيطة","Day or night":"نهار أو ليل","Time of day":"وقت اليوم","Locate":"موقعي","Layers":"الطبقات","Durat Al Janadriyah by Waheej":"درة الجنادرية من وهيج العقارية","Durat Al Janadriyah":"درة الجنادرية"};
+ const AR_EN={};for(const k in EN_AR)AR_EN[EN_AR[k]]=k;
+ const BYID={zIn:["تكبير","Zoom in"],zOut:["تصغير","Zoom out"],zFit:["عرض المخطط كاملا","Show all"],zFull:["ملء الشاشة","Full screen"],hintX:["إلغاء","Cancel"],fShare:["مشاركة نتائج التصفية","Share these results"],todB:["وقت اليوم","Time of day"],copB:["اسأل يوفي","Ask Yovi"]};
+ function nameAll(){const A=ar();
+  document.querySelectorAll("[aria-label]").forEach(e=>{const v=e.getAttribute("aria-label");if(A&&EN_AR[v])e.setAttribute("aria-label",EN_AR[v]);else if(!A&&AR_EN[v])e.setAttribute("aria-label",AR_EN[v])});
+  for(const id in BYID){const e=document.getElementById(id);if(e&&e.dataset.an!=="x"){const cur=e.getAttribute("aria-label");if(!cur||EN_AR[cur]||AR_EN[cur]||e.dataset.an==="1"){e.setAttribute("aria-label",BYID[id][A?0:1]);e.dataset.an="1"}}}
+  document.querySelectorAll("button,[role=button],a[href],[role=tab],[role=menuitemradio],[role=menuitemcheckbox],[role=radio]").forEach(e=>{
+   if(e.dataset.an==="1"&&e.dataset.anl===(A?"ar":"en"))return;
+   const vis=(typeof e.innerText==="string"?e.innerText:e.textContent||"").replace(/\s+/g," ").trim();
+   if(vis){if(e.dataset.an==="2"){e.removeAttribute("aria-label");delete e.dataset.an}return}
+   if(e.dataset.an!=="2"&&(e.getAttribute("aria-label")||e.getAttribute("aria-labelledby")))return;
+   const hid=(e.textContent||"").replace(/\s+/g," ").trim(),im=e.querySelector("img[alt]:not([alt=''])"),ti=e.getAttribute("title")||"";
+   const nm=hid||ti||(im&&im.getAttribute("alt"))||"";if(nm){e.setAttribute("aria-label",nm);e.dataset.an="2";e.dataset.anl=A?"ar":"en"}})}
+ let nt=0;const nameSoon=()=>{clearTimeout(nt);nt=setTimeout(nameAll,250)};
+ function boot(){skip();label();nameAll();try{new MutationObserver(nameSoon).observe(document.body,{childList:true,subtree:true});addEventListener("resize",nameSoon)}catch(e){}
+  new MutationObserver(nameAll).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});const m=document.getElementById("modal");if(m)watch(m);
   new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

@@ -330,12 +330,12 @@ function cardPos(){if(!sel||mob())return;const u=byN[sel];if(!u||!u.p)return;con
   const L=u.bb[0]*IW*view.s+view.x,R=u.bb[2]*IW*view.s+view.x,xc=(L+R)/2,yt=u.bb[1]*IW*view.s+view.y,yc=((u.bb[1]+u.bb[3])/2)*IW*view.s+view.y;
   card.classList.remove("below");card.classList.add("side");
   /* the layout is chosen once per opening, so the card never jumps between above and beside while the map moves */if(!card._lock||card._lock.n!==sel)card._lock={n:sel,top:cardMode==="top"&&(yt-CG-card.offsetHeight)>=84};const fitsTop=card._lock.top;
-  if(fitsTop){if(wr.style.maxHeight)wr.style.maxHeight="";const ch=card.offsetHeight;const A=availX(w);let X=Math.max(A[0]+12,Math.min(A[1]-cw-12,xc-cw/2)),y=Math.max(12,yt-CG-ch);
+  if(fitsTop){if(wr.style.maxHeight)wr.style.maxHeight="";const ch=card.offsetHeight;const A=availX(w);let X=Math.max(A[0]+12,Math.min(A[1]-cw-12,xc-cw/2)),y=Math.max(12,yt-CG-ch);X=Math.max(12,Math.min(w-cw-12,X));
    wr.style.transformOrigin="50% 100%";card.style.transform=`translate(${Math.round(X)}px,${Math.round(y)}px)`;return}
   /* the card never runs under the bottom filter bar */const bb_=(()=>{const b=$("#bar");if(!b||mob())return 16;const r=b.getBoundingClientRect();return r.height&&r.top<h?h-r.top+12:16})();
   {const mh=Math.max(300,h-84-bb_)+"px";if(wr.style.maxHeight!==mh)wr.style.maxHeight=mh}
   const ch=card.offsetHeight,T=84,B=h-bb_;
-  let X=ar?L-CGS-cw:R+CGS;if(ar&&X<12&&R+CGS+cw<w-12)X=R+CGS;if(!ar&&X+cw>w-12&&L-CGS-cw>12)X=L-CGS-cw;{const A=availX(w);X=Math.max(A[0]+12,Math.min(A[1]-cw-12,X))}
+  let X=ar?L-CGS-cw:R+CGS;if(ar&&X<12&&R+CGS+cw<w-12)X=R+CGS;if(!ar&&X+cw>w-12&&L-CGS-cw>12)X=L-CGS-cw;{const A=availX(w);X=Math.max(A[0]+12,Math.min(A[1]-cw-12,X));X=Math.max(12,Math.min(w-cw-12,X))}
   let y=yc-ch/2;y=Math.max(T,Math.min(B-ch,y));
   wr.style.transformOrigin=`${X<L?"100%":"0"} 50%`;card.style.transform=`translate(${Math.round(X)}px,${Math.round(y)}px)`}
 function simOf(u){if(!u.xy)return[];return U.filter(x=>x!==u&&x.st==="a"&&x.ty===u.ty&&x.xy).map(x=>[x,Math.hypot(x.xy[0]-u.xy[0],x.xy[1]-u.xy[1])]).sort((a,b)=>a[1]-b[1]).slice(0,4)}
@@ -524,7 +524,7 @@ addEventListener("resize",()=>{setMin();frame()});
   setTimeout(()=>{$("#boot").classList.add("out");const pn=+q.get("plot");if(pn&&byN[pn])setTimeout(()=>select(pn),500);else{const ls=[...new Set((q.get("list")||"").split(/[.,\s]+/).map(Number))].filter(n=>byN[n]).slice(0,12);if(ls.length)setTimeout(()=>showList(ls),700)}},350)})();
 
 /* phones: search collapses to an icon */
-(function(){const f=$("#sForm"),i=$("#sIn");if(!f)return;f.addEventListener("click",e=>{if(!mob())return;if(!f.classList.contains("open")){e.preventDefault();f.classList.add("open");setTimeout(()=>i.focus(),50)}},true);
+(function(){const f=$("#sForm"),i=$("#sIn");if(!f)return;f.addEventListener("click",e=>{if(!mob()&&!e.target.closest("input,button")){i.focus();return}});f.addEventListener("click",e=>{if(!mob())return;if(!f.classList.contains("open")){e.preventDefault();f.classList.add("open");setTimeout(()=>i.focus(),50)}},true);
  i.addEventListener("blur",()=>{if(mob()&&!i.value)setTimeout(()=>f.classList.remove("open"),150)})})();
 
 function goZone(k){if(k==="P2"){toast(t("p2soon"));setTimeout(vbDraw,50);return}/*d18zone*/if(!(S&&S.zp)&&(k==="P1"||!k)){setView("05").then(()=>goZone(k));return}hz=null;window.track&&track("zone_select",{zone:k||"all"});F.zn=k||"";try{vbDraw()}catch(_){}if(sel)deselect&&deselect();chips();applyF();if(k&&S&&S.zp){const Z=S.zp.filter(z=>z.ph===(k==="P1"?1:2));let a=1e9,b=1e9,c=-1e9,d=-1e9;Z.forEach(z=>z.pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));go(fitBox([a/IW,b/IW,c/IW,d/IW],.92),1100);lastV="";frame()}else if(k)go(fitBox(bbox(U.filter(u=>u.z===k&&u.p)),.9),1300);else{fitSite(1000);flashTags()}}
