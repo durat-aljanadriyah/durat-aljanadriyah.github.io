@@ -1,0 +1,7 @@
+/* Almarai, self-hosted (SIL OFL, see fonts/Almarai-OFL.txt). No request leaves the site for fonts. Three cuts on purpose: 400 text and headings, 700 labels and actions, 800 emphasis. Lighter weights map to 400. */
+@font-face{font-family:Almarai;src:url(fonts/alm-ar-400.woff2) format("woff2");font-weight:300 500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Almarai;src:url(fonts/alm-ar-700.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Almarai;src:url(fonts/alm-ar-800.woff2) format("woff2");font-weight:800 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Almarai;src:url(fonts/alm-la-400.woff2) format("woff2");font-weight:300 500;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Almarai;src:url(fonts/alm-la-700.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Almarai;src:url(fonts/alm-la-800.woff2) format("woff2");font-weight:800 900;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2122,U+2190-21FF}

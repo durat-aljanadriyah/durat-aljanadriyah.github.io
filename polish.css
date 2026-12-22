@@ -1,0 +1,36 @@
+/* Wave F polish layer. Loaded last on every page. Rules here are small, global and safe to remove one by one.
+   Type scale (px): 12 small · 13 secondary · 14 body · 16 lead · 20 / 24 / 30 headings (fluid display sizes sit above 30).
+   Weights: 400 text and headings, 700 labels and actions, 800 rare emphasis. Almarai is shipped in those three cuts only,
+   so the old light (200/300) headings are set to 400 on purpose. Spacing steps: 4 8 12 16 24 32. Radii: 12 controls, 24 cards, 999 pills. */
+
+/* keyboard focus is always visible */
+:focus-visible{outline:2px solid #e8875a;outline-offset:2px}
+.search input:focus-visible,.form input:focus-visible,.rgf input:focus-visible{outline:2px solid #e8875a;outline-offset:1px}
+
+/* screen-reader-only text */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* touch targets: the visible size stays, the tappable area grows to 44px */
+:where(.chip,.ib,.steps a,#pcard .x,#pcard .btn,#tray .btn,#card .acts .btn,#fp .ftabs button,#zNav button,#cmSeg button,.useg button,#copCap button,.dujpv):not(.glass){position:relative}
+:is(.chip,.ib,.steps a,#pcard .x,#pcard .btn,#tray .btn,#card .acts .btn,#fp .ftabs button,#zNav button,#cmSeg button,.useg button,#copCap button):not(.glass):not(.cats .chip)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);background:none;box-shadow:none;border:0;border-radius:0;pointer-events:auto}
+
+/* Arabic running text needs air: 1.4 minimum (numbers keep their tight setting) */
+html[lang=ar] h2,html[lang=ar] .hero h1,html[lang=ar] .ub h3,html[lang=ar] #pcard h4,html[lang=ar] #card h3,html[lang=ar] #card .ov h3,html[lang=ar] .kv span,html[lang=ar] #places li .nm,html[lang=ar] .panel .row span,html[lang=ar] .zl .tx,html[lang=ar] #hint,html[lang=ar] .px .pv .t,html[lang=ar] #card .kf span,html[lang=ar] .stats b.loc{line-height:1.4!important}
+
+/* landing text is in the HTML; if scripts do not run, show it and drop the loading screen */
+html:not(.js) .rv,html.rvfail .rv{opacity:1!important;transform:none!important}
+html:not(.js) .clip,html.rvfail .clip{clip-path:inset(0 0 0 0 round 24px)!important}
+html:not(.js) #boot{display:none!important}
+
+/* one entrance: the hero. Sections below simply fade in, no slide, no stagger */
+main section:not(.hero) .rv{transform:none;transition:opacity .45s ease;transition-delay:0s}
+
+/* list separator that follows the page language */
+.phmix .sep::before{content:"،"}
+html[lang=en] .phmix .sep::before{content:","}
+
+/* reduced motion: nothing loops, nothing slides */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+ .rv{opacity:1!important;transform:none!important}
+}

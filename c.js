@@ -3,43 +3,67 @@ window.ANARA_PRICES=false;
 /* Sales WhatsApp: the 920 line has WhatsApp. Every wa.me link on the site uses this number. */
 window.SALES_WA="966920066268";window.SALES_TEL="920066268";
 /* ANALYTICS — GA4 measurement ID and Microsoft Clarity project ID.
-   Privacy (PDPL): nothing is measured before the visitor chooses. GA4 runs in Consent Mode v2 with everything denied by default;
-   Clarity (heatmaps and session recordings) is loaded only after the visitor allows it. Add ?debug=1 to see every event in the console. */
+   Privacy (PDPL): nothing is loaded from Google or Microsoft, and no visitor id is created, before the visitor accepts.
+   After «رفض» nothing loads. Withdrawing consent stops measurement and clears its cookies and storage.
+   Fonts are self-hosted (fonts.css), so no page makes a request to Google before consent. Add ?debug=1 to see every event in the console. */
 const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
-(function(){const A=ANALYTICS,dbg=/[?&]debug=1/.test(location.search);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(!window.gtag)window.gtag=gtag;
+(function(){const A=ANALYTICS,dbg=/[?&]debug=1/.test(location.search);
+ const BASE=(document.currentScript&&document.currentScript.src)||location.href;
+ /* inside the CRM (staff) or any other frame: never measure */
+ const FRAMED=window.parent!==window;
+ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
  const page=((location.pathname.split("/").pop()||"index.html").replace(".html","")||"index");
  const CK="duj-consent",CV="2026-12-22";
  const read=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||"null");return c&&c.v===CV?c:null}catch(e){return null}};
  let C=read();
- gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
- if(A.ga4){const s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+A.ga4;document.head.appendChild(s);gtag("js",new Date());gtag("config",A.ga4,{page_title:document.title})}
- let clarityOn=false;
- function loadClarity(){if(clarityOn||!A.clarity)return;clarityOn=true;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity);try{clarity("consent")}catch(e){}}
- function apply(c){gtag("consent","update",{analytics_storage:c&&c.a?"granted":"denied"});if(c&&c.r)loadClarity();else if(clarityOn){try{clarity("consent",false)}catch(e){}}}
+ let gaLoaded=false,gaOn=false,clLoaded=false,clOn=false;
+ function loadGA(){if(!A.ga4||FRAMED)return;window["ga-disable-"+A.ga4]=false;gaOn=true;
+  if(gaLoaded){gtag("consent","update",{analytics_storage:"granted"});return}gaLoaded=true;window.gtag=gtag;
+  gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
+  const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+A.ga4;document.head.appendChild(s);
+  gtag("js",new Date());gtag("config",A.ga4,{page_title:document.title})}
+ function loadClarity(){if(!A.clarity||FRAMED)return;clOn=true;if(clLoaded){try{clarity("consent")}catch(e){}return}clLoaded=true;
+  (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity);try{clarity("consent")}catch(e){}}
+ /* remove a cookie on every domain level it may have been set on */
+ function killCookies(re){try{const hs=location.hostname.split("."),doms=[""];for(let i=0;i<hs.length-1;i++)doms.push("."+hs.slice(i).join("."));
+  document.cookie.split(";").forEach(c=>{const n=c.split("=")[0].trim();if(!n||!re.test(n))return;doms.forEach(d=>{document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"+(d?";domain="+d:"")})})}catch(e){}}
+ function stopGA(){if(A.ga4)window["ga-disable-"+A.ga4]=true;if(gaLoaded){try{gtag("consent","update",{analytics_storage:"denied"})}catch(e){}}gaOn=false;killCookies(/^(_ga|_gid|_gat|_gcl)/);
+  try{localStorage.removeItem("duj_sid")}catch(e){}}
+ function stopClarity(){if(clLoaded){try{clarity("consent",false)}catch(e){}try{clarity("stop")}catch(e){}}clOn=false;killCookies(/^(_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/);
+  try{Object.keys(sessionStorage).forEach(k=>{if(/^_cl/.test(k))sessionStorage.removeItem(k)})}catch(e){}}
+ function apply(c){if(c&&c.a)loadGA();else stopGA();if(c&&c.r)loadClarity();else stopClarity();
+  try{document.dispatchEvent(new CustomEvent("duj-consent",{detail:{a:!!(c&&c.a),r:!!(c&&c.r)}}))}catch(e){}}
  if(C)apply(C);
- window.dujConsent=()=>C;
- /* consent banner: accept / reject / choose (analytics, session recording); the footer link «إعدادات الخصوصية» reopens it */
- const T=()=>document.documentElement.lang==="en"?{t:"Your privacy",p:"We use analytics and, with your permission, session recordings and heatmaps to improve this site. Nothing is measured until you choose.",a:"Accept all",r:"Reject",s:"Choose",an:"Analytics (visits and pages)",rc:"Session recordings and heatmaps",sv:"Save my choice",pol:"Privacy notice"}
-  :{t:"خصوصيتك",p:"نستخدم أدوات قياس الزيارات، وبإذنك تسجيل الجلسات والخرائط الحرارية، لتحسين الموقع. لا نقيس أي شيء قبل أن تختار.",a:"قبول الكل",r:"رفض",s:"اختيار",an:"قياس الزيارات والصفحات",rc:"تسجيل الجلسات والخرائط الحرارية",sv:"حفظ اختياري",pol:"إشعار الخصوصية"};
+ window.dujConsent=()=>FRAMED?null:C;
+ /* consent banner: accept / reject / choose (measurement, session recording); «إعدادات الخصوصية» on every page reopens it */
+ const T=()=>document.documentElement.lang==="en"?{t:"Your privacy",p:"With your permission we measure visits (Google Analytics and our own visit log) and record sessions and heatmaps (Microsoft Clarity) to improve this site. Nothing is loaded or measured until you accept, and you can change your choice any time.",a:"Accept all",r:"Reject",s:"Choose",an:"Visit measurement (Google Analytics and our visit log)",rc:"Session recordings and heatmaps (Microsoft Clarity)",sv:"Save my choice",pol:"Privacy notice",set:"Privacy settings"}
+  :{t:"خصوصيتك",p:"بإذنك نقيس الزيارات (Google Analytics وسجل الزيارات الخاص بنا) ونسجل الجلسات والخرائط الحرارية (Microsoft Clarity) لتحسين الموقع. لا نحمل ولا نقيس أي شيء قبل موافقتك، وتقدر تغير اختيارك في أي وقت.",a:"قبول الكل",r:"رفض",s:"اختيار",an:"قياس الزيارات (Google Analytics وسجل الزيارات الخاص بنا)",rc:"تسجيل الجلسات والخرائط الحرارية (Microsoft Clarity)",sv:"حفظ اختياري",pol:"إشعار الخصوصية",set:"إعدادات الخصوصية"};
  function save(a,r){C={a:!!a,r:!!r,v:CV,t:new Date().toISOString()};try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}apply(C);close();try{window.track&&track("consent_set",{analytics:C.a?1:0,recording:C.r?1:0})}catch(e){}}
  function close(){const b=document.getElementById("dujcb");if(b)b.remove()}
- function open(det){close();const t=T(),b=document.createElement("div");b.id="dujcb";b.setAttribute("role","dialog");b.setAttribute("aria-labelledby","dujcbT");b.dir=document.documentElement.lang==="en"?"ltr":"rtl";
-  b.innerHTML=`<style>#dujcb{position:fixed;z-index:2147483000;inset-inline:12px;bottom:12px;max-width:440px;margin-inline-start:auto;background:rgba(10,28,42,.96);color:#eaedf0;border:1px solid rgba(234,237,240,.16);border-radius:16px;padding:16px 16px 14px;font:13.5px/1.6 var(--f,Almarai,system-ui,sans-serif);box-shadow:0 18px 50px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#dujcb b{display:block;font-size:15px;margin-bottom:4px}#dujcb p{margin:0 0 10px;color:#c9d3db}#dujcb a{color:#eaedf0;text-decoration:underline}#dujcb .row{display:flex;gap:8px;flex-wrap:wrap}#dujcb button{font:inherit;border-radius:10px;padding:8px 14px;border:1px solid rgba(234,237,240,.28);background:transparent;color:#eaedf0;cursor:pointer}#dujcb button.pri{background:#eaedf0;color:#0a1c2a;border-color:#eaedf0;font-weight:700}#dujcb label{display:flex;gap:8px;align-items:center;margin:6px 0}#dujcb input{width:18px;height:18px;accent-color:#e8875a}#dujcb .det{display:${det?"block":"none"};margin:2px 0 10px}</style>
-  <b id="dujcbT">${t.t}</b><p>${t.p} <a href="privacy.html">${t.pol}</a></p>
-  <div class="det"><label><input type="checkbox" id="dujcbA" ${C&&C.a?"checked":""}> ${t.an}</label><label><input type="checkbox" id="dujcbR" ${C&&C.r?"checked":""}> ${t.rc}</label></div>
-  <div class="row"><button type="button" class="pri" data-c="all">${t.a}</button><button type="button" data-c="no">${t.r}</button><button type="button" data-c="${det?"save":"det"}">${det?t.sv:t.s}</button></div>`;
+ function el(tag,attrs,txt){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e}
+ function css(){if(document.getElementById("dujcbS"))return;const l=el("link",{rel:"stylesheet",id:"dujcbS",href:new URL("consent.css?v=2",BASE).href});document.head.appendChild(l)}
+ function open(det){close();css();const t=T(),b=el("div",{id:"dujcb",role:"dialog","aria-labelledby":"dujcbT"});b.dir=document.documentElement.lang==="en"?"ltr":"rtl";
+  b.appendChild(el("b",{id:"dujcbT"},t.t));
+  const p=el("p",null,t.p+" ");p.appendChild(el("a",{href:new URL("privacy.html",BASE).href},t.pol));b.appendChild(p);
+  if(det){const d=el("div",{class:"det"});[["dujcbA",t.an,C&&C.a],["dujcbR",t.rc,C&&C.r]].forEach(x=>{const l=el("label"),i=el("input",{type:"checkbox",id:x[0]});i.checked=!!x[2];l.appendChild(i);l.appendChild(document.createTextNode(" "+x[1]));d.appendChild(l)});b.appendChild(d)}
+  const row=el("div",{class:"row"});row.appendChild(el("button",{type:"button",class:"pri","data-c":"all"},t.a));row.appendChild(el("button",{type:"button","data-c":"no"},t.r));row.appendChild(el("button",{type:"button","data-c":det?"save":"det"},det?t.sv:t.s));b.appendChild(row);
   b.addEventListener("click",e=>{const k=e.target.closest("[data-c]");if(!k)return;const v=k.dataset.c;if(v==="all")save(1,1);else if(v==="no")save(0,0);else if(v==="det")open(1);else save(b.querySelector("#dujcbA").checked,b.querySelector("#dujcbR").checked)});
-  (document.body||document.documentElement).appendChild(b);const f=b.querySelector("button.pri");if(det)b.querySelector("input").focus();}
+  (document.body||document.documentElement).appendChild(b);if(det)b.querySelector("input").focus()}
  window.dujPrivacy=()=>open(1);
- const boot=()=>{if(!C&&!/[?&]embed=1/.test(location.search))setTimeout(()=>open(0),900);
+ /* pages without a footer (location, masterplan): a small «إعدادات الخصوصية» button in the header */
+ function link(){if(FRAMED||document.querySelector("[data-privacy]"))return;const h=document.querySelector("header.hdr");if(!h)return;css();
+  const b=el("button",{type:"button",class:"dujpv glass dark","data-privacy":""});
+  const NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("aria-hidden","true");const pa=document.createElementNS(NS,"path");pa.setAttribute("d","M12 3 5 6v5.5c0 4.3 2.9 7.8 7 9.5 4.1-1.700 7-5.200 7-9.500V6l-7-3zM9.500 12l1.800 1.800 3.400-3.600");sv.appendChild(pa);b.appendChild(sv);
+  const nm=()=>{const s=T().set;b.title=s;b.setAttribute("aria-label",s)};nm();new MutationObserver(nm).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});h.appendChild(b)}
+ const boot=()=>{link();if(!C&&!FRAMED&&!/[?&]embed=1/.test(location.search))setTimeout(()=>open(0),900);
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-privacy]");if(a){e.preventDefault();open(1)}})};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
  const seen={};
- /* events never carry what a visitor typed (questions, names, phones) */
+ /* events never carry what a visitor typed (questions, names, phones); nothing is sent to Google or Clarity unless that tool is switched on by consent */
  const STRIP=/^(q|query|text|message|name|phone|mobile|email|search_term)$/i;
  window.track=function(n,p,once){if(once){const k=n+JSON.stringify(p||{});if(seen[k])return;seen[k]=1}p=Object.assign({page_name:page,ui_lang:document.documentElement.lang||"",input:matchMedia("(pointer:coarse)").matches?"touch":"mouse"},p||{});
   const g={};for(const k in p)if(!STRIP.test(k))g[k]=p[k];
-  if(dbg)console.log("[track]",n,g);try{if(A.ga4)gtag("event",n,g)}catch(e){}try{if(clarityOn&&window.clarity){clarity("event",n);if(g.plot)clarity("set","plot",String(g.plot))}}catch(e){}};
+  if(dbg)console.log("[track]",n,g,gaOn?"ga":"",clOn?"clarity":"");try{if(gaOn)gtag("event",n,g)}catch(e){}try{if(clOn&&window.clarity){clarity("event",n);if(g.plot)clarity("set","plot",String(g.plot))}}catch(e){}};
  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href],[data-ev]");if(!a)return;
   if(a.dataset.ev){track(a.dataset.ev,{label:(a.textContent||"").trim().slice(0,40)});return}
   const h=a.getAttribute("href")||"";if(/^tel:/.test(h))track("call_click",{number:h.slice(4)});else if(/maps\.app\.goo|google\.[a-z.]+\/maps/.test(h))track("directions_click",{label:(a.closest("#pcard")&&a.closest("#pcard").querySelector("h3,b")||{}).textContent||""});else if(/wa\.me|whatsapp/.test(h))track("whatsapp_click");
