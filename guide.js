@@ -77,12 +77,12 @@ const css=document.createElement("style");css.textContent=`
 #gdC .gi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#0b2131;background:linear-gradient(180deg,#bdcad3,#8696a1);box-shadow:inset 0 1px 0 #ffffff80,0 8px 18px -10px #000;animation:gdPop .6s var(--sp) both}
 @keyframes gdPop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 #gdC .gi svg{width:24px;height:24px}
-#gdC .n{font-size:11px;letter-spacing:.140em;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr;text-align:start;unicode-bidi:plaintext}
+#gdC .n{font-size:12px;letter-spacing:.140em;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr;text-align:start;unicode-bidi:plaintext}
 [dir=rtl]#gdC .n{text-align:right}
-#gdC h4{margin:2px 0 0;font-size:17px;font-weight:600;line-height:1.300}
+#gdC h4{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.300}
 #gdC p{margin:0 0 14px;font-size:14px;line-height:1.600;color:var(--ink-2,#eaedf0b8)}
 #gdC .gs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 12px}
-#gdC .gs div{display:grid;justify-items:center;gap:6px;padding:10px 4px 9px;border-radius:14px;background:#eaedf00d;box-shadow:inset 0 0 0 1px #eaedf014;font-size:11.500px;line-height:1.300;text-align:center;color:var(--ink-2,#eaedf0b8);animation:gdLit 4.800s ease-in-out infinite}
+#gdC .gs div{display:grid;justify-items:center;gap:6px;padding:10px 4px 9px;border-radius:14px;background:#eaedf00d;box-shadow:inset 0 0 0 1px #eaedf014;font-size:12px;line-height:1.300;text-align:center;color:var(--ink-2,#eaedf0b8);animation:gdLit 4.800s ease-in-out infinite}
 #gdC .gs div:nth-child(2){animation-delay:1.600s}#gdC .gs div:nth-child(3){animation-delay:3.200s}
 #gdC .gs svg{width:30px;height:30px;color:var(--gold)}
 @keyframes gdLit{0%,30%{background:#bcc4ca26;box-shadow:inset 0 0 0 1px #bcc4ca80;color:#eaedf0}38%,100%{background:#eaedf00d;box-shadow:inset 0 0 0 1px #eaedf014;color:#eaedf0b8}}
@@ -98,14 +98,14 @@ const css=document.createElement("style");css.textContent=`
 /* phone: compact */
 #gd.phone #gdC{width:min(272px,calc(100vw - 28px));padding:12px 12px 10px;border-radius:18px}
 #gd.phone .tp{gap:9px;margin-bottom:7px}#gd.phone .gi{width:32px;height:32px;border-radius:10px}#gd.phone .gi svg{width:18px;height:18px}
-#gd.phone .n{font-size:9.500px}#gd.phone h4{font-size:14.500px;margin-top:1px}#gd.phone p{font-size:12.500px;line-height:1.500;margin-bottom:9px}
-#gd.phone .gs{gap:5px;margin-bottom:8px}#gd.phone .gs div{padding:7px 2px 6px;gap:4px;font-size:10.500px;border-radius:11px}#gd.phone .gs svg{width:24px;height:24px}
+#gd.phone .n{font-size:12px}#gd.phone h4{font-size:14px;margin-top:1px}#gd.phone p{font-size:12px;line-height:1.500;margin-bottom:9px}
+#gd.phone .gs{gap:5px;margin-bottom:8px}#gd.phone .gs div{padding:7px 2px 6px;gap:4px;font-size:12px;border-radius:11px}#gd.phone .gs svg{width:24px;height:24px}
 #gd.phone #gdC button{height:34px;padding:0 12px;border-radius:10px;font-size:13px}#gd.phone #gdS{font-size:12px;padding:0 8px}
 #gd.phone .ds i{width:5px;height:5px}#gd.phone .ds i.a{width:15px}#gd.phone #gdK{width:11px;height:11px;margin-left:-5.500px;top:-5px}#gd.phone #gdK.dn{bottom:-5px}
 /* large touch screens: bigger targets */
 #gd.touch #gdC{width:min(400px,calc(100vw - 32px));padding:22px 22px 18px}
-#gd.touch h4{font-size:19px}#gd.touch p{font-size:15.500px}#gd.touch .gs div{font-size:13px;padding:12px 6px}#gd.touch .gs svg{width:36px;height:36px}
-#gd.touch #gdC button{height:50px;padding:0 20px;font-size:15.500px;border-radius:14px}#gd.touch .gi{width:50px;height:50px}#gd.touch .gi svg{width:27px;height:27px}
+#gd.touch h4{font-size:20px}#gd.touch p{font-size:16px}#gd.touch .gs div{font-size:13px;padding:12px 6px}#gd.touch .gs svg{width:36px;height:36px}
+#gd.touch #gdC button{height:50px;padding:0 20px;font-size:16px;border-radius:14px}#gd.touch .gi{width:50px;height:50px}#gd.touch .gi svg{width:27px;height:27px}
 /* glyph motion */
 .gx{animation:gdX 1.800s ease-in-out infinite}@keyframes gdX{0%,100%{transform:translateX(-3.500px)}50%{transform:translateX(3.500px)}}
 .gw{animation:gdW 1.300s ease-in-out infinite}@keyframes gdW{0%{transform:translateY(-1px);opacity:1}70%,100%{transform:translateY(3.500px);opacity:0}}
@@ -194,7 +194,7 @@ const css2=document.createElement("style");css2.textContent=`
 #wb{position:fixed;z-index:58;left:50%;bottom:86px;width:min(360px,calc(100vw - 24px));padding:12px 12px 10px;border-radius:20px;color:var(--ink,#eaedf0);background:linear-gradient(180deg,#133853f5,#0e283bf7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px #eaedf01f,inset 0 1px 0 #eaedf02e,0 30px 60px -24px #000;font-family:var(--f,system-ui);overflow:hidden;opacity:0;transform:translate(-50%,16px) scale(.96);transition:opacity .35s,transform .6s cubic-bezier(.22,1.28,.36,1)}
 #wb.on{opacity:1;transform:translate(-50%,0)}
 #wb .hd{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px 6px}#wb[dir=rtl] .hd{padding:2px 6px 8px 2px}
-#wb .hd b{font-size:15px;font-weight:600}
+#wb .hd b{font-size:16px;font-weight:600}
 #wb .x{width:30px;height:30px;border:0;border-radius:50%;background:#eaedf014;color:var(--ink-2,#eaedf0b8);display:grid;place-items:center;cursor:pointer}#wb .x svg{width:14px;height:14px}
 #wb [data-w]{display:flex;align-items:center;gap:11px;width:100%;padding:8px;margin-top:4px;border:0;border-radius:14px;background:#eaedf00d;box-shadow:inset 0 0 0 1px #eaedf014;color:inherit;font:inherit;text-align:start;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.22,1.28,.36,1);opacity:0;animation:wbIn .55s cubic-bezier(.16,1,.3,1) forwards}
 #wb [data-w]:nth-of-type(2){animation-delay:.08s}#wb [data-w]:nth-of-type(3){animation-delay:.16s}#wb [data-w]:nth-of-type(4){animation-delay:.24s}
@@ -206,7 +206,7 @@ const css2=document.createElement("style");css2.textContent=`
 #wb .life{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#b5c1ca,#8696a1);transform-origin:0 50%;animation:wbLife 15s linear both}#wb[dir=rtl] .life{transform-origin:100% 50%}#wb.hold .life{animation-play-state:paused;opacity:.3}
 @keyframes wbLife{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #wb.phone{bottom:calc(84px + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 24px));padding:10px 10px 8px;border-radius:18px}#wb.phone .hd b{font-size:14px}#wb.phone [data-w]{padding:6px}#wb.phone .wi{width:30px;height:30px}#wb.phone .wt b{font-size:13px}
-#wb.touch{width:min(420px,calc(100vw - 32px))}#wb.touch [data-w]{padding:12px;min-height:56px}#wb.touch .wt b{font-size:15.5px}
+#wb.touch{width:min(420px,calc(100vw - 32px))}#wb.touch [data-w]{padding:12px;min-height:56px}#wb.touch .wt b{font-size:16px}
 body.sel #wb,body.copO #wb,body:has(#modal.on) #wb{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#wb,#wb [data-w]{transition:opacity .2s;animation:none;opacity:1}#wb .life{animation:none}}`;
 document.head.appendChild(css2);

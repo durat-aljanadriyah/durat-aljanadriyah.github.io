@@ -281,9 +281,9 @@ function shCss() { if (document.getElementById("dshCss")) return; const st = doc
 #dsh .pv img{width:100%;height:100%;object-fit:contain;display:block}
 #dsh .pv .ld{position:absolute;inset:0}
 #dsh .hd{position:relative;padding-bottom:14px}#dsh .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.45}
-#dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf099;margin:0 2px 12px}
+#dsh .tt{font-size:14px;font-weight:600;margin:0 2px 2px}#dsh .st{font-size:12px;color:#eaedf0cc;margin:0 2px 12px}
 #dsh .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#dsh .gr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:0;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;color:#eaedf0;font:inherit;font-size:11.5px;cursor:pointer}
+#dsh .gr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:0;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;color:#eaedf0;font:inherit;font-size:12px;cursor:pointer}
 #dsh .gr button:hover{background:#ffffff1a}
 #dsh .gr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #dsh .gr .wa svg{color:#5fd38d}#dsh .gr .pdf svg{color:#f19c8f}#dsh .gr .img svg{color:#9fd0e0}
@@ -395,7 +395,7 @@ async function blockSheet(b, link) {
   { let xx = ar ? S0 - tw - 34 : S0 + tw + 34; [...new Set(pl.map(u => u.ty))].forEach(ty => { const lab = USEP[ty][ar ? 1 : 0]; c.font = `600 22px ${font}`; const w = c.measureText(lab).width + 46; const X0 = ar ? xx - w : xx;
     RR(X0, 212, w, 40, 20, "rgba(255,255,255,.07)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 20 : X0 + 20, 232, 7, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 36 : X0 + 36, 240, 22, 600, "#EBEFF6"); xx = ar ? xx - w - 10 : xx + w + 10 }) }
   /* key figures */
-  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner || (u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner || u.cr || (u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
   const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("زوايا ورؤوس بلوك", "Corners and block heads")]];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
   const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();

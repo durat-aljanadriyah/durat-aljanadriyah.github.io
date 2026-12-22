@@ -1,0 +1,3 @@
+(function(){var t0=performance.now(),RV=0;try{RV=sessionStorage.getItem("duj-boot")}catch(e){}try{sessionStorage.setItem("duj-boot","1")}catch(e){}var MIN=RV?300:800,b=document.getElementById("boot");if(!b)return;var mo=new MutationObserver(function(){if(b.classList.contains("out")){var w=MIN-(performance.now()-t0);if(w>0){b.classList.remove("out");mo.disconnect();setTimeout(function(){b.classList.add("out")},w)}}});mo.observe(b,{attributes:true,attributeFilter:["class"]})})();
+
+setTimeout(function(){try{if(document.querySelector(".rv")&&!document.body.classList.contains("ready"))document.documentElement.classList.add("rvfail")}catch(e){}},7000);

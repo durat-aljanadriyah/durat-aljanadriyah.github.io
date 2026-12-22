@@ -13,7 +13,7 @@ window.BLK_MODE = false; window.__bsel = null; window.__bh = null;
 /* ---------- styles ---------- */
 const css = document.createElement("style"); css.textContent = `
 #modeSw{position:fixed;z-index:25;display:flex;gap:3px;padding:3px;height:40px;box-sizing:border-box;border-radius:14px;background:rgba(11,31,47,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -10px #000,inset 0 0 0 1px rgba(235,239,246,.14)}
-#modeSw button{all:unset;cursor:pointer;padding:0 13px;height:34px;border-radius:11px;font-size:12.5px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#modeSw button{all:unset;cursor:pointer;padding:0 13px;height:34px;border-radius:11px;font-size:12px;font-weight:600;color:#c6d2dc;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #modeSw button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #modeSw button[aria-pressed=true]{background:#EBEFF6;color:#0E1F2F}
 #bcard{position:fixed;z-index:40;top:84px;bottom:86px;inset-inline-start:16px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:18px;background:#0E1F2F;color:#EBEFF6;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(235,239,246,.12);transform:translateX(calc(var(--dir,1) * 24px));opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1);overflow:hidden}
@@ -24,7 +24,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard.on{opacity:1;transform:none;pointer-events:auto}
 #bcard .hd{position:relative;padding:16px 18px 14px;background:#0E1F2F;border-bottom:2px solid #FEA470}
 #bcard .hd::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:10px;background:url(img/fence_h.png) center/auto 100% repeat-x;opacity:.35}
-#bcard .eb{font-size:11.5px;font-weight:600;color:#FEA470;display:flex;align-items:center;gap:7px}
+#bcard .eb{font-size:12px;font-weight:600;color:#FEA470;display:flex;align-items:center;gap:7px}
 #bcard .eb i{width:7px;height:7px;background:#FEA470;transform:rotate(45deg)}
 #bcard h3{margin:2px 0 0;font-size:34px;font-weight:700;line-height:1.1}
 #bcard .uses{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12px;color:#c6d2dc}
@@ -38,14 +38,14 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .plan canvas{display:block;width:100%;height:auto}
 #bcard .kf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 #bcard .kf div{padding:10px 12px;border-radius:12px;background:rgba(235,239,246,.06);box-shadow:inset 0 0 0 1px rgba(235,239,246,.08)}
-#bcard .kf b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:left}[dir=rtl] #bcard .kf b{text-align:right}#bcard .kf span{display:block;text-align:start}
-#bcard .kf span{font-size:11.5px;color:#a9b8c4}
-#bcard .sh{margin:16px 2px 8px;font-size:12.5px;font-weight:600;color:#c6d2dc;display:flex;justify-content:space-between}
+#bcard .kf b{display:block;font-size:16px;font-weight:700;direction:ltr;text-align:left}[dir=rtl] #bcard .kf b{text-align:right}#bcard .kf span{display:block;text-align:start}
+#bcard .kf span{font-size:12px;color:#a9b8c4}
+#bcard .sh{margin:16px 2px 8px;font-size:12px;font-weight:600;color:#c6d2dc;display:flex;justify-content:space-between}
 #bcard .pls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #bcard .pls button{all:unset;cursor:pointer;position:relative;padding:8px 9px 7px;border-radius:10px;background:rgba(235,239,246,.07);box-shadow:inset 0 0 0 1px rgba(235,239,246,.08)}
 #bcard .pls button:hover{background:rgba(235,239,246,.14)}
-#bcard .pls b{display:block;font-size:15px;font-weight:700}
-#bcard .pls small{font-size:11px;color:#a9b8c4}
+#bcard .pls b{display:block;font-size:16px;font-weight:700}
+#bcard .pls small{font-size:12px;color:#a9b8c4}
 #bcard .pls em{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:3px}
 #bcard .pls em i{width:8px;height:8px;border-radius:50%}
 #bcard .pls .st{position:absolute;bottom:8px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%}
@@ -53,7 +53,7 @@ const css = document.createElement("style"); css.textContent = `
 #bcard .ft button{all:unset;cursor:pointer;flex:1;text-align:center;padding:11px 10px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 #bcard .ft .p{background:#FEA470;color:#0E1F2F}#bcard .ft .s{background:rgba(235,239,246,.1);color:#EBEFF6}
 #bcard .ft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
+#bcard .lg{display:flex;gap:14px;margin-top:8px;font-size:12px;color:#a9b8c4}#bcard .lg span{display:flex;align-items:center;gap:5px}#bcard .lg i{width:8px;height:8px;border-radius:50%}
 @media (max-width:860px){#bcard{top:auto;bottom:0;inset-inline-start:0;width:100vw;max-height:72vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#bcard.on{transform:none}#bcard .pls{grid-template-columns:repeat(4,1fr)}}
 body.bcon #wb{display:none!important}
 #bcard.min .bd,#bcard.min .ft{display:none}#bcard.min{max-height:none}@media (min-width:861px){#bcard.min{bottom:auto}}#bcard .more{display:none;margin-top:8px;font-size:12px;color:#FEA470;font-weight:600}#bcard.min .more{display:block}#bcard.min .hd{cursor:pointer;border-bottom:0}#bcard.min .hd::after{display:none}
@@ -122,7 +122,7 @@ function closeCard() { card.classList.remove("on"); document.body.classList.remo
 window.blkClose = closeCard;
 async function fillCard(b) {
   const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
-  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, cr = L.filter(u => u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, cr = L.filter(u => u.corner || u.cr).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
   card.dir = ar ? "rtl" : "ltr";
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
     <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراض سكنية تجارية","Residential-commercial plots"],C:["أراض تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
@@ -132,7 +132,7 @@ async function fillCard(b) {
     <div><b class="num">${L.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0])}</b><span>${tx("المساحات م²", "Areas m²")}</span></div><div><b class="num">${L[0].n}–${L[L.length - 1].n}</b><span>${tx("أرقام القطع", "Plot numbers")}</span></div>
     ${cr ? `<div><b class="num">${cr}</b><span>${tx("قطع زاوية", "Corner plots")}</span></div>` : ""}${el ? `<div><b class="num">${el}</b><span>${tx("عليها محطة كهرباء", "With electricity station")}</span></div>` : ""}</div>
     <div class="sh"><span>${tx("قطع البلوك", "Plots in this block")}</span><span class="num">${L.length}</span></div>
-    <div class="pls">${L.map(u => `<button data-p="${u.n}"><b class="num">${u.n}</b><small class="num">${f0(u.area)} ${tx("م²", "m²")}</small><em>${u.corner ? '<i style="background:#FEA470"></i>' : ""}${u.x && u.x.el && u.x.el.length ? '<i style="background:#FFC94A"></i>' : ""}</em><span class="st" style="background:${ST[u.st]}"></span></button>`).join("")}</div>
+    <div class="pls">${L.map(u => `<button data-p="${u.n}"><b class="num">${u.n}</b><small class="num">${f0(u.area)} ${tx("م²", "m²")}</small><em>${u.corner || u.cr ? '<i style="background:#FEA470"></i>' : ""}${u.x && u.x.el && u.x.el.length ? '<i style="background:#FFC94A"></i>' : ""}</em><span class="st" style="background:${ST[u.st]}"></span></button>`).join("")}</div>
     <div class="lg"><span><i style="background:#FEA470"></i>${tx("زاوية", "Corner")}</span><span><i style="background:#FFC94A"></i>${tx("محطة كهرباء", "Electricity station")}</span><span><i style="background:${ST.a}"></i>${tx("متاحة", "Available")}</span></div></div>
     <div class="ft"><button class="p" data-a="pdf">${sv("pdf")}${tx("دليل البلوك PDF", "Block guide PDF")}</button><button class="s" data-a="fit">${sv("fit")}${tx("على المخطط", "On the map")}</button></div>`;
   try { await DujPlot.load(); const W = 344, H = 210, dpr = Math.min(3, devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
@@ -179,6 +179,8 @@ document.addEventListener("submit", e => { if (!e.target || e.target.id !== "sFo
 /* ---------- boot ---------- */
 function boot() { if (typeof U === "undefined" || !U.length || !document.getElementById("sForm")) return setTimeout(boot, 300);
   document.body.appendChild(sw); document.body.appendChild(card); { const f = document.getElementById("fp"); if (f) new MutationObserver(() => { if (!f.classList.contains("hide") && card.classList.contains("on")) closeCard() }).observe(f, { attributes: true, attributeFilter: ["class"] }) } swDraw(); swPos(); addEventListener("resize", swPos); setInterval(swPos, 1500);
+  /* language switch: everything this file drew is drawn again in the new language (switch, open suggestions, open block card) */
+  new MutationObserver(() => { swDraw(); swPos(); const sg = document.getElementById("sug"); if (sg && sg.classList.contains("on")) { sg.classList.remove("on"); sg.innerHTML = "" } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   const sIn = document.getElementById("sIn"); if (sIn) { sIn.setAttribute("inputmode", "text"); const ph = () => sIn.placeholder = tx("رقم القطعة أو البلوك (ب12)", "Plot or block no. (b12)"); ph(); new MutationObserver(ph).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) }
   const q = new URLSearchParams(location.search); const bq = +q.get("block"); if (q.get("by") === "block" || bq) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
 boot();

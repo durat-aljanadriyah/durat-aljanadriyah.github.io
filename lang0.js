@@ -1,0 +1,1 @@
+document.documentElement.classList.add("js");try{var _q=new URLSearchParams(location.search).get("lang"),_s=localStorage.getItem("duj-lang"),_l=_q==="en"||_q==="ar"?_q:_s==="en"||_s==="ar"?_s:"ar";document.documentElement.lang=_l;document.documentElement.dir=_l==="en"?"ltr":"rtl"}catch(e){}
