@@ -1,0 +1,345 @@
+/* Durat release checks · detector library (plain JS, no dependencies).
+   One file, loaded by the CRM demo runner and by the website runner; copies are kept identical by selftest/sync.mjs.
+   It looks at a rendered document the way a person would: is anything outside its card, cut off, covered, touching,
+   too small, in the wrong language, or showing raw codes. Every finding is { rule, severity, selector, text, rect, detail }.
+   Severity: high = a person is blocked or misled; medium = looks broken; polish = small.
+   Layout rules need a real browser; text rules also run under jsdom (see tests). */
+(function (root) {
+  "use strict";
+  var VERSION = "1.0.0";
+  var CAP = 40;                       // findings kept per rule per screen
+  var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
+  var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
+  var BLOCKS = '.card,.tw,table,.chips-row,.bar-top,.toolbar,.p3d,.kpis,.hero,section,[data-block]';
+  var POPS = '[role=menu],[role=listbox],.pop,.popover,.pk-drop,.menu,.dd,[data-popover]';
+  var CHROME = 'button,label,th,h1,h2,h3,h4,legend,summary,[role=tab],nav a,.hint,.pill,.chip,.btn,dt';
+  var DENY = /حذف|إلغاء الصفقة|اعتماد|رفض|إرسال|تأكيد|حفظ|سحب|تسجيل|إنشاء|delete|approve|reject|send|confirm|save|submit|withdraw|create|sign out|خروج/i;
+  var BRANDS = /^(yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh)$/i;
+  var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]{3,}/g;
+
+  /* ---------- small helpers ---------- */
+  function W(doc) { return doc.defaultView || root }
+  function cs(el) { try { return W(el.ownerDocument).getComputedStyle(el) } catch (e) { return {} } }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n }
+  function R(el, o) { var r = o && o.rect ? o.rect(el) : el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right != null ? r.right : r.left + r.width, bottom: r.bottom != null ? r.bottom : r.top + r.height, width: r.width, height: r.height } }
+  function visible(el, o) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.closest && el.closest('[hidden],[aria-hidden="true"],template,script,style,noscript,[data-selftest-skip]')) return false;
+    var s = cs(el), op = s.opacity; if (s.display === "none" || s.visibility === "hidden" || s.visibility === "collapse" || (op !== undefined && op !== "" && num(op) < 0.02)) return false;
+    var r = R(el, o); return r.width > 0.5 && r.height > 0.5;
+  }
+  function ownText(el) { var t = ""; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.nodeValue; return t.replace(/\s+/g, " ").trim() }
+  function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > (n || 40) ? s.slice(0, (n || 40) - 1) + "…" : s }
+  function esc(s) { return String(s).replace(/([^\w\u0600-\u06FF-])/g, "\\$1") }
+  /** Short CSS path, unique enough to find the element again. */
+  function path(el) {
+    if (!el || el.nodeType !== 1) return "";
+    var parts = [], cur = el, depth = 0;
+    while (cur && cur.nodeType === 1 && depth < 5) {
+      if (cur.id && /^[A-Za-z][\w-]*$/.test(cur.id)) { parts.unshift("#" + cur.id); break }
+      var p = cur.tagName.toLowerCase(), c = (cur.getAttribute("class") || "").trim().split(/\s+/).filter(function (x) { return x && /^[A-Za-z_][\w-]*$/.test(x) }).slice(0, 2);
+      if (c.length) p += "." + c.join(".");
+      var par = cur.parentElement;
+      if (par) { var same = [].filter.call(par.children, function (k) { return k.tagName === cur.tagName }); if (same.length > 1) p += ":nth-of-type(" + (same.indexOf(cur) + 1) + ")" }
+      parts.unshift(p); cur = par; depth++;
+    }
+    return parts.join(">");
+  }
+  function F(rule, severity, el, detail, o) {
+    var r = el && el.nodeType === 1 ? R(el, o) : { left: 0, top: 0, width: 0, height: 0 };
+    return { rule: rule, severity: severity, selector: path(el), text: clip(el && (el.getAttribute && (el.getAttribute("aria-label") || "") || "") || (el && el.textContent) || "", 40), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], detail: clip(detail, 160) };
+  }
+  function all(scope, sel) { try { return [].slice.call(scope.querySelectorAll(sel)) } catch (e) { return [] } }
+  function textEls(scope, o) {           // elements that carry text of their own
+    var out = [], els = all(scope, "*"), i, el;
+    for (i = 0; i < els.length && out.length < 4000; i++) { el = els[i]; if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION|SVG|PATH|TITLE)$/i.test(el.tagName)) continue; if (ownText(el) && visible(el, o)) out.push(el) }
+    return out;
+  }
+  function scrollsX(el, stop) { for (var c = el; c && c !== stop && c.nodeType === 1; c = c.parentElement) { var ox = cs(c).overflowX; if (ox === "auto" || ox === "scroll") return true } return false }
+  function container(el, o) {
+    var c = el.parentElement && el.parentElement.closest ? el.parentElement.closest((o && o.containers) || CONTAINERS) : null;
+    if (c) return c;
+    for (c = el.parentElement; c && c.tagName !== "BODY"; c = c.parentElement) { var s = cs(c); if (num(s.borderTopLeftRadius) >= 8 && s.backgroundColor && !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor)) return c }
+    return null;
+  }
+
+  /* ---------- colour ---------- */
+  function rgba(s) { var m = /rgba?\(([^)]+)\)/.exec(s || ""); if (!m) return null; var p = m[1].split(/[,\s/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } }
+  function over(fg, bg) { var a = fg.a; return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 } }
+  function lum(c) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) } return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+  /** Resolved background behind an element, or null when a picture or gradient is in the way (unknown, never a pass). */
+  function bgOf(el) {
+    var stack = [], c, s, col;
+    for (c = el; c && c.nodeType === 1; c = c.parentElement) {
+      s = cs(c); if (s.backgroundImage && s.backgroundImage !== "none") return null;
+      col = rgba(s.backgroundColor); if (col && col.a > 0) { stack.push(col); if (col.a >= 0.999) break }
+    }
+    var base = { r: 255, g: 255, b: 255, a: 1 };
+    if (stack.length && stack[stack.length - 1].a >= 0.999) base = stack.pop();
+    while (stack.length) base = over(stack.pop(), base);
+    return base;
+  }
+
+  /* ---------- rules that need layout ---------- */
+  function rOutside(scope, o) {
+    var out = [], vw = o.vw, els = all(scope, "*"), seen = 0, i, el, r, c, cr, s;
+    for (i = 0; i < els.length && out.length < CAP && seen < 6000; i++) {
+      el = els[i]; if (/^(HTML|BODY|SCRIPT|STYLE|PATH|G|DEFS|USE|CIRCLE|RECT|LINE|POLYGON|POLYLINE|TSPAN|TEXT)$/i.test(el.tagName)) continue;
+      if (!(ownText(el) || el.matches(CONTROLS + ",img,svg,.pill,.badge,.chip")) || el.hasAttribute("data-out-ok") || !visible(el, o)) continue;
+      seen++; r = R(el, o); s = cs(el);
+      if (r.right < 0 || r.left > vw) continue;                                   // parked off-canvas on purpose
+      if ((s.position === "absolute" || s.position === "fixed") && r.width <= 24 && r.height <= 24) continue; // badges and dots
+      if (vw && (r.right > vw + 2 || r.left < -2) && !scrollsX(el, null)) { out.push(F("OUTSIDE", "high", el, "beyond the screen edge by " + Math.round(Math.max(r.right - vw, -r.left)) + "px", o)); continue }
+      c = container(el, o); if (!c || !visible(c, o)) continue; cr = R(c, o);
+      var by = Math.max(cr.left - r.left, r.right - cr.right);
+      if (by > 2 && !scrollsX(el, c.parentElement)) out.push(F("OUTSIDE", by > 8 ? "high" : "medium", el, "outside its container " + path(c) + " by " + Math.round(by) + "px", o));
+    }
+    return out;
+  }
+  function rClipped(scope, o) {
+    var out = [], els = all(scope, "*"), i, el, s;
+    for (i = 0; i < els.length && out.length < CAP; i++) {
+      el = els[i]; if (el.hasAttribute("data-clip-ok") || /^(HTML|BODY|SVG|IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/i.test(el.tagName)) continue; s = cs(el);
+      var hx = s.overflowX === "hidden" || s.overflowX === "clip", hy = s.overflowY === "hidden" || s.overflowY === "clip";
+      if (!hx && !hy) continue; if (!visible(el, o)) continue;
+      if (s.textOverflow === "ellipsis" && (el.getAttribute("title") || el.getAttribute("aria-label"))) continue;   // shortened on purpose, full text on hover
+      var dx = (o.scrollW ? o.scrollW(el) : el.scrollWidth) - (o.clientW ? o.clientW(el) : el.clientWidth), dy = el.scrollHeight - el.clientHeight;
+      if (hx && dx > 2 && (el.textContent || "").trim()) out.push(F("CLIPPED", s.textOverflow === "ellipsis" ? "medium" : "high", el, "content is " + dx + "px wider than its box and is cut off", o));
+      else if (hy && dy > 2 && !hx && ownText(el)) out.push(F("CLIPPED", "medium", el, "text is " + dy + "px taller than its box and is cut off", o));
+    }
+    var pops = all(scope, (o.pops || POPS));
+    for (i = 0; i < pops.length && out.length < CAP; i++) {
+      el = pops[i]; if (!visible(el, o)) continue; var r = R(el, o);
+      for (var a = el.parentElement; a && a.tagName !== "BODY"; a = a.parentElement) {
+        s = cs(a); if (s.overflowX === "visible" && s.overflowY === "visible") continue; var ar = R(a, o);
+        var cut = Math.max(ar.left - r.left, r.right - ar.right, ar.top - r.top, r.bottom - ar.bottom);
+        if (cut > 2 && !(s.overflowY === "auto" || s.overflowY === "scroll")) { out.push(F("CLIPPED", "high", el, "menu or list is cut by " + path(a) + " (" + Math.round(cut) + "px hidden)", o)); break }
+        if (s.position === "fixed") break;
+      }
+    }
+    return out;
+  }
+  function controls(scope, o) {
+    var modal = all(scope, '[role=dialog][aria-modal="true"],dialog[open]').filter(function (d) { return visible(d, o) }).pop();
+    return all(modal || scope, CONTROLS).filter(function (el) { return !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("data-hit-ok") && visible(el, o) }).slice(0, 500);
+  }
+  function rHit(scope, o) {
+    var out = [], doc = o.doc, pick = o.elementFromPoint || function (x, y) { return (scope.elementFromPoint ? scope : doc).elementFromPoint(x, y) }, list = controls(scope, o), i, el, r;
+    for (i = 0; i < list.length && out.length < CAP; i++) {
+      el = list[i]; var s = cs(el); if (s.pointerEvents === "none") continue;
+      if (o.scroll !== false && el.scrollIntoView) { r = R(el, o); if (r.top < 0 || r.bottom > o.vh || r.left < 0 || r.right > o.vw) try { el.scrollIntoView({ block: "center", inline: "center" }) } catch (e) { } }
+      r = R(el, o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) continue;
+      var pts = [[.5, .5], [.25, .3], [.75, .3], [.25, .7], [.75, .7]], bad = 0, centre = null, who = null, k;
+      for (k = 0; k < pts.length; k++) {
+        var x = r.left + r.width * pts[k][0], y = r.top + r.height * pts[k][1]; if (x < 0 || y < 0 || x > o.vw || y > o.vh) continue;
+        var top = pick(x, y); if (!top) continue;
+        var ok = top === el || el.contains(top) || (top.tagName === "LABEL" && (top.contains(el) || top.htmlFor === el.id && el.id)) || (top.contains(el) && (num(s.opacity) < 0.05 || r.width < 3 || /^(checkbox|radio|file)$/.test(el.type || "")));
+        if (!ok) { bad++; who = who || top; if (k === 0) centre = top }
+      }
+      if (bad) {
+        var sib = who && who !== el && who.matches && who.matches(CONTROLS) ? " (another control, likely its enlarged tap area)" : who && who.contains(el) ? " (an overlay drawn by a parent)" : "";
+        out.push(F("HIT", centre ? "high" : "medium", el, (centre ? "a click on its centre lands on " : "partly covered by ") + path(who) + sib, o));
+      }
+      var inline = el.tagName === "A" && el.parentElement && /^(P|LI|TD|SPAN|DD|SMALL|B)$/.test(el.parentElement.tagName) && ownText(el.parentElement);
+      if (!inline && (r.width < 24 || r.height < 24) && !/^(checkbox|radio)$/.test(el.type || "") && out.length < CAP) out.push(F("HIT", "polish", el, "target is " + Math.round(r.width) + "×" + Math.round(r.height) + "px, under 24×24", o));
+    }
+    for (i = 0; i < list.length && out.length < CAP && list.length <= 300; i++) for (var j = i + 1; j < list.length; j++) {
+      var a = list[i], b = list[j]; if (a.contains(b) || b.contains(a)) continue; var ra = R(a, o), rb = R(b, o);
+      var ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (ix > 2 && iy > 2 && ix * iy > 0.25 * Math.min(ra.width * ra.height, rb.width * rb.height)) { out.push(F("HIT", "medium", a, "overlaps another control: " + path(b), o)); break }
+    }
+    return out;
+  }
+  function rGap(scope, o) {
+    var out = [], mains = all(scope, o.main || "main,#main,.main,.page,[data-main]"), m, parents = [], i;
+    if (!mains.length && scope.body) mains = [scope.body];
+    for (m = 0; m < mains.length; m++) { parents.push(mains[m]); all(mains[m], ":scope > *, :scope > * > *").forEach(function (e) { if (e.children.length > 1) parents.push(e) }) }
+    for (i = 0; i < parents.length && out.length < CAP; i++) {
+      var kids = [].filter.call(parents[i].children, function (k) { if (!visible(k, o) || k.hasAttribute("data-gap-ok")) return false; var s = cs(k); if (s.position === "absolute" || s.position === "fixed" || s.position === "sticky") return false; return k.matches(o.blocks || BLOCKS) || (num(s.borderTopLeftRadius) >= 8 && !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor || "transparent")) });
+      var ps = cs(parents[i]); if (/flex|grid/.test(ps.display) && /row/.test(ps.flexDirection || "") && ps.display.indexOf("flex") >= 0) continue;   // side by side, not stacked
+      kids.sort(function (a, b) { return R(a, o).top - R(b, o).top });
+      for (var k = 1; k < kids.length && out.length < CAP; k++) {
+        var p = R(kids[k - 1], o), q = R(kids[k], o); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) < 20) continue;   // not one above the other
+        var gap = q.top - p.bottom; if (gap < -2 && q.top < p.bottom - 2 && q.bottom > p.top) out.push(F("GAP", "medium", kids[k], "overlaps the block above it (" + path(kids[k - 1]) + ") by " + Math.round(-gap) + "px", o));
+        else if (gap >= -2 && gap < 4) out.push(F("GAP", "medium", kids[k], "touches the block above it (" + path(kids[k - 1]) + "): " + Math.round(gap) + "px gap", o));
+      }
+    }
+    return out;
+  }
+  function rStack(scope, o) {
+    var out = [], table = o.stack || {}, sel;
+    for (sel in table) { if (out.length >= CAP) break; var els = all(scope, sel), want = table[sel];
+      for (var i = 0; i < els.length && i < 30; i++) { if (!visible(els[i], o)) continue; var d = cs(els[i]).display; if (d && d !== want && /^(block|inline|inline-block)$/.test(d) && /grid|flex/.test(want)) { out.push(F("STACK", "high", els[i], sel + " should lay out as " + want + " but is " + d + ": its stylesheet is missing on this screen", o)); break } } }
+    return out;
+  }
+  function rSmallText(scope, o, tx) { var out = [], seen = {}; tx.forEach(function (el) { if (out.length >= CAP || el.hasAttribute("data-small-ok")) return; var f = num(cs(el).fontSize); if (f && f < 11.95) { var k = el.tagName + "." + el.className; if (seen[k]) return; seen[k] = 1; out.push(F("SMALLTEXT", "medium", el, "text is " + f.toFixed(1) + "px, under 12px", o)) } }); return out }
+  function rContrast(scope, o, tx, stats) {
+    var out = [], seen = {};
+    tx.forEach(function (el) {
+      if (out.length >= CAP) return; var s = cs(el), fg = rgba(s.color); if (!fg) return; var bg = bgOf(el); if (!bg) { stats.unknown.CONTRAST = (stats.unknown.CONTRAST || 0) + 1; return }
+      var c = ratio(over(fg, bg), bg), size = num(s.fontSize), big = size >= 24 || (size >= 18.66 && num(s.fontWeight) >= 700), need = big ? 3 : 4.5;
+      if (c < need - 0.05) { var k = s.color + "|" + bg.r + bg.g + bg.b; if (seen[k]) return; seen[k] = 1; out.push(F("CONTRAST", c < 3 ? "medium" : "polish", el, "contrast " + c.toFixed(2) + ":1, needs " + need + ":1 (" + s.color + ")", o)) }
+    });
+    return out;
+  }
+  function rFont(scope, o, tx) { var out = [], seen = {}, want = o.font || /almarai/i; tx.forEach(function (el) { if (out.length >= 8 || el.closest("code,pre,kbd,[data-font-ok]")) return; var f = (cs(el).fontFamily || "").split(",")[0].replace(/["']/g, "").trim(); if (f && !want.test(f) && !seen[f]) { seen[f] = 1; out.push(F("FONT", "medium", el, "set in " + f + ", not the house typeface", o)) } }); return out }
+  function rScrollX(scope, o) { var de = o.doc.documentElement; if (!de || scope !== o.doc) return []; var d = de.scrollWidth - de.clientWidth; return d > 2 ? [F("SCROLLX", "high", de, "the page is " + d + "px wider than the screen and scrolls sideways", o)] : [] }
+  function rImg(scope, o) {
+    var out = []; all(scope, "img").forEach(function (im) {
+      if (out.length >= CAP || im.closest('[aria-hidden="true"]')) return;
+      var shown = visible(im.parentElement || im, o);
+      if (shown && im.complete && im.naturalWidth === 0 && (im.getAttribute("src") || "") && !/^data:image\/svg/.test(im.getAttribute("src"))) out.push(F("IMG", "high", im, "picture did not load: " + clip(im.getAttribute("src"), 80), o));
+      else if (shown && !visible(im, o) && im.getAttribute("src")) out.push(F("IMG", "medium", im, "picture has no size on screen", o));
+      if (!im.hasAttribute("alt") && im.getAttribute("role") !== "presentation") out.push(F("IMG", "medium", im, "picture has no alt text", o));
+    }); return out;
+  }
+  function rEmpty(scope, o) { var out = []; all(scope, o.lists || "tbody,ul,ol,[role=list],[role=table],.tw,.list,[data-list]").forEach(function (el) { if (out.length >= CAP || !visible(el, o) || el.hasAttribute("data-empty-ok")) return; if (!(el.textContent || "").trim() && !el.querySelector("img,svg,canvas,input,select,textarea")) out.push(F("EMPTY", "medium", el, "an empty list or table with no message saying why", o)) }); return out }
+
+  /* ---------- rules on text (also run under jsdom) ---------- */
+  function rRaw(scope, o, tx) {
+    var out = [], codes = o.codes || null;
+    tx.forEach(function (el) {
+      if (out.length >= CAP || el.closest("code,pre,kbd,[data-raw-ok],textarea,input")) return; var t = ownText(el), m;
+      if ((m = /\[object Object\]|\bundefined\b|\bNaN\b|(^|[\s:(])null([\s).,]|$)|\{\s*"[\w-]+"\s*:/.exec(t))) { out.push(F("RAW", "high", el, "raw value on screen: " + clip(m[0], 30), o)); return }
+      var toks = t.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) || [];
+      for (var i = 0; i < toks.length; i++) { if (o.rawOk && o.rawOk.test(toks[i])) continue; out.push(F("RAW", codes && codes[toks[i]] ? "high" : "medium", el, "code shown instead of words: " + toks[i], o)); return }
+      if (/@|\/\/|www\./.test(t)) return;
+      m = /(^|\s)([a-z]{2,}(?:\.[a-z_]{2,}){1,3})(\s|$)/.exec(t);
+      if (m && !/\.(com|dev|sa|net|org|io|pdf|png|jpe?g|webp|xlsx?|csv|docx?|json|html?|js|css|ics|ms)$/.test(m[2])) out.push(F("RAW", "medium", el, "untranslated key: " + m[2], o));
+    });
+    return out;
+  }
+  function latinWords(t, o) { return (t.match(LAT) || []).filter(function (w) { return !BRANDS.test(w) && !(o.words && o.words.test(w)) }) }
+  function rMixLang(scope, o, tx) {
+    var out = [], lang = (o.lang || (o.doc.documentElement.getAttribute("lang") || "ar")).slice(0, 2), seen = {};
+    function push(el, sev, d) { var k = clip(ownText(el), 30); if (seen[k] || out.length >= CAP) return; seen[k] = 1; out.push(F("MIXLANG", sev, el, d, o)) }
+    tx.forEach(function (el) {
+      if (el.closest('[data-lang-ok],bdi,code,pre,kbd,.nm,[lang]:not(html),input,textarea,option,[data-user-text]')) return;
+      var t = ownText(el); if (/@|https?:|www\./.test(t)) return; var chrome = el.matches(o.chrome || CHROME) || !!el.closest("button,label,th,[role=tab],nav");
+      if (lang === "ar") { var lw = latinWords(t, o); if (!lw.length) return; if (chrome || (AR.test(t) && lw.length >= 1 && lw.join("").length >= 5) || lw.length >= 4) push(el, chrome ? "medium" : "polish", "English in the Arabic screen: " + lw.slice(0, 3).join(" ")) }
+      else if (AR.test(t) && chrome) push(el, "medium", "Arabic in the English screen: " + clip(t, 30));
+    });
+    all(scope, "[placeholder],[aria-label],[title]").forEach(function (el) {
+      if (out.length >= CAP || !visible(el, o) || el.closest("[data-lang-ok]")) return;
+      ["placeholder", "aria-label", "title"].forEach(function (a) { var v = el.getAttribute(a); if (!v) return; if (lang === "ar" ? (!AR.test(v) && latinWords(v, o).length >= 1 && latinWords(v, o).join("").length >= 5) : AR.test(v)) push(el, "polish", (lang === "ar" ? "English" : "Arabic") + " in " + a + ": " + clip(v, 30)) });
+    });
+    return out;
+  }
+  function rNumDir(scope, o, tx) {
+    var out = []; tx.forEach(function (el) {
+      if (out.length >= CAP) return; var t = ownText(el);
+      if (/²م/.test(t)) { out.push(F("NUMDIR", "medium", el, "area unit is written backwards (²م)", o)); return }
+      if (/\d\+(?![\d\s]*\d)/.test(t) && !/\d\s*\+\s*\d/.test(t)) { out.push(F("NUMDIR", "medium", el, "plus sign after the digits", o)); return }
+      var dirEl = el.closest("[dir]"), rtl = cs(el).direction === "rtl" || (dirEl && dirEl.getAttribute("dir") === "rtl" && cs(el).direction !== "ltr");
+      if (/\+\d{7,}/.test(t) && rtl && !/[\u2066\u202A\u200E]\+\d/.test(el.textContent) && !el.closest('bdi,[dir=ltr],.nm,.num')) {
+        var ub = cs(el).unicodeBidi || ""; if (!/isolate|plaintext|embed/.test(ub)) out.push(F("NUMDIR", "medium", el, "phone number in right-to-left text without its own direction: the plus may show at the end", o));
+      }
+    }); return out;
+  }
+  function rMoney(scope, o, tx) {
+    var out = [], cur = /ر\.س|SAR|﷼/;
+    tx.forEach(function (el) {
+      if (out.length >= CAP) return; var t = ownText(el); if (!cur.test(t)) return;
+      var box = el, full = (box.textContent || "").replace(/\s+/g, " ").trim(); if (!/\d/.test(full) && el.parentElement) { box = el.parentElement; full = (box.textContent || "").replace(/\s+/g, " ").trim() }
+      if (full.length > 60 || box.closest("[data-abbr],.kpi,.abbr,.tile,[data-money-ok]") || /مليون|ألف|\d\s?[MK]\b|\/\s*م|\/\s*m|per m/i.test(full)) return;
+      var m = /(\d[\d,]*)(?:\.(\d+))?\s*(?:ر\.س|SAR|﷼)|(?:ر\.س|SAR|﷼)\s*(\d[\d,]*)(?:\.(\d+))?/.exec(full); if (!m) return;
+      var dec = m[1] != null ? m[2] : m[4], n = dec ? dec.length : 0;
+      if (n === 1 || n > 2) out.push(F("MONEY", "medium", box, "amount with " + n + " decimal place" + (n > 1 ? "s" : "") + ": " + clip(m[0], 30), o));
+      else if (n === 0 && o.strictMoney) out.push(F("MONEY", "polish", box, "amount without halalas: " + clip(m[0], 30), o));
+      var r = R(box, o), lh = num(cs(box).lineHeight) || num(cs(box).fontSize) * 1.5;
+      if (lh && r.height > lh * 1.8 && full.length < 28) out.push(F("MONEY", "medium", box, "amount and currency wrap onto two lines", o));
+    });
+    return out;
+  }
+
+  /* ---------- console and network (hook early, read later) ---------- */
+  function hook(win) {
+    if (!win || win.__ddLog) return win && win.__ddLog; var log = win.__ddLog = { console: [], net: [] };
+    function add(a, v) { if (a.length < 60) a.push(clip(v, 200)) }
+    try {
+      win.addEventListener("error", function (e) { var t = e.target; if (t && t !== win && (t.src || t.href)) add(log.net, "failed to load " + (t.src || t.href)); else add(log.console, "error: " + (e.message || e)) }, true);
+      win.addEventListener("unhandledrejection", function (e) { add(log.console, "unhandled promise: " + ((e.reason && e.reason.message) || e.reason)) });
+      win.document.addEventListener("securitypolicyviolation", function (e) { add(log.console, "blocked by the security policy: " + e.violatedDirective + " " + e.blockedURI) });
+      var ce = win.console.error; win.console.error = function () { try { add(log.console, "console.error: " + [].map.call(arguments, function (x) { return x && x.message || String(x) }).join(" ")) } catch (e) { } return ce.apply(this, arguments) };
+      var f = win.fetch; if (f) win.fetch = function (u) { return f.apply(this, arguments).then(function (r) { try { var url = new win.URL(r.url || (u && u.url) || u, win.location.href); if (r.status >= 400 && url.origin === win.location.origin) add(log.net, r.status + " " + url.pathname) } catch (e) { } return r }) };
+      if (win.PerformanceObserver) new win.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (e.responseStatus >= 400 && e.name.indexOf(win.location.origin) === 0) add(log.net, e.responseStatus + " " + e.name.slice(win.location.origin.length)) }) }).observe({ type: "resource", buffered: true });
+    } catch (e) { }
+    return log;
+  }
+  function rLog(o) {
+    var out = [], log = (o.win && o.win.__ddLog) || { console: [], net: [] }, de = o.doc.documentElement, seen = {};
+    log.console.forEach(function (m) { if (!seen[m] && out.length < CAP) { seen[m] = 1; var f = F("CONSOLE", /security policy|error/.test(m) ? "high" : "medium", de, m, o); f.text = ""; out.push(f) } });
+    log.net.forEach(function (m) { if (!seen[m] && out.length < CAP * 2) { seen[m] = 1; var f = F("NET", /^5\d\d|failed to load/.test(m) ? "high" : "medium", de, m, o); f.text = ""; out.push(f) } });
+    return out;
+  }
+
+  /* ---------- rules that act (async) ---------- */
+  function wait(win, ms) { return new Promise(function (r) { win.setTimeout(r, ms) }) }
+  function rFocus(scope, o) {
+    var win = o.win, list = controls(scope, o).filter(function (e) { return e.tabIndex >= 0 }).slice(0, o.focusMax || 40), out = [], i = 0;
+    function snap(el) { var s = cs(el); return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderTopColor, s.backgroundColor].join("|") }
+    return (function next() {
+      if (i >= list.length || out.length >= CAP) return Promise.resolve(out); var el = list[i++], before = snap(el);
+      try { el.focus({ preventScroll: false, focusVisible: true }) } catch (e) { }
+      return wait(win, 30).then(function () {
+        var r = R(el, o);
+        if (o.doc.activeElement !== el && !(o.doc.activeElement && el.contains(o.doc.activeElement))) out.push(F("FOCUS", "medium", el, "cannot take keyboard focus", o));
+        else if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) out.push(F("FOCUS", "medium", el, "focused but off screen", o));
+        else if (snap(el) === before && !el.closest("[data-focus-ok]")) out.push(F("FOCUS", "polish", el, "no visible change on focus (confirm with the Tab key)", o));
+        try { el.blur() } catch (e) { } return next();
+      });
+    })();
+  }
+  function rDead(scope, o) {
+    var win = o.win, doc = o.doc, sel = o.deadSel || '[role=tab],[aria-pressed],[role=switch],[aria-expanded],[aria-checked][role=radio],.seg button,[data-selftest-toggle]', out = [], i = 0;
+    var list = all(scope, sel).filter(function (el) {
+      if (!visible(el, o) || el.disabled || el.closest("form") || el.getAttribute("type") === "submit" || el.tagName === "A" || el.closest("[data-selftest-skip]")) return false;
+      if (DENY.test((el.textContent || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.getAttribute("title") || ""))) return false;
+      var on = ["aria-selected", "aria-checked", "aria-pressed"].some(function (a) { return el.getAttribute(a) === "true" });
+      return !(on && el.parentElement && el.parentElement.querySelectorAll(sel).length > 1);      // the chosen one of a group does nothing when pressed again
+    }).slice(0, o.deadMax || 25);
+    function state(el) { return [el.getAttribute("aria-pressed"), el.getAttribute("aria-checked"), el.getAttribute("aria-selected"), el.getAttribute("aria-expanded"), el.className, win.location.href].join("|") }
+    return (function next() {
+      if (i >= list.length) return Promise.resolve(out); var el = list[i++], before = state(el), muts = 0, group = el.parentElement ? [].filter.call(el.parentElement.querySelectorAll(sel), function (x) { return ["aria-selected", "aria-checked", "aria-pressed"].some(function (a) { return x.getAttribute(a) === "true" }) })[0] : null;
+      var mo = new win.MutationObserver(function (l) { muts += l.length }); mo.observe(doc.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      try { el.click() } catch (e) { }
+      return wait(win, o.deadWait || 600).then(function () {
+        mo.disconnect(); if (state(el) === before && muts === 0) out.push(F("DEAD", "high", el, "pressing it changes nothing on the screen", o));
+        try { if (group && group !== el && doc.contains(group)) group.click(); else if (doc.contains(el) && (el.hasAttribute("aria-expanded") || el.hasAttribute("aria-pressed")) && state(el) !== before) el.click() } catch (e) { }
+        return wait(win, 150).then(next);
+      });
+    })();
+  }
+
+  /* ---------- allow list and score ---------- */
+  function allowed(f, list, ctx) {
+    for (var i = 0; i < (list || []).length; i++) { var a = list[i]; if (a.rule && a.rule !== f.rule) continue; if (a.page && ctx && String(ctx.page || "").indexOf(a.page) < 0) continue;
+      if (a.selector && f.selector.indexOf(a.selector) < 0) continue; if (a.text && (f.text + " " + f.detail).indexOf(a.text) < 0) continue; if (!a.reason || !a.date) continue; return a }
+    return null;
+  }
+  function score(fs) { var s = 100; fs.forEach(function (f) { if (!f.allowed) s -= f.severity === "high" ? 15 : f.severity === "medium" ? 4 : 1 }); return Math.max(0, s) }
+  function opts(doc, o) {
+    o = o || {}; var n = {}; for (var k in o) n[k] = o[k]; n.doc = doc.ownerDocument || doc; n.win = n.win || W(n.doc);
+    n.vw = n.vw || (n.win && n.win.innerWidth) || 0; n.vh = n.vh || (n.win && n.win.innerHeight) || 0; return n;
+  }
+  var SYNC = { OUTSIDE: rOutside, CLIPPED: rClipped, HIT: rHit, GAP: rGap, STACK: rStack, SMALLTEXT: rSmallText, CONTRAST: rContrast, RAW: rRaw, MIXLANG: rMixLang, NUMDIR: rNumDir, MONEY: rMoney, IMG: rImg, EMPTY: rEmpty, SCROLLX: rScrollX, FONT: rFont };
+  var RULES = Object.keys(SYNC).concat(["FOCUS", "DEAD", "CONSOLE", "NET"]);
+  /** Run the rules that only look. scope is a document, a shadow root or an element. */
+  function run(scope, o) {
+    o = opts(scope.nodeType === 9 ? scope : (scope.ownerDocument || scope.host && scope.host.ownerDocument || scope), o);
+    var stats = { unknown: {}, errors: {} }, only = o.only, fs = [], tx = textEls(scope, o), name;
+    for (name in SYNC) { if (only && only.indexOf(name) < 0) continue; try { fs = fs.concat(SYNC[name](scope, o, tx, stats)) } catch (e) { stats.errors[name] = String(e && e.message || e) } }
+    if (!only || only.indexOf("CONSOLE") >= 0 || only.indexOf("NET") >= 0) fs = fs.concat(rLog(o).filter(function (f) { return !only || only.indexOf(f.rule) >= 0 }));
+    return finish(fs, o, stats);
+  }
+  function finish(fs, o, stats) { fs.forEach(function (f) { var a = allowed(f, o.allow, o.ctx); if (a) f.allowed = a.reason }); var c = { high: 0, medium: 0, polish: 0, allowed: 0 }; fs.forEach(function (f) { if (f.allowed) c.allowed++; else c[f.severity]++ }); return { findings: fs, counts: c, score: score(fs), unknown: stats.unknown, errors: stats.errors } }
+  /** Everything: the looking rules, then keyboard focus, then (only when o.active) pressing harmless toggles. */
+  function runAll(scope, o) {
+    var first = run(scope, o), oo = opts(scope.nodeType === 9 ? scope : (scope.ownerDocument || scope), o), only = oo.only;
+    var p = (!only || only.indexOf("FOCUS") >= 0) && oo.focus !== false ? rFocus(scope, oo).catch(function () { return [] }) : Promise.resolve([]);
+    return p.then(function (a) { return (oo.active && (!only || only.indexOf("DEAD") >= 0) ? rDead(scope, oo).catch(function () { return [] }) : Promise.resolve([])).then(function (b) { return finish(first.findings.concat(a, b), oo, { unknown: first.unknown, errors: first.errors }) }) });
+  }
+  var api = { VERSION: VERSION, RULES: RULES, run: run, runAll: runAll, hook: hook, path: path, ratio: ratio, rgba: rgba, allowed: allowed, score: score, DENY: DENY, _: { ownText: ownText, visible: visible, bgOf: bgOf, over: over } };
+  root.DuratDetect = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);

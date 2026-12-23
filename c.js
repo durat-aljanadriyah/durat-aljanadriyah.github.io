@@ -10,19 +10,21 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
 (function(){const A=ANALYTICS,dbg=/[?&]debug=1/.test(location.search);
  const BASE=(document.currentScript&&document.currentScript.src)||location.href;
  /* inside the CRM (staff) or any other frame: never measure */
- const FRAMED=window.parent!==window;
+ /* release checks (selftest.js): a same-origin test frame with ?selftest=1 behaves like a top-level page (consent UI shows), but never loads an analytics tag */
+ const SELFTEST=(function(){try{return /[?&]selftest=1(&|$)/.test(location.search)&&window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();window.DUJ_SELFTEST=SELFTEST;
+ const FRAMED=window.parent!==window&&!SELFTEST;
  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
  const page=((location.pathname.split("/").pop()||"index.html").replace(".html","")||"index");
  const CK="duj-consent",CV="2026-12-22";
  const read=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||"null");return c&&c.v===CV?c:null}catch(e){return null}};
  let C=read();
  let gaLoaded=false,gaOn=false,clLoaded=false,clOn=false;
- function loadGA(){if(!A.ga4||FRAMED)return;window["ga-disable-"+A.ga4]=false;gaOn=true;
+ function loadGA(){if(!A.ga4||FRAMED||SELFTEST)return;window["ga-disable-"+A.ga4]=false;gaOn=true;
   if(gaLoaded){gtag("consent","update",{analytics_storage:"granted"});return}gaLoaded=true;window.gtag=gtag;
   gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
   const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+A.ga4;document.head.appendChild(s);
   gtag("js",new Date());gtag("config",A.ga4,{page_title:document.title})}
- function loadClarity(){if(!A.clarity||FRAMED)return;clBlock=false;clOn=true;if(clLoaded){try{clarity("consent")}catch(e){}return}clLoaded=true;
+ function loadClarity(){if(!A.clarity||FRAMED||SELFTEST)return;clBlock=false;clOn=true;if(clLoaded){try{clarity("consent")}catch(e){}return}clLoaded=true;
   (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",A.clarity);try{clarity("consent")}catch(e){}}
  /* remove a cookie on every domain level it may have been set on */
  function killCookies(re){try{const hs=location.hostname.split("."),doms=[""];for(let i=0;i<hs.length-1;i++)doms.push("."+hs.slice(i).join("."));

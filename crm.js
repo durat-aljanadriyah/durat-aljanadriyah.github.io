@@ -22,7 +22,9 @@
   var CRM_ORIGINS = ["https://durat-crm.pages.dev", "https://demo.durat-crm.pages.dev"];
   function isEmb() { if (window.DUJ_EMBED) return true; if (window.parent === window) return false; try { return CRM_ORIGINS.indexOf(new URL(document.referrer).origin) >= 0 } catch (e) { return false } }
   var EMB = isEmb(); document.addEventListener("duj-embed", function () { EMB = true });
-  function post(path, body) { if (EMB && path !== "lead") return; try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
+  /* release checks: a same-origin test frame (?selftest=1) never posts anything to the CRM, a registration least of all */
+  var SELFTEST = (function(){try{return /[?&]selftest=1(&|$)/.test(location.search)&&window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();
+  function post(path, body) { if (SELFTEST) return; if (EMB && path !== "lead") return; try { return fetch(CRM + "/api/public/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () { }) } catch (e) { } }
   /* Cloudflare Turnstile (invisible): only switched on when the CRM publishes a site key */
   var ts = { id: null, token: "" };
   if (!EMB) try { fetch(CRM + "/api/public/turnstile").then(function (r) { return r.json() }).then(function (c) {
@@ -56,6 +58,7 @@
   }
   var sending = {}, lastMsg = "";
   window.dujSendLead = function (d) {
+    if (SELFTEST) return Promise.resolve({ ok: false, queued: false, preview: true, selftest: true, message: "" });
     var key = (d.name + "|" + d.phone + "|" + (d.plot || "") + "|" + (d.channel || "")).toLowerCase();
     if (sending[key]) return sending[key];                       // a double tap never creates two requests
     var body = { idem: rid() + rid(), name: d.name, phone: d.phone, plot: d.plot || null, source: "website", channel: d.channel || "masterplan", message: d.message || "", lang: document.documentElement.lang, utm: utm, sid: sid(), page: location.pathname,
