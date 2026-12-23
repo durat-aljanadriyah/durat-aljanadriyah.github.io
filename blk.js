@@ -122,7 +122,7 @@ function closeCard() { card.classList.remove("on"); document.body.classList.remo
 window.blkClose = closeCard;
 async function fillCard(b) {
   const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
-  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, cr = L.filter(u => u.corner || u.cr).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, hd = L.filter(u => u.head).length, cr = L.filter(u => u.corner && !u.head).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
   card.dir = ar ? "rtl" : "ltr";
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
     <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراض سكنية تجارية","Residential-commercial plots"],C:["أراض تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
@@ -130,10 +130,10 @@ async function fillCard(b) {
     <div class="bd"><div class="plan"><div class="fzload" style="height:200px"></div></div>
     <div class="kf"><div><b class="num">${L.length}</b><span>${tx("عدد القطع", "Plots")}</span></div><div><b class="num">${av}</b><span>${tx("متاحة", "Available")}</span></div>
     <div><b class="num">${L.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0])}</b><span>${tx("المساحات م²", "Areas m²")}</span></div><div><b class="num">${L[0].n}–${L[L.length - 1].n}</b><span>${tx("أرقام القطع", "Plot numbers")}</span></div>
-    ${cr ? `<div><b class="num">${cr}</b><span>${tx("قطع زاوية", "Corner plots")}</span></div>` : ""}${el ? `<div><b class="num">${el}</b><span>${tx("عليها محطة كهرباء", "With electricity station")}</span></div>` : ""}</div>
+    ${hd ? `<div><b class="num">${hd}</b><span>${tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")}</span></div>` : ""}${cr ? `<div><b class="num">${cr}</b><span>${tx("قطع زاوية", "Corner plots")}</span></div>` : ""}${el ? `<div><b class="num">${el}</b><span>${tx("عليها محطة كهرباء", "With electricity station")}</span></div>` : ""}</div>
     <div class="sh"><span>${tx("قطع البلوك", "Plots in this block")}</span><span class="num">${L.length}</span></div>
-    <div class="pls">${L.map(u => `<button data-p="${u.n}"><b class="num">${u.n}</b><small class="num">${f0(u.area)} ${tx("م²", "m²")}</small><em>${u.corner || u.cr ? '<i style="background:#FEA470"></i>' : ""}${u.x && u.x.el && u.x.el.length ? '<i style="background:#FFC94A"></i>' : ""}</em><span class="st" style="background:${ST[u.st]}"></span></button>`).join("")}</div>
-    <div class="lg"><span><i style="background:#FEA470"></i>${tx("زاوية", "Corner")}</span><span><i style="background:#FFC94A"></i>${tx("محطة كهرباء", "Electricity station")}</span><span><i style="background:${ST.a}"></i>${tx("متاحة", "Available")}</span></div></div>
+    <div class="pls">${L.map(u => `<button data-p="${u.n}"><b class="num">${u.n}</b><small class="num">${f0(u.area)} ${tx("م²", "m²")}</small><em>${u.head ? '<i style="background:#FEA470"></i>' : u.corner ? '<i style="background:#9FD0FF"></i>' : ""}${u.x && u.x.el && u.x.el.length ? '<i style="background:#FFC94A"></i>' : ""}</em><span class="st" style="background:${ST[u.st]}"></span></button>`).join("")}</div>
+    <div class="lg">${hd ? `<span><i style="background:#FEA470"></i>${tx("رأس بلوك", "Block head")}</span>` : ""}${cr ? `<span><i style="background:#9FD0FF"></i>${tx("زاوية", "Corner")}</span>` : ""}<span><i style="background:#FFC94A"></i>${tx("محطة كهرباء", "Electricity station")}</span><span><i style="background:${ST.a}"></i>${tx("متاحة", "Available")}</span></div></div>
     <div class="ft"><button class="p" data-a="pdf">${sv("pdf")}${tx("دليل البلوك PDF", "Block guide PDF")}</button><button class="s" data-a="fit">${sv("fit")}${tx("على المخطط", "On the map")}</button></div>`;
   try { await DujPlot.load(); const W = 344, H = 210, dpr = Math.min(3, devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
     DujPlot.blockDraw(c, b, 0, 0, W, H, getComputedStyle(document.body).fontFamily, { dark: true, r: 0, pad: 16, maxFs: 20 }); const pl = card.querySelector(".plan"); pl.innerHTML = ""; pl.appendChild(cv) } catch (e) { console.warn(e) }
@@ -154,7 +154,7 @@ function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); i
 
 function flashBlock() { const t0 = performance.now(); window.__bflash = t0; const tick = () => { lastV = ""; frame(); if (performance.now() - t0 < 1900 && window.__bflash === t0) requestAnimationFrame(tick); else { window.__bflash = 0; lastV = ""; frame() } }; setTimeout(() => requestAnimationFrame(tick), 650) }
 window.blkSelect = async function (b, o = {}) {
-  b = +b; const L = blocks()[b]; if (!L || !L.length) { toast(tx(`لا يوجد بلوك ${b} في المرحلة الأولى`, `No block ${b} in Phase 1`)); return }
+  b = +b; const L = blocks()[b]; if (!L || !L.length) { toast(tx(`البلوك ${b} ليس ضمن المطروح في المرحلة الأولى. اكتب رقم بلوك آخر أو تصفح المخطط.`, `Block ${b} is not among the plots released in Phase 1. Try another block number or browse the plan.`)); return }
   if (!BLK_MODE) setMode(true);
   if (typeof sel !== "undefined" && sel) deselect();
   try { const f = document.getElementById("fp"); if (f && !f.classList.contains("hide") && typeof fp === "function") fp(false) } catch (e) { }   /* filters and the block card never share the screen */
@@ -182,6 +182,7 @@ function boot() { if (typeof U === "undefined" || !U.length || !document.getElem
   /* language switch: everything this file drew is drawn again in the new language (switch, open suggestions, open block card) */
   new MutationObserver(() => { swDraw(); swPos(); const sg = document.getElementById("sug"); if (sg && sg.classList.contains("on")) { sg.classList.remove("on"); sg.innerHTML = "" } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   const sIn = document.getElementById("sIn"); if (sIn) { sIn.setAttribute("inputmode", "text"); const ph = () => sIn.placeholder = tx("رقم القطعة أو البلوك (ب12)", "Plot or block no. (b12)"); ph(); new MutationObserver(ph).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }) }
-  const q = new URLSearchParams(location.search); const bq = +q.get("block"); if (q.get("by") === "block" || bq) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
+  const q = new URLSearchParams(location.search); const lk = window.DUJ_LINK ? DUJ_LINK.parse(location.search) : { plot: +q.get("plot") || 0, block: +q.get("block") || 0 }; const bq = lk.plot ? 0 : lk.block;
+  if (!lk.plot && (q.get("by") === "block" || bq)) setMode(true); if (bq) setTimeout(() => blkSelect(bq, { from: "link" }), 1200) }
 boot();
 })();

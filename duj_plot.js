@@ -167,7 +167,7 @@ function insights(u) {
   if (x.head) out.push(["corner", window.headL ? window.headL(x, AR()) : tx("رأس بلوك", "Block head")]);
   else if (x.c2) out.push(["corner", tx("قطعة زاوية على شارعين", "Corner plot on two streets")]);
   else if (x.th) out.push(["corner", tx("تطل على شارعين متقابلين (أمامي وخلفي)", "Faces two opposite streets (front and back)")]);
-  else if (u.corner) out.push(["corner", tx("قطعة زاوية في البلوك", "Corner position in its block")]);
+  else if (u.corner) out.push(["corner", tx("قطعة زاوية", "Corner plot")]);
   if (wk.length) out.push(["walk", tx(`ممر مشاة ${wk[0][1] || 6} م من جهة ${dir(wk[0][2])}`, `${wk[0][1] || 6} m walkway on the ${dir(wk[0][2])} side`)]);
   const big = ss.find(q => q[4]) || ss.find(q => (q[1] || 0) >= 30);
   if (big) { const nm = big[4] && RN[big[4]] ? RN[big[4]][AR() ? 1 : 0] : tx(`شارع ${big[1]} م`, `a ${big[1]} m road`); out.push(["road", tx(`واجهة على ${nm} (عرض ${big[1]} م)`, `Frontage on ${nm} (${big[1]} m wide)`)]) }
@@ -395,8 +395,8 @@ async function blockSheet(b, link) {
   { let xx = ar ? S0 - tw - 34 : S0 + tw + 34; [...new Set(pl.map(u => u.ty))].forEach(ty => { const lab = USEP[ty][ar ? 1 : 0]; c.font = `600 22px ${font}`; const w = c.measureText(lab).width + 46; const X0 = ar ? xx - w : xx;
     RR(X0, 212, w, 40, 20, "rgba(255,255,255,.07)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 20 : X0 + 20, 232, 7, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 36 : X0 + 36, 240, 22, 600, "#EBEFF6"); xx = ar ? xx - w - 10 : xx + w + 10 }) }
   /* key figures */
-  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), cr = pl.filter(u => u.corner || u.cr || (u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
-  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], [String(cr), tx("زوايا ورؤوس بلوك", "Corners and block heads")]];
+  const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), hd = pl.filter(u => u.head || (u.x && u.x.head)).length, cr = pl.filter(u => u.corner && !(u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
   const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
     KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w : M + i * w; if (i) { c.fillStyle = "rgba(14,31,47,.09)"; c.fillRect(ar ? X0 + w : X0, ky + 22, 1.5, 56) }
@@ -423,9 +423,9 @@ async function blockSheet(b, link) {
       T(`\u2066${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
       T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
       let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
-      if (u.corner || (u.x && u.x.head)) dot("#FEA470"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
+      if (u.x && u.x.head) dot("#FEA470"); else if (u.corner) dot("#5B8DBE"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
   /* legend */
-  { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(tx("زاوية أو رأس بلوك", "Corner or block head"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
+  { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(cr ? tx("رأس بلوك (الأزرق: زاوية)", "Block head (blue: corner)") : tx("رأس بلوك", "Block head"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
     const x2 = ar ? Wc - M - 24 - w1 - 36 : M + 24 + w1 + 36; c.beginPath(); c.arc(x2, ly - 6, 8, 0, 7); c.fillStyle = "#FFC94A"; c.fill(); T(tx("محطة كهرباء على الحد", "Electricity station on edge"), ar ? x2 - 15 : x2 + 15, ly, 18, 500, "#2b3f50");
     T(tx("مخطط توضيحي من المخطط المعتمد 4068 · الأبعاد بالمتر", "Illustrative, from approved plan 4068 · metres"), E0, ly, 16, 500, "#7d8f9e", alO) }
   const fy = Hc - FOOT; c.fillStyle = "#0E1F2F"; c.fillRect(0, fy, Wc, FOOT);

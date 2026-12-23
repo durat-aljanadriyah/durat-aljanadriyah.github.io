@@ -119,7 +119,7 @@ function slots(n0){const s={plots:[],bad:[],ty:new Set(),st:new Set(),zn:"",fc:n
  /* facing: direction of the widest street frontage */
  {const d=dirs(n);if(d.length){d.forEach(x=>s.fc.add(x));s.k++}}
  /* frontage layout */
- if(/(?:^| )(?:را[سٔ]|رؤوس|روس) (?:ال)?بلو?ك|(?:^| )(?:علي |ب)?(?:3|ثلاث|ثلاثه) (?:شوارع|جهات|واجهات)|block head|three streets|3 streets|three sides/.test(n)){s.head=1;s.k++}
+ if(/(?:^| )(?:را[سٔ]|ر[ؤوء]و?س|روس) (?:ال)?بلو?ك|(?:^| )(?:علي |ب)?(?:3|ثلاث|ثلاثه) (?:شوارع|جهات|واجهات)|block head|three streets|3 streets|three sides/.test(n)){s.head=1;s.k++}
  if(/شارعين متقابلين|(?:من )?الامام و ?الخلف|امام و ?خلف|من الجهتين|front and back|front and rear|streets front and back|through plot|double fronted|back street/.test(n)){s.land=1;s.k++}
  else if(/(?:^| )(?:علي |ب)?شارعين(?= |$)|(?:^| )(?:two|2) (?:streets|street frontages|frontages)|(?:^| )واجهتين(?= |$)|double frontage/.test(n)){s.park=1;s.k++}
  if(has(n,"ركن|ركنيه|ركنيات|زاويه|زوايا|corner|corners")){s.corner=1;s.k++}
@@ -207,6 +207,8 @@ function fDesc(){const p=[];const ar=L==="ar";
  if(F.nr.size)p.push(tr("خلال 300 م بخط مستقيم من ","within 300 m (straight line) of ")+[...F.nr].map(amThe).join(ar?" و":" and "));
  if(F.corner)p.push(tr("قطع زاوية","corner plots"));if(F.land)p.push(tr("على شارعين متقابلين","streets front and back"));if(F.park)p.push(tr("زاوية على شارعين","corner on two streets"));if(F.head)p.push(tr("رأس بلوك","block heads"));
  return p.join(ar?"، ":", ")||tr("كل القطع","all plots")}
+/* «زاوية» and «رأس بلوك» are two different things: a plot at the end of its block is a block head, even when two of its streets meet. Whoever asks for corners is told where those plots are. */
+function headNote(){let h=0,m=0;try{U.forEach(u=>{if(u.head&&u.st==="a"){h++;if(u.mt)m++}})}catch(e){}return h?tr(` وللعلم: القطع التي في نهاية البلوك تسمى في المخطط «رأس بلوك» وليست «زاوية»، والمتاح منها ${N(h)}${m?`، منها ${N(m)} على شارعين متلاقيين`:""}.`,` Note: plots at the end of a block are called block heads in the plan, not corners; ${N(h)} are available${m?`, ${N(m)} of them on two streets that meet`:""}.`):""}
 function fReset(){F.st=new Set(["a","r","s"]);F.ty=new Set(["V","M","C","X"]);F.zn="";F.pr=[...LIM.pr];F.ar=[...LIM.ar];F.fc=new Set();F.sw=new Set();F.nr=new Set();F.corner=0;F.land=0;F.park=0;F.head=0;F.rd="";F.xw=null;F.blk=0}
 function fApply(){try{vbDraw()}catch(e){}try{barDraw()}catch(e){}try{chips()}catch(e){}try{ranges()}catch(e){}applyF()}
 function fSet(s){if(fSet._m&&s.nr.size){s=Object.assign({},s,{nr:new Set([...F.nr,...s.nr])})}if(s.ty.size)F.ty=new Set(s.ty);if(s.st.size)F.st=new Set(s.st);if(s.zn)F.zn=s.zn;if(s.fc.size)F.fc=new Set(s.fc);
@@ -495,13 +497,14 @@ function clause(raw){const n=nz(raw),r=R(),s=slots(n);const words=n.split(" ").l
  /* 11 filters */
  const countQ=/(?:^| )كم (?:عدد|باقي|بقي)|عدد (?:ال)?(?:قطع|اراضي|وحدات)|how many/.test(n)&&s.k===0;
  const amenOnly=s.k>0&&s.k===s.nr.size&&!unit&&!has(n,NEARW);
- if(s.k>0&&!amenOnly&&!countQ&&(unit||find||refine||lastWasFilter||s.k>=2||s.pr||s.ar||s.rd&&s.ty.size||s.blk||s.fc.size&&faceW||s.corner)&&!(s.rd&&s.k===1&&!unit&&!find)){
+ if(s.k>0&&!amenOnly&&!countQ&&(unit||find||refine||lastWasFilter||s.k>=2||s.pr||s.ar||s.rd&&s.ty.size||s.blk||s.fc.size&&faceW||s.corner||s.head)&&!(s.rd&&s.k===1&&!unit&&!find)){
   const K=know(n,s.ty).filter(x=>x.sens&&!s.pr);
   const follow=/(?:^| )(?:منها|منهم|من (?:هذي|هذه|هذا|هذول|هاذي|هالـ?) ?|من ?(?:ال|هال)(?:خيارات|تصفيه|نتايج|نتائج|قائمه|قطع)|فقط|بس|لا هنت|of (?:them|these|those)|from (?:these|those|them)|among (?:them|these)|only|ones|those|these|just)(?= |$)/.test(n)||/^ ?(?:only|just) /.test(n);const refined=!!(refine||(lastWasFilter&&(follow||(!unit&&!find&&words<=3))));if(!refined)fReset();fSet._m=refined;fSet(s);fSet._m=0;
   U.forEach(u=>u.on=match(u));let m=onList().length;if(!m&&refined&&!refine){fReset();fSet(s);U.forEach(u=>u.on=match(u));m=onList().length}lastWasFilter=1;lastPlot=null;
-  if(!m){const d=fDesc();fReset();r.run.push(fApply);r.t.push(tr(`ما لقيت قطعا بهالمواصفات (${d}). خفف الشروط شوي وأدور لك من جديد.`,`No plots match (${d}). Loosen the conditions and I will search again.`));lastWasFilter=0;return r}
+  if(!m){const d=fDesc(),wasCorner=F.corner&&!F.head;fReset();r.run.push(fApply);r.t.push(tr(`ما لقيت قطعا بهالمواصفات (${d}). خفف الشروط شوي وأدور لك من جديد.`,`No plots match (${d}). Loosen the conditions and I will search again.`)+(wasCorner?headNote():""));if(wasCorner)r.chips.push(chipQ("ورني رؤوس البلوكات","Show the block heads"));lastWasFilter=0;return r}
   r.run.push(()=>{if(sel)deselect();fApply();const l=onList();if(l.length>=2&&l.length<=6)spotPlots(l.map(u=>u.n),"",{hold:1700});else if(l.length===1)showPlot(l[0].n);else fitOn()});lastList=onList().slice(0,40).map(u=>u.n);lastIdx=-1;
-  r.t.push(tr(`أبشر، صفيت لك المخطط: ${fDesc()}. لقيت ${plotsN(m)} مطابقة، وهي ظاهرة لك الحين${m<=3?".":". تبي أضيق البحث أكثر أو أفتح لك القائمة؟"}`,`Done. The plan is filtered: ${fDesc()}. I found ${plotsN(m)}, showing on the plan now.${m<=3?"":" Shall I narrow it further or open the list?"}`)+(F.nr.size?tr(" المسافات بخط مستقيم."," Distances are straight-line."):"")+(K.length&&!K[0].price?" "+K[0].t:""));
+  r.t.push(tr(`أبشر، صفيت لك المخطط: ${fDesc()}. لقيت ${plotsN(m)} مطابقة، وهي ظاهرة لك الحين${m<=3?".":". تبي أضيق البحث أكثر أو أفتح لك القائمة؟"}`,`Done. The plan is filtered: ${fDesc()}. I found ${plotsN(m)}, showing on the plan now.${m<=3?"":" Shall I narrow it further or open the list?"}`)+(F.nr.size?tr(" المسافات بخط مستقيم."," Distances are straight-line."):"")+(F.corner&&!F.head?headNote():"")+(K.length&&!K[0].price?" "+K[0].t:""));
+  if(F.corner&&!F.head)r.chips.push(chipQ("ورني رؤوس البلوكات","Show the block heads"));
   if(m<=3)r.cards.push(...onList().slice(0,3).map(u=>u.n));
   r.chips.push({l:tr("عرض القائمة","Show the list"),a:"list"},{l:tr("إعادة الضبط","Reset"),a:"reset"});return r}
  lastWasFilter=0;
