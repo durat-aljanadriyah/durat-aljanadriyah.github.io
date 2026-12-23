@@ -267,7 +267,10 @@ function bdDraw(){const bar=$("#bar");if(!bar)return;const ar=lang==="ar",cnt=(k
  st.classList.toggle("act",stN.length<3);st.setAttribute("aria-label",(ar?"الحالة: ":"Status: ")+stN.map(k=>t("st")[k]).join(", "));st.setAttribute("aria-haspopup","true");
  bdMenu();function bdMenu(){const ar=lang==="ar",m=$("#bdMenu");if(!m||!m.dataset.k)return;const K=m.dataset.k,keys=K==="st"?["a","r","s"]:["V","M","C","X"],S_=F[K];
   m.innerHTML=`<div class="mh">${K==="st"?(ar?"الحالة":"Status"):(ar?"نوع الأرض":"Land use")}</div><button type="button" class="cmrow" data-cmk="${K}" role="menuitemcheckbox" aria-checked="${CM===K}"><span>${ar?"تلوين المخطط حسب "+(K==="st"?"الحالة":"النوع"):"Colour the map by "+(K==="st"?"status":"type")}</span><i class="sw"></i></button>`+keys.map(k=>`<button data-v="${k}" role="menuitemcheckbox" aria-checked="${S_.has(k)}">${K==="st"?(CM==="st"?`<i class="dot" style="--c:${ST[k]}"></i>`:`<i class="dot ring"></i>`):(CM==="ty"?`<i class="dot" style="--c:${DUJ_LU[k]}"></i>`:`<i class="tl">${V[k][lang].slice(0,1)}</i>`)}<span>${K==="st"?t("st")[k]:V[k][lang]}</span><small class="num">${cnt(K,k)}</small><i class="cb">${S_.has(k)?OK_:""}</i></button>`).join("")+(S_.size<3?`<button data-v="*" class="all"><span>${ar?"إظهار الكل":"Show all"}</span></button>`:"")+(K==="ty"?`<button type="button" class="cmrow elrow" data-elk="1" role="menuitemcheckbox" aria-checked="${window.EL_ON!==false}"><span><svg viewBox="0 0 24 24" class="elb"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${ar?"محطات توزيع الكهرباء":"Electricity stations"}</span><i class="sw"></i></button>`:"")}
- window.bdMenu=bdMenu}
+ window.bdMenu=bdMenu;barFit()}
+/* waveV W-2: when the desktop bar does not fit its capped width, drop the counts (t1), then the tool labels (t2), so the last button never scrolls out of reach */
+function barFit(){const b=$("#bar");if(!b)return;b.classList.remove("t1","t2");if(innerWidth<861)return;if(b.scrollWidth>b.clientWidth+1){b.classList.add("t1");if(b.scrollWidth>b.clientWidth+1)b.classList.add("t2")}}
+addEventListener("resize",()=>{try{barFit()}catch(e){}});try{document.fonts&&document.fonts.ready.then(()=>barFit())}catch(e){}
 $("#bar").addEventListener("click",e=>{const b=dujEl(e).closest("[data-k]");if(!b)return;const S_=F[b.dataset.k],v=b.dataset.v;if(S_.has(v)){if(S_.size>1)S_.delete(v)}else S_.add(v);applyF();flashTags(1)});
 function chips(){const ar=lang==="ar"?1:0;
   $("#fZn").innerHTML=`<button class="chip" data-z="" aria-pressed="${!F.zn}">${t("all")}</button>`+["P1","P2"].map(k=>`<button class="chip" data-z="${k}" aria-pressed="${F.zn===k}">${ZN[k][ar]}</button>`).join("");
@@ -309,7 +312,7 @@ $("#list").addEventListener("click",e=>{const b=dujEl(e).closest("[data-go]");if
 
 /* plot card, popping out of the plot */
 const card=$("#card");
-function select(n,o={}){try{window.__sugOff=Date.now();const sg=document.getElementById("sug");sg&&sg.classList.remove("on");const si=document.getElementById("sIn");si&&document.activeElement===si&&si.blur()}catch(e){}if(o.from==="search"){try{if(!$("#fp").classList.contains("hide"))fp(false)}catch(e){}}const u=byN[n];if(!u){linkNote(dujLinkMsg("plot",n,window.P2N&&P2N.has(+n)?"p2":"none"));return}if(!u.p&&u.v&&u.v!==VW){setView(u.v).then(()=>select(n,o));return}window.hap&&hap("ok");window.track&&track("villa_view",{plot:u.n,villa_type:V[u.ty]&&V[u.ty].en||u.ty,status:u.st,price:u.price||0,view:VW,from:o.from||"map"});
+function select(n,o={}){try{window.__sugOff=Date.now();const sg=document.getElementById("sug");sg&&sg.classList.remove("on");const si=document.getElementById("sIn");si&&document.activeElement===si&&si.blur()}catch(e){}if(o.from==="search"){try{if(!$("#fp").classList.contains("hide"))fp(false)}catch(e){}}const u=byN[n];if(!u){if(sel!=null)deselect();linkNote(dujLinkMsg("plot",n,window.P2N&&P2N.has(+n)?"p2":"none"));return}if(!u.p&&u.v&&u.v!==VW){setView(u.v).then(()=>select(n,o));return}document.getElementById("toast").classList.remove("on","stay");window.hap&&hap("ok");window.track&&track("villa_view",{plot:u.n,villa_type:V[u.ty]&&V[u.ty].en||u.ty,status:u.st,price:u.price||0,view:VW,from:o.from||"map"});
   if(picking&&!cmp.includes(u.n)){cmp.push(u.n);trayDraw();picking=0;hint(null);sel=u.n;frame();setTimeout(()=>{openCmp();sel=null;frame()},350);return}sel=u.n;hov=null;document.body.classList.add("sel");cardFill(u);
   if(u.p){const s=Math.max(view.s,Math.min(maxS,mob()?.7:.6));const {w,h}=vp();const ch=card.offsetHeight||420;
    if(mob()){const cy=(h-ch)*.5+40;go({s,x:w/2-u.c[0]*IW*s,y:cy-u.c[1]*IW*s},o.fast?500:1000)}
@@ -552,7 +555,7 @@ function mNZ(u){const z=F.zn;F.zn="";const r=match(u);F.zn=z;return r}
 
 let zTags=1,zT=0,zF=0;function flashTags(force){zTags=1;zF=force?1:0;clearTimeout(zT);barDraw();frame();zT=setTimeout(()=>{zTags=0;zF=0;barDraw();frame()},3000)}
 
-function fpPlace(){const f=$("#fp"),b=$("#fOpen").getBoundingClientRect(),bar=$("#bar").getBoundingClientRect(),W=innerWidth,w=340;let x=b.left+b.width/2-w/2;x=Math.max(16,Math.min(W-16-w,x));
+function fpPlace(){const f=$("#fp"),b=$("#fOpen").getBoundingClientRect(),bar=$("#bar").getBoundingClientRect(),W=innerWidth,w=340;let x=b.left+b.width/2-w/2;x=Math.max(16,Math.min(W-16-w,x));/* waveV W-3: the panel never covers the zoom controls: it stops 12px short of them on whichever side they are */{const c=$("#ctrl"),cr=c&&c.getBoundingClientRect();if(cr&&cr.width){if(cr.left>W/2)x=Math.min(x,cr.left-12-w);else x=Math.max(x,cr.right+12);x=Math.max(16,x)}}
  f.style.cssText=`inset-inline-start:auto;inset-inline-end:auto;left:${x}px;right:auto;top:auto;bottom:${innerHeight-bar.top+12}px;width:${w}px;max-height:${Math.min(620,bar.top-104)}px`;
  f.style.setProperty("--tx",(b.left+b.width/2-x)+"px")}
 addEventListener("resize",()=>{if(!mob()&&!$("#fp").classList.contains("hide"))fpPlace()});
