@@ -20,6 +20,8 @@ function load() {
 }
 const AR = () => (typeof lang !== "undefined" ? lang : document.documentElement.lang) === "ar";
 const tx = (ar, en) => AR() ? ar : en;
+/* a measure is a run of its own: number then unit, in the reading direction of the page (it read «م² 1,200») */
+const UI = () => (document.documentElement.lang === "en" ? "\u2066" : "\u2067");
 const fmt = (x, d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const FACEN = { N: ["North", "شمال"], NE: ["North-east", "شمال شرق"], E: ["East", "شرق"], SE: ["South-east", "جنوب شرق"], S: ["South", "جنوب"], SW: ["South-west", "جنوب غرب"], W: ["West", "غرب"], NW: ["North-west", "شمال غرب"] };
 const USE = { V: ["Villa plot", "أرض فيلا سكنية"], M: ["Mixed-use plot", "أرض سكني تجاري"], C: ["Commercial plot", "أرض تجارية"], X: ["Commercial complex", "أرض مجمع تجاري"] };
@@ -98,7 +100,7 @@ function prims(n, u, W, H) {
   let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; sp.forEach(q => { mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]) });
   const fit = Math.min(mxx - mnx, mxy - mny), ns = Math.max(11, Math.min(19, fit / 3.2));
   out.push({ t: "text", x: gx, y: gy - ns * .45, s: ns, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
-  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `\u2066${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, a: 0, w: 600 });
+  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${UI()}${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, a: 0, w: 600 });
   const na = -(rot + (G.north || 0) * Math.PI / 180);
   out.push({ t: "north", x: W - 20, y: 22, a: na * 180 / Math.PI });
   return out;
@@ -368,7 +370,7 @@ function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const fs = Math.min(o.maxFs || 34, ...LB.map(L => Math.min(L.w / (nd * .62 + .5), L.h / 1.5)));
   const showA = !!o.area && LB.every(L => L.h > fs * 2.7 && L.w > fs * 3.4);
   if (fs >= (o.minFs || 9)) LB.forEach(L => { c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(L.u.n), L.x, L.y - (showA ? fs * .34 : 0));
-    if (showA) { c.font = `600 ${fs * .46}px ${font}`; c.globalAlpha = .8; c.fillText(`\u2066${fmt(L.u.area, Number.isInteger(L.u.area) || L.u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, L.x, L.y + fs * .56); c.globalAlpha = 1 } });
+    if (showA) { c.font = `600 ${fs * .46}px ${font}`; c.globalAlpha = .8; c.fillText(`${UI()}${fmt(L.u.area, Number.isInteger(L.u.area) || L.u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, L.x, L.y + fs * .56); c.globalAlpha = 1 } });
   c.restore();
   /* north arrow */
   const na = -(r + (G.north || 0) * Math.PI / 180); if (o.north !== false) { const nx = X + W - 30, ny = Y + 30; c.save(); c.translate(nx, ny); c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fillStyle = dark ? "#13243a" : "rgba(255,255,255,.9)"; c.fill(); c.rotate(na); c.beginPath(); c.moveTo(0, -11); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fillStyle = "#FEA470"; c.fill(); c.restore() }
@@ -422,8 +424,8 @@ async function blockSheet(b, link) {
     pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rhFit; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
       const d = (u.x && u.x.d) || [], by = y + rhFit * .64;
       c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), by, fs * 1.05, 700, "#0B1F2F", A2);
-      T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
-      T(`\u2066${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
+      T(d[0] && d[1] ? `${fmt(+d[0].toFixed(1), +d[0].toFixed(1) % 1 ? 1 : 0)} × ${fmt(+d[1].toFixed(1), +d[1].toFixed(1) % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
+      T(`${UI()}${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
       T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
       let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
       if (u.x && u.x.head) dot("#FEA470"); else if (u.corner) dot("#5B8DBE"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }

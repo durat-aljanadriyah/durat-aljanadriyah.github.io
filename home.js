@@ -2,8 +2,8 @@ window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===
 /* count-up numbers when they scroll into view */
 const cFmt=(el,v)=>{const dec=+(el.dataset.dec||0);return (el.dataset.pre||"")+(dec?v.toFixed(dec):NF.format(Math.round(v)))+(el.dataset.suf||"")};
 /* the target is re-read every frame, so live numbers that arrive mid-animation land on the right value */
-function countUp(el){if(el._done)return;el._done=1;const t0=performance.now(),d=1600+Math.min(900,String(Math.round(+el.dataset.count)).length*120);
-  const st=n=>{const k=Math.min(1,(n-t0)/d),q=1-Math.pow(1-k,4);el.textContent=cFmt(el,+el.dataset.count*q);if(k<1)requestAnimationFrame(st);else el._fin=1};requestAnimationFrame(st)}
+/* official figures are shown whole at once: while they counted up, the page stated wrong ones («951 قطعة») */
+function countUp(el){if(el._done)return;el._done=1;el.textContent=cFmt(el,+el.dataset.count);el._fin=1}
 const setLive=(el,v)=>{el.dataset.count=v;if(el._fin)el.textContent=cFmt(el,v)};
 let io;function observe(){const bo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.backgroundImage=`url(${innerWidth<=900&&e.target.dataset.bgS?e.target.dataset.bgS:e.target.dataset.bg})`;bo.unobserve(e.target)}}),{rootMargin:"800px"});$$("[data-bg]").forEach(e=>bo.observe(e));io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add("on");el.querySelectorAll&&el.querySelectorAll("[data-count]").forEach(countUp);if(el.dataset&&el.dataset.count)countUp(el);io.unobserve(el)}),{threshold:.18,rootMargin:"0px 0px -4% 0px"});
   $$(".rv,.clip,[data-count],.villa").forEach(e=>io.observe(e))}

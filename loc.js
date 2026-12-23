@@ -34,7 +34,9 @@ function edgeHint(h){let e=$("#ahint");if(!e){e=document.createElement("button")
   const X=cx+dx*k,Y=cy+dy*k,ang=Math.atan2(dy,dx)*180/Math.PI;e.style.transform=`translate(${X.toFixed(0)}px,${Y.toFixed(0)}px) translate(-50%,-50%)`;e.querySelector(".ar").style.transform=`rotate(${ang.toFixed(0)}deg)`;e.style.flexDirection=dx<0?"row-reverse":"row"}
 function unpickQuiet(){if(sel>=0)unpick(1)}
 function firstBox(){const S=D.site.p,P_=D.places.map(q=>q.p).concat([S]);const xs=P_.map(q=>q[0]),ys=P_.map(q=>q[1]);return[Math.min(...xs)-250,Math.min(...ys)-250,Math.max(...xs,S[0]+900)+250,Math.max(...ys)+250]}
-function firstView(){if(mob()){const vw=map.clientWidth,vh=map.clientHeight,s=Math.max(vw/W,vh/H),xs=D.places.map(q=>q.p[0]),ys=D.places.map(q=>q.p[1]);let x=Math.min(28-Math.min(...xs)*s,vw-44-D.site.p[0]*s);const y=vh*.5-((Math.min(...ys)+Math.max(...ys))/2)*s;return{s,x,y}}return fitT(firstBox(),ins(),.96)}
+/* the first look is the project itself, in the middle of what is free on the screen, with the roads around it (it opened on the city, with the project in a corner) */
+function firstView(){const vw0=map.clientWidth,vh0=map.clientHeight,s0=Math.max(vw0/W,vh0/H,mob()?.2:.3*Math.max(1,vw0/1470));return{s:s0,x:vw0*(mob()?.5:.6)-D.site.p[0]*s0,y:vh0*.5-D.site.p[1]*s0}}
+function cityView(){if(mob()){const vw=map.clientWidth,vh=map.clientHeight,s=Math.max(vw/W,vh/H),xs=D.places.map(q=>q.p[0]),ys=D.places.map(q=>q.p[1]);let x=Math.min(28-Math.min(...xs)*s,vw-44-D.site.p[0]*s);const y=vh*.5-((Math.min(...ys)+Math.max(...ys))/2)*s;return{s,x,y}}return fitT(firstBox(),ins(),.96)}
 function ovView(){const t=fitT(ov_(),ins(),.92);if(mob()){const vw=map.clientWidth,vh=map.clientHeight,s0=t.s;t.s=Math.max(t.s,vw/W,vh/H);const I=ins();t.x=vw/2-D.site.p[0]*t.s;t.y=I.t+(I.b>0?(vh-I.t-I.b):vh)*.45-D.site.p[1]*t.s}return t}
 function apView(){const t=fitT(D.ap,ins(120),.9);if(mob())t.x=map.clientWidth/2-D.site.p[0]*t.s;return t}
 /* make sure Anara and the destination both end up on screen, clear of the header, list and edges; zoom out step by step if the map edge clamp pushes one off */
