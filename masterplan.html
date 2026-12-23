@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="lang0.js?v=2"></script>
+<script src="lang0.js?v=3"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المخطط العام | درة الجنادرية من وهيج العقارية</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="theme-color" content="#0b2131">
@@ -816,7 +816,7 @@ body.znon #fAct{display:none!important}body.znon #toast{bottom:calc(var(--znb,15
 @media (max-width:600px){#cmSeg .cl{display:none}#cmSeg button{padding:0 8px;font-size:12px;height:28px}}
 </style>
 <style>/*logo-only*/.hdr a.home.lock .by,.hdr a.home.lock .sep{display:none!important}.hdr a.home.lock{gap:0!important}</style>
-<style>/*qa2*/@media (min-width:861px){#copB{inset-inline-end:calc(var(--g) + 74px)!important}#bar{max-width:calc(100% - 330px)!important}}/*waveU W1: the bar is held between two fixed insets, so it can never reach the assistant button (or the controls) in either direction*/@media (min-width:861px) and (min-height:501px){#bar{left:calc(var(--g) + 140px)!important;right:calc(var(--g) + 140px)!important;margin-inline:auto!important;width:fit-content!important;transform:none!important;max-width:none!important;box-sizing:border-box}}@media (max-width:400px){.bdd{padding:0 8px!important;gap:4px!important}.bdd .cv{display:none!important}#cmSeg button{padding:0 8px!important}}</style>
+<style>/*qa2*/@media (min-width:861px){#copB{inset-inline-end:calc(var(--g) + 74px)!important}#bar{max-width:calc(100% - 330px)!important}}/*waveV W-2: the bar sits between two equal insets that are wider than the assistant button's own inset plus its width (74 + 48 = 122 < 140), and it is CAPPED to that space. Wave U set max-width:none with width:fit-content: a one-line flex row has min-content = full content, so the English bar grew past its end inset and its last button (Saved) went under the assistant. With the cap the bar can never be wider than the gap; mp.js barFit() drops counts, then labels, before any scrolling.*/@media (min-width:861px) and (min-height:501px){#bar{left:calc(var(--g) + 140px)!important;right:calc(var(--g) + 140px)!important;margin-inline:auto!important;width:fit-content!important;transform:none!important;max-width:calc(100% - 2*(var(--g) + 140px))!important;overflow-x:auto!important;box-sizing:border-box}#bar.t1 :is(#stc,#tyc) .chip small{display:none!important}#bar.t2 :is(#fOpen,#svOpen) span,#bar.t2 #cmSeg .cl{display:none!important}}@media (max-width:400px){.bdd{padding:0 8px!important;gap:4px!important}.bdd .cv{display:none!important}#cmSeg button{padding:0 8px!important}}</style>
 <style>/*qa3*/
 #bdMenu .cmrow{all:unset;box-sizing:border-box;display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;margin:2px 0 6px;border-radius:12px;background:#ffffff0d;cursor:pointer;font-size:13px;color:#d3dbe2}
 #bdMenu .cmrow .sw{width:34px;height:20px;border-radius:999px;background:#ffffff26;position:relative;flex:none;transition:background .2s}
@@ -902,7 +902,7 @@ body.znon #fAct{display:none!important}body.znon #toast{bottom:calc(var(--znb,15
 <script src="share.js?v=d18n"></script>
 
 <script src="deeplink.js?v=1"></script>
-<script src="mp.js?v=e43"></script>
+<script src="mp.js?v=e44"></script>
 <script src="duj_plot.js?v=e33"></script><script src="blk.js?v=e33"></script>
 <script src="cop.js?v=e23"></script>
 <script src="pricing.js?v=1"></script>

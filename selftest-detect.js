@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.1.1";
+  var VERSION = "1.2.1";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -14,7 +14,7 @@
   var POPS = '[role=menu],[role=listbox],.pop,.popover,.pk-drop,.menu,.dd,[data-popover]';
   var CHROME = 'button,label,th,h1,h2,h3,h4,legend,summary,[role=tab],nav a,.hint,.pill,.chip,.btn,dt';
   var DENY = /حذف|إلغاء الصفقة|اعتماد|رفض|إرسال|تأكيد|حفظ|سحب|تسجيل|إنشاء|delete|approve|reject|send|confirm|save|submit|withdraw|create|sign out|خروج/i;
-  var BRANDS = /^(yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh|powered|by|english|studios|yovistudios|rega|fal|trx|rfd|cash|ref|whats|app|sheets|chrome|safari|iphone|android|ios)$/i;
+  var BRANDS = /^(claude|anthropic|resend|outlook|cloudflare|turnstile|neon|yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh|powered|by|english|studios|yovistudios|rega|fal|trx|rfd|cash|ref|whats|app|sheets|chrome|safari|iphone|android|ios)$/i;
   var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]{3,}/g;
   // canvases the person pans and zooms: what runs past their edge is there by design, and their tiles are not pictures to describe
   var PAN = '#map,#tiles,#ltiles,#lsvg,#lb0,#lmw,#lmap,#stage,.p3d svg,.p3d-stage,.p3d-tiles,.leaflet-container,[data-pan]';
@@ -46,7 +46,8 @@
   }
   /** Faded out by an ancestor (opacity 0), or switched off for the pointer and the keyboard (inert). */
   var FC = typeof WeakMap !== "undefined" ? new WeakMap() : null;       // per-run memo: is this box faded out
-  function fadedSelf(c) { if (c.hasAttribute && c.hasAttribute("inert")) return true; var op = cs(c).opacity; return op !== undefined && op !== "" && num(op) < 0.02 }
+  function fadedSelf(c) { if (c.hasAttribute && c.hasAttribute("inert")) return true; var st = cs(c), op = st.opacity; if (hiddenOnPurpose(c, st, null)) return true;   // a header row clipped away on phones hides its cells too (R-7)
+    return op !== undefined && op !== "" && num(op) < 0.02 }
   function faded(el) {
     var c = el.parentElement, chain = [], res = false, n = 0;
     for (; c && c.nodeType === 1 && n < 60; c = c.parentElement, n++) { if (FC && FC.has(c)) { res = FC.get(c); break } chain.push(c); }
@@ -91,7 +92,9 @@
   }
 
   /* ---------- colour ---------- */
-  function rgba(s) { var m = /rgba?\(([^)]+)\)/.exec(s || ""); if (!m) return null; var p = m[1].split(/[,\s/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } }
+  // color-mix() computes to color(srgb r g b / a) with parts from 0 to 1; reading only rgb() made such a tile look white (run 2, R-4)
+  function rgba(s) { var k = /color\(srgb ([^)]+)\)/.exec(s || ""); if (k) { var q = k[1].split(/[\s/]+/).filter(Boolean).map(parseFloat); return { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255, a: q.length > 3 ? q[3] : 1 } }
+    var m = /rgba?\(([^)]+)\)/.exec(s || ""); if (!m) return null; var p = m[1].split(/[,\s/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } }
   function over(fg, bg) { var a = fg.a; return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 } }
   function lum(c) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) } return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
   function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
@@ -100,7 +103,8 @@
     var stack = [], c, s, col;
     for (c = el; c && c.nodeType === 1; c = c.parentElement) {
       s = cs(c); if (s.backgroundImage && s.backgroundImage !== "none") return null;
-      col = rgba(s.backgroundColor); if (col && col.a > 0) { stack.push(col); if (col.a >= 0.999) break }
+      col = rgba(s.backgroundColor); if (!col && s.backgroundColor && s.backgroundColor !== "transparent") return null;   // a colour this file cannot read is unknown, never a verdict
+      if (col && col.a > 0) { stack.push(col); if (col.a >= 0.999) break }
     }
     var base = { r: 255, g: 255, b: 255, a: 1 };
     if (stack.length && stack[stack.length - 1].a >= 0.999) base = stack.pop();
@@ -116,7 +120,7 @@
       if (!(ownText(el) || el.matches(CONTROLS + ",img,svg,.pill,.badge,.chip")) || el.hasAttribute("data-out-ok") || inPan(el, o) || !visible(el, o)) continue;
       seen++; r = R(el, o); s = cs(el);
       if (r.right < 0 || r.left > vw) continue;                                   // parked off-canvas on purpose
-      if ((s.position === "absolute" || s.position === "fixed") && r.width <= 24 && r.height <= 24) continue; // badges and dots
+      if ((s.position === "absolute" || s.position === "fixed") && r.width <= 34 && r.height <= 24) continue; // badges and dots
       if (vw && (r.right > vw + 2 || r.left < -2) && !scrollsX(el, null)) { var be = Math.max(r.right - vw, -r.left); out.push(F("OUTSIDE", be > 8 ? "high" : "medium", el, "beyond the screen edge by " + Math.round(be) + "px", o)); continue }
       c = container(el, o); if (!c || !visible(c, o)) continue; cr = R(c, o);
       var by = Math.max(cr.left - r.left, r.right - cr.right);
@@ -130,7 +134,7 @@
       el = els[i]; if (el.hasAttribute("data-clip-ok") || /^(HTML|BODY|SVG|IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/i.test(el.tagName) || inPan(el, o)) continue; s = cs(el);
       var hx = s.overflowX === "hidden" || s.overflowX === "clip", hy = s.overflowY === "hidden" || s.overflowY === "clip";
       if (!hx && !hy) continue; if (!visible(el, o)) continue;
-      if (s.textOverflow === "ellipsis" && (el.getAttribute("title") || el.getAttribute("aria-label"))) continue;   // shortened on purpose, full text on hover
+      if (s.textOverflow === "ellipsis" || (s.webkitLineClamp && s.webkitLineClamp !== "none")) continue;   // shortened on purpose, with the dots that say so
       var dx = (o.scrollW ? o.scrollW(el) : el.scrollWidth) - (o.clientW ? o.clientW(el) : el.clientWidth), dy = el.scrollHeight - el.clientHeight;
       if (hx && dx > 2 && (el.textContent || "").trim()) out.push(F("CLIPPED", "medium", el, "content is " + dx + "px wider than its box and is cut off", o));
       else if (hy && dy > 2 && !hx && ownText(el)) out.push(F("CLIPPED", "medium", el, "text is " + dy + "px taller than its box and is cut off", o));
@@ -147,16 +151,24 @@
     }
     return out;
   }
+  /** Data marks inside a drawing (a dot per lead): crowded by nature. The drawing as a whole is checked, not each mark. */
+  function dense(el) { try { return !!el.closest("svg.fsvg,[data-dense]") } catch (e) { return false } }
+  /** The nearest box that stays put while the page scrolls (header, bottom bar, floating button). */
+  function stuck(el) { for (var c = el; c && c.nodeType === 1 && c.tagName !== "BODY"; c = c.parentElement) { var p = cs(c).position; if (p === "fixed" || p === "sticky") return c } return null }
+  /** The box to press: a link that wraps has one box per line, and its middle can fall between them (R-12). */
+  function lineBox(el, r, o) { if (o.rect || cs(el).display !== "inline" || !el.getClientRects) return r; var a = el.getClientRects(), b = null, i; for (i = 0; i < a.length; i++) if (a[i].width > 1 && (!b || a[i].width * a[i].height > b.width * b.height)) b = a[i]; return b && a.length > 1 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height } : r }
+  /** The part of a box that its scrolling parents let through, or null when it is scrolled out of sight. */
+  function seen(el, r, o) { var q = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; for (var c = el.parentElement; c && c.nodeType === 1 && c.tagName !== "BODY" && c.tagName !== "HTML"; c = c.parentElement) { var s = cs(c); if (/auto|scroll|hidden|clip/.test((s.overflowX || "") + (s.overflowY || ""))) { var k = R(c, o); q.left = Math.max(q.left, k.left); q.right = Math.min(q.right, k.right); q.top = Math.max(q.top, k.top); q.bottom = Math.min(q.bottom, k.bottom) } if (s.position === "fixed") break } if (q.right - q.left < 1 || q.bottom - q.top < 1) return null; q.width = q.right - q.left; q.height = q.bottom - q.top; return q }
   function controls(scope, o) {
     var modal = all(scope, '[role=dialog][aria-modal="true"],dialog[open]').filter(function (d) { return visible(d, o) }).pop();
-    return all(modal || scope, CONTROLS).filter(function (el) { return !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("data-hit-ok") && visible(el, o) }).slice(0, 500);
+    return all(modal || scope, CONTROLS).filter(function (el) { return !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("data-hit-ok") && !dense(el) && visible(el, o) }).slice(0, 500);
   }
   function rHit(scope, o) {
     var out = [], doc = o.doc, pick = o.elementFromPoint || function (x, y) { return (scope.elementFromPoint ? scope : doc).elementFromPoint(x, y) }, list = controls(scope, o), i, el, r;
     for (i = 0; i < list.length && out.length < CAP; i++) {
       el = list[i]; var s = cs(el); if (s.pointerEvents === "none") continue;
       if (o.scroll !== false && el.scrollIntoView) { r = R(el, o); if (r.top < 0 || r.bottom > o.vh || r.left < 0 || r.right > o.vw) try { el.scrollIntoView({ block: "center", inline: "center" }) } catch (e) { } }
-      r = R(el, o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) continue;
+      r = lineBox(el, R(el, o), o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) continue;
       var pts = [[.5, .5], [.25, .3], [.75, .3], [.25, .7], [.75, .7]], bad = 0, centre = null, who = null, k, tries = 0;
       var probe = function () {
         bad = 0; centre = null; who = null;
@@ -169,7 +181,7 @@
       };
       probe();
       // under a sticky bar or below the fold of its own scrolling box: bring it to the middle and look again before calling it covered
-      while (bad && tries < 2 && o.scroll !== false && el.scrollIntoView) { tries++; try { el.scrollIntoView({ block: tries === 1 ? "center" : "nearest", inline: "center" }) } catch (e) { } r = R(el, o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) { bad = 0; break } probe() }
+      while (bad && tries < 2 && o.scroll !== false && el.scrollIntoView) { tries++; try { el.scrollIntoView({ block: tries === 1 ? "center" : "nearest", inline: "center" }) } catch (e) { } r = lineBox(el, R(el, o), o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) { bad = 0; break } probe() }
       // what is open on top of the page on purpose (dialog, menu, suggestions, toast) is not a fault for what lies under it
       if (bad && who) { var tl = topLayer(who, o); if (tl && !tl.contains(el)) { o._behind = (o._behind || 0) + 1; bad = 0 } }
       if (bad) {
@@ -181,7 +193,10 @@
     }
     for (i = 0; i < list.length && out.length < CAP && list.length <= 300; i++) for (var j = i + 1; j < list.length; j++) {
       var a = list[i], b = list[j]; if (a.contains(b) || b.contains(a)) continue; var ra = R(a, o), rb = R(b, o);
+      ra = seen(a, ra, o); rb = seen(b, rb, o); if (!ra || !rb) continue;           // what a scrolling list has moved out of sight covers nothing
       var ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      // a fixed bar over scrolled content, or a panel over the page under it, is layering, not two controls fighting for one place (R-6)
+      if (ix > 2 && iy > 2 && (stuck(a) !== stuck(b) || topLayer(a, o) !== topLayer(b, o))) continue;
       if (ix > 2 && iy > 2 && ix * iy > 0.25 * Math.min(ra.width * ra.height, rb.width * rb.height)) { out.push(F("HIT", "medium", a, "overlaps another control: " + path(b), o)); break }
     }
     return out;
@@ -219,7 +234,8 @@
   function rContrast(scope, o, tx, stats) {
     var out = [], seen = {};
     tx.forEach(function (el) {
-      if (out.length >= CAP) return; var s = cs(el), fg = rgba(s.color); if (!fg) return; var bg = bgOf(el); if (!bg) { stats.unknown.CONTRAST = (stats.unknown.CONTRAST || 0) + 1; return }
+      if (out.length >= CAP) return; var s = cs(el), fg = rgba(s.color); if (!fg || fg.a < 0.05) return;                     // text made invisible on purpose (a colour strip stands for it)
+      var bg = bgOf(el); if (!bg) { stats.unknown.CONTRAST = (stats.unknown.CONTRAST || 0) + 1; return }
       var c = ratio(over(fg, bg), bg), size = num(s.fontSize), big = size >= 24 || (size >= 18.66 && num(s.fontWeight) >= 700), need = big ? 3 : 4.5;
       if (c < need - 0.05) { var k = s.color + "|" + bg.r + bg.g + bg.b; if (seen[k]) return; seen[k] = 1; out.push(F("CONTRAST", c < 3 ? "medium" : "polish", el, "contrast " + c.toFixed(2) + ":1, needs " + need + ":1 (" + s.color + ")", o)) }
     });
@@ -234,7 +250,8 @@
       var shown = visible(im.parentElement || im, o);
       if (shown && im.complete && im.naturalWidth === 0 && src && !/^data:image\/svg/.test(src)) { if (!tile) out.push(F("IMG", "high", im, "picture did not load: " + clip(src, 80), o)); return }
       if (tile) return;                                                             // map tiles: no alt text, no size check
-      if (shown && src && im.complete && im.getAttribute("loading") !== "lazy" && !visible(im, o) && !hiddenOnPurpose(im)) {
+      var is = cs(im), off = is.display === "none" || is.visibility === "hidden" || num(is.opacity || "1") < 0.02;   // switched off by its own style: not a fault (R-11)
+      if (shown && !off && src && im.complete && im.getAttribute("loading") !== "lazy" && !visible(im, o) && !hiddenOnPurpose(im)) {
         var pr = R(im.parentElement || im, o); if (pr.bottom > 0 && pr.top < o.vh && pr.right > 0 && pr.left < o.vw) out.push(F("IMG", "medium", im, "picture has no size on screen", o));
       }
       if (!im.hasAttribute("alt") && im.getAttribute("role") !== "presentation" && visible(im, o)) out.push(F("IMG", "medium", im, "picture has no alt text", o));
@@ -246,7 +263,7 @@
   function rRaw(scope, o, tx) {
     var out = [], codes = o.codes || null;
     tx.forEach(function (el) {
-      if (out.length >= CAP || el.closest("code,pre,kbd,[data-raw-ok],textarea,input")) return; var t = ownText(el), m;
+      if (out.length >= CAP || el.closest("code,pre,kbd,[data-raw-ok],textarea,input")) return; var t = ownText(el).replace(/\{[\w.]+\}/g, " "), m;            // {name} in a template is shown on purpose
       if ((m = /\[object Object\]|\bundefined\b|\bNaN\b|(^|[\s:(])null([\s).,]|$)|\{\s*"[\w-]+"\s*:/.exec(t))) { out.push(F("RAW", "high", el, "raw value on screen: " + clip(m[0], 30), o)); return }
       var toks = t.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) || [];
       for (var i = 0; i < toks.length; i++) { if (o.rawOk && o.rawOk.test(toks[i])) continue; out.push(F("RAW", codes && codes[toks[i]] ? "high" : "medium", el, "code shown instead of words: " + toks[i], o)); return }
@@ -257,7 +274,7 @@
     return out;
   }
   /** Reference codes (TRX-…, RFD-…), e-mail and web addresses, and units are not words in the wrong language. */
-  function plainWords(t) { return String(t || "").replace(/[\w.+-]+@[\w.-]+/g, " ").replace(/\b(?:https?:\/\/|www\.)\S+/g, " ").replace(/\b[\w-]+\.(?:com|dev|sa|net|org|io)\b\S*/g, " ").replace(/\b[A-Z]{2,8}[-_#]?\d[\w-]*\b/g, " ").replace(/\b[A-Z]{2,8}-[A-Z0-9][\w-]*\b/g, " ").replace(/\b(?:km|cm|mm|m2|sqm|px|kb|mb|gb|am|pm)\b/gi, " ") }
+  function plainWords(t) { return String(t || "").replace(/\{[\w.]+\}/g, " ").replace(/[\w.+-]+@[\w.-]+/g, " ").replace(/\b(?:https?:\/\/|www\.)\S+/g, " ").replace(/\b[\w-]+\.(?:com|dev|sa|net|org|io)\b\S*/g, " ").replace(/\b[A-Z]{2,8}[-_#]?\d[\w-]*\b/g, " ").replace(/\b[A-Z]{2,8}-[A-Z0-9][\w-]*\b/g, " ").replace(/\b(?:km|cm|mm|m2|sqm|px|kb|mb|gb|am|pm)\b/gi, " ") }
   function latinWords(t, o) { return (plainWords(t).match(LAT) || []).filter(function (w) { return !BRANDS.test(w) && !(o.words && o.words.test(w)) }) }
   function rMixLang(scope, o, tx) {
     var out = [], lang = (o.lang || (o.doc.documentElement.getAttribute("lang") || "ar")).slice(0, 2), seen = {};
@@ -266,6 +283,8 @@
       if (el.closest('[data-lang-ok],bdi,code,pre,kbd,.nm,[lang]:not(html),input,textarea,option,[data-user-text]') || el.closest(o.langBtn || LANGBTN)) return;
       if (/^\s*(english|العربية|عربي|EN|AR|ع)\s*$/i.test(ownText(el))) return;                 // the language switch names the other language
       var t = ownText(el); if (/@|https?:|www\./.test(t)) return; var chrome = el.matches(o.chrome || CHROME) || !!el.closest("button,label,th,[role=tab],nav");
+      (o.names || []).forEach(function (n) { if (n) t = t.split(n).join(" ") });              // people keep their own names in both languages
+      if (el.matches(".avatar")) return;
       if (lang === "ar") { var lw = latinWords(t, o); if (!lw.length) return; if (chrome || (AR.test(t) && lw.length >= 1 && lw.join("").length >= 5) || lw.length >= 4) push(el, chrome ? "medium" : "polish", "English in the Arabic screen: " + lw.slice(0, 3).join(" ")) }
       else if (AR.test(t) && chrome) push(el, "medium", "Arabic in the English screen: " + clip(t, 30));
     });

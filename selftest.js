@@ -13,10 +13,11 @@
   var PAGES = ["/", "/location", "/masterplan", "/privacy", "/404"];
   var PLOTS = [773, 22, 28, 53, 623, 3, 1, 2071], BLOCKS = [5, 1, 45, 12, 30, 60, 84, 100, 120, 140];
   var ASK = { ar: ["كم سعر القطعة 773", "القطعة 144", "ما هو ضمان الحجز", "قطع تجارية على شارع خريص", "بلوك 5", "كيف أحجز", "وين الموقع"], en: ["price of plot 773", "plot 144", "what is the reservation guarantee", "commercial plots on Khurais Road", "block 5", "how do I reserve", "where is it"] };
+  var WANT = "1.2.1";                                  // the detector version this runner was written for
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
   var D = function () { return W.DuratDetect }, DATA = function () { return W.__SELFTEST_DATA || { stack: {}, allow: [] } };
   function script(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = function () { rej(new Error("could not load " + src)) }; document.head.appendChild(s) }) }
-  var ready = Promise.all([W.DuratDetect ? 0 : script("/selftest-detect.js"), W.__SELFTEST_DATA ? 0 : script("/selftest-data.js")]);
+  var ready = Promise.all([W.DuratDetect ? 0 : script("/selftest-detect.js?v=" + WANT), W.__SELFTEST_DATA ? 0 : script("/selftest-data.js?v=" + WANT)]).then(function () { if (D().VERSION !== WANT) throw new Error("an old copy of the checks was loaded (" + D().VERSION + ", want " + WANT + "): clear the cache") });
   var digits = function (t) { return String(t || "").replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x660 }).replace(/[\u066C\u060C]/g, ",").replace(/\u066B/g, ".") };
   var money = function (n) { return [Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }), Math.round(n).toLocaleString("en-US")] };
   var r2 = function (x) { return Math.round((x + 1e-9) * 100) / 100 }, near = function (a, b) { return Math.abs(Number(a) - Number(b)) < 0.011 };
@@ -222,7 +223,8 @@
     var merged = D().merge(rows, 25);
     var lines = merged.map(function (g) { return g.severity[0].toUpperCase() + " ×" + g.count + " " + g.rule + " " + g.selector + " — " + g.detail + " [w " + g.widths.join("/") + " · " + g.langs.join("/") + " · " + g.where.slice(0, 4).join(", ") + (g.where.length > 4 ? " +" + (g.where.length - 4) : "") + "]" });
     var top = Object.keys(by).filter(function (k) { return by[k].h + by[k].m > 0 }).sort(function (a, b) { return by[b].h - by[a].h || by[b].m - by[a].m }).slice(0, 12).map(function (k) { return k + ": " + by[k].h + " high, " + by[k].m + " medium" });
-    var text = JSON.stringify(view(s)) + "\n" + s.flows.filter(function (f) { return !f.pass }).map(function (f) { return "FLOW FAIL " + f.flow + " — " + f.detail }).join("\n") + "\nTOP SCREENS\n" + top.join("\n") + "\nFAULTS (" + merged.length + " distinct)\n" + lines.join("\n");
+    var gate = !s.finished ? "GATE: NOT FINISHED" : !s.results.length || s.results.some(function (r) { return r.high }) || s.flows.some(function (f) { return !f.pass }) ? "GATE: FAIL" : "GATE: PASS";
+    var text = gate + " · checks " + D().VERSION + "\n" + JSON.stringify(view(s)) + "\n" + s.flows.filter(function (f) { return !f.pass }).map(function (f) { return "FLOW FAIL " + f.flow + " — " + f.detail }).join("\n") + "\nTOP SCREENS\n" + top.join("\n") + "\nFAULTS (" + merged.length + " distinct)\n" + lines.join("\n");
     W.__siteTestText = text; return "summary ready: " + text.length + " characters in " + Math.ceil(text.length / 900) + " chunks";
   }
   /** Everything a test frame tried to send or press that could leave the page (each was stopped), for proving nothing was submitted. */
