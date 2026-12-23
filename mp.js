@@ -308,7 +308,7 @@ $("#list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if
 
 /* plot card, popping out of the plot */
 const card=$("#card");
-function select(n,o={}){if(o.from==="search"){try{if(!$("#fp").classList.contains("hide"))fp(false)}catch(e){}}const u=byN[n];if(!u){toast(window.P2N&&P2N.has(+n)?t("p2soon"):t("notFound")(n));return}if(!u.p&&u.v&&u.v!==VW){setView(u.v).then(()=>select(n,o));return}window.hap&&hap("ok");window.track&&track("villa_view",{plot:u.n,villa_type:V[u.ty]&&V[u.ty].en||u.ty,status:u.st,price:u.price||0,view:VW,from:o.from||"map"});
+function select(n,o={}){try{window.__sugOff=Date.now();const sg=document.getElementById("sug");sg&&sg.classList.remove("on");const si=document.getElementById("sIn");si&&document.activeElement===si&&si.blur()}catch(e){}if(o.from==="search"){try{if(!$("#fp").classList.contains("hide"))fp(false)}catch(e){}}const u=byN[n];if(!u){toast(window.P2N&&P2N.has(+n)?t("p2soon"):t("notFound")(n));return}if(!u.p&&u.v&&u.v!==VW){setView(u.v).then(()=>select(n,o));return}window.hap&&hap("ok");window.track&&track("villa_view",{plot:u.n,villa_type:V[u.ty]&&V[u.ty].en||u.ty,status:u.st,price:u.price||0,view:VW,from:o.from||"map"});
   if(picking&&!cmp.includes(u.n)){cmp.push(u.n);trayDraw();picking=0;hint(null);sel=u.n;frame();setTimeout(()=>{openCmp();sel=null;frame()},350);return}sel=u.n;hov=null;document.body.classList.add("sel");cardFill(u);
   if(u.p){const s=Math.max(view.s,Math.min(maxS,mob()?.7:.6));const {w,h}=vp();const ch=card.offsetHeight||420;
    if(mob()){const cy=(h-ch)*.5+40;go({s,x:w/2-u.c[0]*IW*s,y:cy-u.c[1]*IW*s},o.fast?500:1000)}
@@ -447,7 +447,7 @@ $("#modal").addEventListener("click",e=>{if(e.target.id==="modal"){modalOff();re
   const r=e.target.closest("[data-uns]");if(r){saved=saved.filter(n=>n!==+r.dataset.uns);try{localStorage.setItem("duj-saved",JSON.stringify(saved))}catch(e){}svN();frame();$("#svOpen").click();if(sel)$("#cSave").setAttribute("aria-pressed",saved.includes(sel))}});
 const sIn=$("#sIn"),sug=$("#sug");
 const digits=v=>v.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
-function sugDraw(){const q=digits(sIn.value);if(!q){sug.classList.remove("on");return}
+function sugDraw(){const q=digits(sIn.value);if(!q||Date.now()-(window.__sugOff||0)<700){sug.classList.remove("on");return}
   let L=U.filter(u=>String(u.n).startsWith(q));if(L.length<8)L=L.concat(U.filter(u=>!String(u.n).startsWith(q)&&String(u.n).includes(q)));
   let head=t("sugg");if(!L.length){const n=+q;L=[...U].sort((a,b)=>Math.abs(a.n-n)-Math.abs(b.n-n)).slice(0,8).sort((a,b)=>a.n-b.n);head=t("range")(L[0].n,L[L.length-1].n)}
   const o={a:0,r:1,s:2};L=L.slice(0,8);
