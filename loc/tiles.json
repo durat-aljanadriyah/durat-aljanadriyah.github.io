@@ -1,21 +1,11 @@
 {
  "v": 1,
- "note": "Tile levels that are on the server. Remove a level here if its folder is not fully uploaded; the map then shows the level below.",
+ "note": "Tile levels that are on the server. Only level 2 is uploaded (23 Dec 2026). Add a level here only after its whole folder is uploaded.",
  "levels": {
-  "1": {
-   "cols": 6,
-   "rows": 5,
-   "count": 30
-  },
   "2": {
    "cols": 12,
    "rows": 10,
    "count": 120
-  },
-  "3": {
-   "cols": 23,
-   "rows": 20,
-   "count": 460
   }
  }
 }
