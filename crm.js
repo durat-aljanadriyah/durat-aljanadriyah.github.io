@@ -104,6 +104,7 @@
   };
 
   /* live statuses and prices: the CRM decides. Prices appear only when the phase has "show prices" on in the CRM. */
+  window.__crmApply = function (d) { return apply(d) };   // used by the kept site tests
   function apply(d) {
     if (typeof U === "undefined" || !U || !U.length || !d || !d.plots) return false;
     var show = !!(d.phases && d.phases.P1 && d.phases.P1.show_prices), changed = 0, priced = 0;
@@ -112,7 +113,10 @@
       var st = x[0] === "s" ? "s" : x[0] === "a" ? (x[1] ? "r" : "a") : "r";      // frozen plots show as not available
       if (u.st !== st) { u.st = st; changed++ }
       var pr = show && x[2] > 0 ? x[2] : 0;
-      if ((u.price || 0) !== pr) { u.price = pr; if (u.x) u.x.ppm = pr && u.area ? Math.round(pr / u.area) : 0; changed++ }
+      /* price and rate are shown exactly as the CRM sends them (x[2] total, x[3] rate per m²); the site never works out a price of its own.
+         An older CRM that sends no rate: total ÷ area, the same sum the CRM uses. */
+      var rt = pr ? (typeof x[3] === "number" && x[3] > 0 ? x[3] : (u.area ? pr / u.area : 0)) : 0;
+      if ((u.price || 0) !== pr || (u.x && (u.x.rate || 0) !== rt)) { u.price = pr; if (u.x) { u.x.rate = rt; u.x.ppm = rt ? Math.round(rt) : 0 } changed++ }
       if (pr) priced++;
     });
     var on = show && priced > 0;
