@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 /* First-visit guide: a short set of on-screen hints, worded and sized for the device in hand
    (mouse / phone / large touch screen). Shown once per page per browser; replay with the "?" button or ?guide=1.
    ?dev=mouse|phone|touch forces a device mode for testing. */
@@ -153,7 +154,7 @@ function start(){if(open)return;window.__guideOn=1;try{localStorage.setItem("duj
  el=document.createElement("div");el.id="gd";el.className=DEV;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
  el.innerHTML=`<div id="gdH" class="none"></div><div id="gdC"><span id="gdK" class="no"></span><div class="in"></div><div class="bt"><span class="ds"></span><button id="gdS" type="button"></button><button id="gdN" type="button"></button></div></div>`;
  document.body.appendChild(el);hole=el.querySelector("#gdH");card=el.querySelector("#gdC");caret=el.querySelector("#gdK");
- el.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("#gdS"))end("skip");else if(e.target.closest("#gdN")||!e.target.closest("#gdC"))go(i+1)});
+ el.addEventListener("click",e=>{e.stopPropagation();if(dujEl(e).closest("#gdS"))end("skip");else if(dujEl(e).closest("#gdN")||!dujEl(e).closest("#gdC"))go(i+1)});
  let sx=null;el.addEventListener("pointerdown",e=>{e.stopPropagation();sx=e.clientX},{passive:true});
  el.addEventListener("pointerup",e=>{if(sx==null||DEV==="mouse")return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>60){const fwd=(lang()==="ar")?d>0:d<0;e.stopPropagation();el.addEventListener("click",x=>x.stopImmediatePropagation(),{capture:true,once:true});setTimeout(()=>go(fwd?i+1:i-1),0)}});
  ["wheel","touchmove"].forEach(v=>el.addEventListener(v,e=>e.stopPropagation(),{passive:true}));

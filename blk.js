@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 /* Durat Al Janadriyah · block mode for the masterplan (YOVI)
    - "Plots | Blocks" switch; in block mode the map paints whole blocks with a number pill each
    - search by plot or block ("12", "ب12", "b12", "بلوك 12")
@@ -80,7 +81,7 @@ function swPos() { const f = document.getElementById("sForm"); if (!f) return; c
   /* sits on the search row, beside the box (on phones: just under it) */
   if (innerWidth <= 860) { const hd = document.querySelector(".hdr"), hr = hd ? hd.getBoundingClientRect() : r; sw.style.top = (hr.bottom + 8) + "px"; if (AR()) { sw.style.right = (innerWidth - hr.right) + "px"; sw.style.left = "auto" } else { sw.style.left = hr.left + "px"; sw.style.right = "auto" } return }
   sw.style.top = (r.top + (r.height - h) / 2) + "px"; if (r.left < innerWidth / 2) { sw.style.left = (r.right + 10) + "px"; sw.style.right = "auto" } else { sw.style.right = (innerWidth - r.left + 10) + "px"; sw.style.left = "auto" } }
-sw.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; setMode(b.dataset.m === "blk") });
+sw.addEventListener("click", e => { const b = dujEl(e).closest("[data-m]"); if (!b) return; setMode(b.dataset.m === "blk") });
 function setMode(on) { BLK_MODE = window.BLK_MODE = !!on; swDraw(); if (!on) closeCard(); else if (typeof sel !== "undefined" && sel) deselect(); document.body.classList.toggle("blkmode", BLK_MODE); lastV = ""; frame(); try { const q = new URLSearchParams(location.search); if (on) q.set("by", "block"); else { q.delete("by"); q.delete("block") } history.replaceState(null, "", "?" + q) } catch (e) { } }
 window.blkSetMode = setMode;
 
@@ -123,7 +124,7 @@ window.blkClose = closeCard;
 async function fillCard(b) {
   const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
   const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, pp = (window.ANARA_PRICES === false ? [] : L.filter(u => u.price > 0 && u.st !== "s").map(u => u.price)), pmn = pp.length ? Math.min(...pp) : 0, pmx = pp.length ? Math.max(...pp) : 0, f0p = v => Math.round(v).toLocaleString("en-US"), hd = L.filter(u => u.head).length, isl = L.filter(u => u.isl).length, cr = L.filter(u => u.corner && !u.head).length, th = L.filter(u => u.land && !u.head && !u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
-  card.dir = ar ? "rtl" : "ltr";
+  card.dir = ar ? "rtl" : "ltr"; card.setAttribute("aria-label", tx("بلوك", "Block") + " " + b);
   card.innerHTML = `<div class="hd"><div class="eb"><i></i>${tx("البلوك · المرحلة الأولى", "Block · Phase 1")}</div><h3 class="num">${tx("بلوك", "Block")} ${b}</h3>
     <div class="uses">${uses.map(t => `<span><i style="background:${DUJ_LU[t]}"></i>${({V:["أراضي فلل سكنية","Villa plots"],M:["أراض سكنية تجارية","Residential-commercial plots"],C:["أراض تجارية","Commercial plots"],X:["أرض مجمع تجاري","Commercial complex plot"]})[t][AR()?0:1]}</span>`).join("")}</div>
     <div class="more">${tx("عرض تفاصيل البلوك", "Show block details")}</div><div class="tb"><button data-a="share" aria-label="${tx("مشاركة", "Share")}">${sv("share")}</button><button data-a="x" aria-label="${tx("إغلاق", "Close")}">${sv("x")}</button></div></div>
@@ -138,13 +139,13 @@ async function fillCard(b) {
   try { await DujPlot.load(); const W = 344, H = 210, dpr = Math.min(3, devicePixelRatio || 1), cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
     DujPlot.blockDraw(c, b, 0, 0, W, H, getComputedStyle(document.body).fontFamily, { dark: true, r: 0, pad: 16, maxFs: 20 }); const pl = card.querySelector(".plan"); pl.innerHTML = ""; pl.appendChild(cv) } catch (e) { console.warn(e) }
 }
-card.addEventListener("click", e => { const a = e.target.closest("[data-a]"), p = e.target.closest("[data-p]"); const b = window.__bsel;
+card.addEventListener("click", e => { const a = dujEl(e).closest("[data-a]"), p = dujEl(e).closest("[data-p]"); const b = window.__bsel;
   if (p) { const n = +p.dataset.p; closeCard(); setMode(false); setTimeout(() => select(n, { from: "block" }), 60); return }
   if (!a) return; const k = a.dataset.a;
   if (k === "x") return closeCard();
   if (k === "share" || k === "pdf") { window.track && track("block_share", { block: b }); return DujPlot.shareBlock(b) }
   if (k === "fit") { card.classList.add("min"); return setTimeout(() => { fitBlock(b); flashBlock() }, 60) } });
-card.addEventListener("click", e => { if (card.classList.contains("min") && e.target.closest(".hd") && !e.target.closest("[data-a]")) { card.classList.remove("min"); setTimeout(() => fitBlock(window.__bsel), 60) } });
+card.addEventListener("click", e => { if (card.classList.contains("min") && dujEl(e).closest(".hd") && !dujEl(e).closest("[data-a]")) { card.classList.remove("min"); setTimeout(() => fitBlock(window.__bsel), 60) } });
 
 function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); if (!L.length) return; let a = 1e9, c = 1e9, d = -1e9, e = -1e9; L.forEach(u => { a = Math.min(a, u.bb[0]); c = Math.min(c, u.bb[1]); d = Math.max(d, u.bb[2]); e = Math.max(e, u.bb[3]) });
   const { w, h } = vp(), mn = card.classList.contains("min"), cardW = card.classList.contains("on") && !mn && innerWidth > 860 ? 400 : 0, top0 = mn && innerWidth > 860 ? Math.max(84, card.getBoundingClientRect().bottom + 12) : 84, bottom = innerWidth <= 860 && card.classList.contains("on") ? card.getBoundingClientRect().height + 10 : 90, aw = w - cardW - 80, ah = h - top0 - bottom - 30;
@@ -173,7 +174,7 @@ function addBlockSug() { const sIn = document.getElementById("sIn"), sug = docum
   if (isB) { sug.innerHTML = `<div class="sh">${tx("البلوكات", "Blocks")}</div>` + html; sug.classList.add("on") } else if (sug.classList.contains("on")) { const h = sug.querySelector(".sh"); if (h) h.insertAdjacentHTML("afterend", html) } }
 document.addEventListener("input", e => { if (e.target && e.target.id === "sIn") setTimeout(addBlockSug, 0) }, true);
 document.addEventListener("focusin", e => { if (e.target && e.target.id === "sIn") setTimeout(addBlockSug, 0) }, true);
-document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("#sug [data-blk]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const sIn = document.getElementById("sIn"); sIn.value = ""; document.getElementById("sug").classList.remove("on"); sIn.blur(); blkSelect(+b.dataset.blk, { from: "search" }) }, true);
+document.addEventListener("pointerdown", e => { const b = e.target.closest && dujEl(e).closest("#sug [data-blk]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const sIn = document.getElementById("sIn"); sIn.value = ""; document.getElementById("sug").classList.remove("on"); sIn.blur(); blkSelect(+b.dataset.blk, { from: "search" }) }, true);
 document.addEventListener("submit", e => { if (!e.target || e.target.id !== "sForm") return; const sIn = document.getElementById("sIn"); const { n, isB } = parseQ(sIn.value); if (!n) return; if (isB || (BLK_MODE && !(/^\d+$/.test(sIn.value.trim()) && byN[n] && !blocks()[n]))) { if (isB || BLK_MODE) { e.preventDefault(); e.stopImmediatePropagation(); sIn.value = ""; sIn.blur(); blkSelect(n, { from: "search" }) } } }, true);
 
 /* ---------- boot ---------- */

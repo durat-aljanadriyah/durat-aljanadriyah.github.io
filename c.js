@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 /* Prices: the CRM decides (crm.js sets window.ANARA_PRICES from the phase's "show prices" switch). Until it answers, prices stay hidden. */
 window.ANARA_PRICES=false;
 /* Sales WhatsApp: the 920 line has WhatsApp. Every wa.me link on the site uses this number. */
@@ -60,7 +61,7 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
   const p=el("p",null,t.p+" ");p.appendChild(el("a",{href:new URL("privacy.html",BASE).href},t.pol));b.appendChild(p);
   if(det){const d=el("div",{class:"det"});[["dujcbA",t.an,C&&C.a],["dujcbR",t.rc,C&&C.r]].forEach(x=>{const l=el("label"),i=el("input",{type:"checkbox",id:x[0]});i.checked=!!x[2];l.appendChild(i);l.appendChild(document.createTextNode(" "+x[1]));d.appendChild(l)});b.appendChild(d)}
   const row=el("div",{class:"row"});row.appendChild(el("button",{type:"button",class:"pri","data-c":"all"},t.a));row.appendChild(el("button",{type:"button","data-c":"no"},t.r));row.appendChild(el("button",{type:"button","data-c":det?"save":"det"},det?t.sv:t.s));b.appendChild(row);
-  b.addEventListener("click",e=>{const k=e.target.closest("[data-c]");if(!k)return;const v=k.dataset.c;if(v==="all")save(1,1);else if(v==="no")save(0,0);else if(v==="det")open(1);else save(b.querySelector("#dujcbA").checked,b.querySelector("#dujcbR").checked)});
+  b.addEventListener("click",e=>{const k=dujEl(e).closest("[data-c]");if(!k)return;const v=k.dataset.c;if(v==="all")save(1,1);else if(v==="no")save(0,0);else if(v==="det")open(1);else save(b.querySelector("#dujcbA").checked,b.querySelector("#dujcbR").checked)});
   (document.body||document.documentElement).appendChild(b);if(det)b.querySelector("input").focus()}
  window.dujPrivacy=()=>open(1);
  /* pages without a footer (location, masterplan): a small «إعدادات الخصوصية» button in the header */
@@ -69,7 +70,7 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
   const NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("aria-hidden","true");const pa=document.createElementNS(NS,"path");pa.setAttribute("d","M12 3 5 6v5.5c0 4.3 2.9 7.8 7 9.5 4.1-1.700 7-5.200 7-9.500V6l-7-3zM9.500 12l1.800 1.800 3.400-3.600");sv.appendChild(pa);b.appendChild(sv);
   const nm=()=>{const s=T().set;b.title=s;b.setAttribute("aria-label",s)};nm();new MutationObserver(nm).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});h.appendChild(b)}
  const boot=()=>{link();if(!C&&!FRAMED&&!/[?&]embed=1/.test(location.search))setTimeout(()=>open(0),900);
-  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-privacy]");if(a){e.preventDefault();open(1)}})};
+  document.addEventListener("click",e=>{const a=e.target.closest&&dujEl(e).closest("[data-privacy]");if(a){e.preventDefault();open(1)}})};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
  const seen={};
  /* events never carry what a visitor typed (questions, names, phones); nothing is sent to Google or Clarity unless that tool is switched on by consent */
@@ -77,11 +78,11 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
  window.track=function(n,p,once){if(once){const k=n+JSON.stringify(p||{});if(seen[k])return;seen[k]=1}p=Object.assign({page_name:page,ui_lang:document.documentElement.lang||"",input:matchMedia("(pointer:coarse)").matches?"touch":"mouse"},p||{});
   const g={};for(const k in p)if(!STRIP.test(k))g[k]=p[k];
   if(dbg)console.log("[track]",n,g,gaOn?"ga":"",clOn?"clarity":"");try{if(gaOn)gtag("event",n,g)}catch(e){}try{if(clOn&&window.clarity){clarity("event",n);if(g.plot)clarity("set","plot",String(g.plot))}}catch(e){}};
- document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href],[data-ev]");if(!a)return;
+ document.addEventListener("click",e=>{const a=e.target.closest&&dujEl(e).closest("a[href],[data-ev]");if(!a)return;
   if(a.dataset.ev){track(a.dataset.ev,{label:(a.textContent||"").trim().slice(0,40)});return}
   const h=a.getAttribute("href")||"";if(/^tel:/.test(h))track("call_click",{number:h.slice(4)});else if(/maps\.app\.goo|google\.[a-z.]+\/maps/.test(h))track("directions_click",{label:(a.closest("#pcard")&&a.closest("#pcard").querySelector("h3,b")||{}).textContent||""});else if(/wa\.me|whatsapp/.test(h))track("whatsapp_click");
   else if(/(location|masterplan)(\.html)?/.test(h))track("nav_click",{to:(h.match(/(location|masterplan)/)||[])[1],label:(a.textContent||"").trim().slice(0,40)})},true);
- document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lang .chip[data-l]");if(b&&b.getAttribute("aria-pressed")!=="true")track("language_change",{to:b.dataset.l})},true);
+ document.addEventListener("click",e=>{const b=e.target.closest&&dujEl(e).closest(".lang .chip[data-l]");if(b&&b.getAttribute("aria-pressed")!=="true")track("language_change",{to:b.dataset.l})},true);
 })();
 /* embedded inside the CRM: confirmed by a postMessage handshake from the exact CRM origin (never by the referrer) */
 (function(){window.DUJ_EMBED=false;if(window.parent===window)return;const OK=["https://durat-crm.pages.dev","https://demo.durat-crm.pages.dev"];

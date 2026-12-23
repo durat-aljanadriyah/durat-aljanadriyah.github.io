@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 /* count-up numbers when they scroll into view */
 const cFmt=(el,v)=>{const dec=+(el.dataset.dec||0);return (el.dataset.pre||"")+(dec?v.toFixed(dec):NF.format(Math.round(v)))+(el.dataset.suf||"")};
 /* the target is re-read every frame, so live numbers that arrive mid-animation land on the right value */
@@ -57,9 +58,9 @@ function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getE
 /* keep full screen when moving between pages: while full screen, open location/masterplan in an in-page layer */
 (function(){const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);let fr=null;
  const close=()=>{if(!fr)return;fr.style.opacity=0;setTimeout(()=>{fr&&fr.remove();fr=null;document.documentElement.style.overflow=""},350)};
- const hook=()=>{try{const d=fr.contentDocument;d.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href");const u=new URL(a.href);if(/\/(index\.html)?$/.test(u.pathname)&&u.origin===location.origin){e.preventDefault();close();const l=u.searchParams.get("lang");if(l&&l!==document.documentElement.lang){try{localStorage.setItem("duj-lang",l)}catch(_){}}}},true)}catch(e){}};
+ const hook=()=>{try{const d=fr.contentDocument;d.addEventListener("click",e=>{const a=dujEl(e).closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href");const u=new URL(a.href);if(/\/(index\.html)?$/.test(u.pathname)&&u.origin===location.origin){e.preventDefault();close();const l=u.searchParams.get("lang");if(l&&l!==document.documentElement.lang){try{localStorage.setItem("duj-lang",l)}catch(_){}}}},true)}catch(e){}};
  const open=u=>{if(!fr){fr=document.createElement("iframe");fr.allow="fullscreen";fr.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:500;background:#0a1c2a;opacity:0;transition:opacity .35s";document.body.appendChild(fr);fr.addEventListener("load",hook)}document.documentElement.style.overflow="hidden";fr.src=u;requestAnimationFrame(()=>fr.style.opacity=1)};
- document.addEventListener("click",e=>{if(!fsOn())return;const a=e.target.closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href")||"";if(/^(location|masterplan)\.html/.test(h)){e.preventDefault();open(h)}},true);
+ document.addEventListener("click",e=>{if(!fsOn())return;const a=dujEl(e).closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href")||"";if(/^(location|masterplan)\.html/.test(h)){e.preventDefault();open(h)}},true);
  const ex=()=>{if(!fsOn()&&fr){location.href=fr.contentWindow.location.href}};document.addEventListener("fullscreenchange",ex);document.addEventListener("webkitfullscreenchange",ex)})();
 
 (function(){const b=document.getElementById("shH");if(!b)return;b.onclick=()=>{const ar=document.documentElement.lang==="ar";const u=location.origin+location.pathname.replace(/index\.html$/,"")+"?lang="+(ar?"ar":"en");

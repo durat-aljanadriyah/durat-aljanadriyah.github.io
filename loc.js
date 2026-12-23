@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 function roadLabel(t,path,off,str,ar){/* Arabic: HTML label (correct letter joining on every browser), placed and rotated along the road */
  let tp=t.querySelector("textPath"),h=t._h;
  if(!ar){if(h)h.style.display="none";t.style.display="";if(!tp){t.textContent="";tp=document.createElementNS("http://www.w3.org/2000/svg","textPath");tp.setAttribute("href","#"+path.id);tp.setAttribute("text-anchor","middle");t.appendChild(tp)}tp.setAttribute("startOffset",off);if(tp.textContent!==str)tp.textContent=str;return}
@@ -55,9 +56,12 @@ function go(to,ms,done){cancelAnimationFrame(anim);const sv={...v};Object.assign
     v.x=map.clientWidth/2-cxw*v.s;v.y=map.clientHeight/2-cyw*v.s;dirty=1;if(k<1)anim=requestAnimationFrame(st);else{Object.assign(v,T2);dirty=1;done&&done()}};anim=requestAnimationFrame(st)}
 function zoomAt(f,x,y,ms){const s=Math.max(minS,Math.min(maxS,v.s*f)),wx=(x-v.x)/v.s,wy=(y-v.y)/v.s;go({s,x:x-wx*s,y:y-wy*s},ms||0)}
 const TL={};
-function tiles(){const s=v.s*(Math.min(devicePixelRatio||1,2));const L=s>.55?3:s>.26?2:s>.16?1:0;if(!L)return;const f=L===3?1:L===2?2:4,T=512*f,vw=map.clientWidth,vh=map.clientHeight;
+/* waveU W3: loc/tiles.json says which tile levels are on the server; a level that is not listed, or that fails three times, is not asked for again (the level below, or the base picture, shows instead) */
+let LV=null;const LBAD={},LERR={};const lvOk=l=>(!LV||LV[l])&&!LBAD[l];
+try{fetch("loc/tiles.json?v=1").then(r=>r.ok?r.json():null).then(j=>{LV=j&&j.levels||null}).catch(()=>{})}catch(e){}
+function tiles(){const s=v.s*(Math.min(devicePixelRatio||1,2));let L=s>.55?3:s>.26?2:s>.16?1:0;while(L&&!lvOk(L))L--;if(!L)return;const f=L===3?1:L===2?2:4,T=512*f,vw=map.clientWidth,vh=map.clientHeight;
   const x0=Math.max(0,Math.floor(-v.x/v.s/T)),y0=Math.max(0,Math.floor(-v.y/v.s/T)),x1=Math.min(Math.ceil(W/T)-1,Math.floor((vw-v.x)/v.s/T)),y1=Math.min(Math.ceil(H/T)-1,Math.floor((vh-v.y)/v.s/T));
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=L+"_"+x+"_"+y;if(TL[id])continue;const el=new Image();el.decoding="async";el.style.cssText=`left:${x*T}px;top:${y*T}px;width:${Math.min(T,W-x*T)}px;height:${Math.min(T,H-y*T)}px;z-index:${L};visibility:hidden`;el.onload=()=>el.style.visibility="";el.src=`loc/${L}/${x}_${y}.webp`;$("#ltiles").appendChild(el);TL[id]=el}lprune()}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=L+"_"+x+"_"+y;if(TL[id])continue;const el=new Image();el.decoding="async";el.style.cssText=`left:${x*T}px;top:${y*T}px;width:${Math.min(T,W-x*T)}px;height:${Math.min(T,H-y*T)}px;z-index:${L};visibility:hidden`;el.onload=()=>el.style.visibility="";el.onerror=()=>{el.remove();LERR[L]=(LERR[L]||0)+1;if(LERR[L]>=3)LBAD[L]=1};el.src=`loc/${L}/${x}_${y}.webp`;$("#ltiles").appendChild(el);TL[id]=el}lprune()}
 const LCAP=matchMedia("(pointer:coarse)").matches?36:110;
 function lprune(){const ks=Object.keys(TL);if(ks.length<=LCAP)return;const vw=map.clientWidth,vh=map.clientHeight;ks.forEach(id=>{const [L,x,y]=id.split("_").map(Number),T=512*(L===3?1:L===2?2:4),m=T*v.s;const X=x*T*v.s+v.x,Y=y*T*v.s+v.y;if(X>vw+m||Y>vh+m||X+2*m<0||Y+2*m<0){TL[id].remove();delete TL[id]}})}
 const P=p=>[p[0]*v.s+v.x,p[1]*v.s+v.y];
@@ -155,8 +159,8 @@ function cardPos(){const p=D.places[sel],c=$("#pcard"),q=P(p.p),cw=c.offsetWidth
   c.style.transform=`translate(${ax}px,${ay}px)`;if(best.k==="up"||best.k==="down")c.querySelector(".tp").style.left=`calc(50% + ${Math.max(-cw/2+22,Math.min(cw/2-22,q[0]-ax))}px)`}
 function unpick(nogo){lowS=1;sel=-1;if(pick._auto){pick._auto=0;$("#lpanel").classList.remove("min");document.body.classList.remove("pmin")}document.body.classList.remove("pcon");$("#pcard").classList.remove("on");D.places.forEach(q=>q.el.classList.remove("on"));$$("#places li").forEach(l=>l.classList.remove("on"));["rc","rl","rf"].forEach(k=>$("#"+k).setAttribute("d",""));RL=0;rT0=0;{const cr=$("#rcar");if(cr)cr.style.opacity=0}dirty=1;if(nogo!==1)go(firstView(),900)}
 $("#pcX").onclick=()=>unpick();
-$("#places").addEventListener("click",e=>{const l=e.target.closest("li[data-i]");if(l)pick(+l.dataset.i)});
-$("#lcats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;render();D.places.forEach(q=>q.el.classList.toggle("dim",cat!=="all"&&q.k!==cat));setTimeout(clearPanel,60)});
+$("#places").addEventListener("click",e=>{const l=dujEl(e).closest("li[data-i]");if(l)pick(+l.dataset.i)});
+$("#lcats").addEventListener("click",e=>{const b=dujEl(e).closest("[data-c]");if(!b)return;cat=b.dataset.c;render();D.places.forEach(q=>q.el.classList.toggle("dim",cat!=="all"&&q.k!==cat));setTimeout(clearPanel,60)});
 /* opening the places list must not hide places: refit the map into the free area beside the list */
 function clearPanel(){const pe=$("#lpanel");if(mob()||sel>=0||pe.classList.contains("min")){if(mob()||pe.classList.contains("min"))pe.style.removeProperty("--pt");return}const r0=pe.getBoundingClientRect(),pr={left:r0.left,right:r0.right,top:84,bottom:innerHeight-56},mr=map.getBoundingClientRect();
   const hid=D.places.some(q=>{if(q.el.classList.contains("dim"))return false;const c=P(q.p),x=c[0]+mr.left,y=c[1]+mr.top;return (x>pr.left-30&&x<pr.right+30&&y>pr.top-30&&y<pr.bottom+30)||x<100||y<70||x>innerWidth-30||y>innerHeight-30});
@@ -170,11 +174,11 @@ $("#lzI").onclick=()=>zoomAt(1.7,...ctr(),450);$("#lzO").onclick=()=>zoomAt(1/1.
 $("#lzA").onclick=()=>{unpick();go(apView(),1100)};$("#lzF").onclick=()=>{unpick()};
 const ov_=()=>[Math.min(D.ov[0],D.site.p[0]-600),D.ov[1],Math.max(D.ov[2],D.site.p[0]+1400),D.ov[3]];
 const pts=new Map();let dg=null,pn=null,mv=0;
-map.addEventListener("pointerdown",e=>{if(e.target.closest(".poi,.ahome"))return;map.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(anim);mv=0;if(pts.size===1)dg={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y};else{const [a,b]=[...pts.values()];pn={d:Math.hypot(a.x-b.x,a.y-b.y),s:v.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:v.x,vy:v.y};dg=null}});
+map.addEventListener("pointerdown",e=>{if(dujEl(e).closest(".poi,.ahome"))return;map.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(anim);mv=0;if(pts.size===1)dg={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y};else{const [a,b]=[...pts.values()];pn={d:Math.hypot(a.x-b.x,a.y-b.y),s:v.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:v.x,vy:v.y};dg=null}});
 map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pn&&pts.size>=2){const [a,b]=[...pts.values()];const s=Math.max(minS,Math.min(maxS,pn.s*Math.hypot(a.x-b.x,a.y-b.y)/pn.d)),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;const wx=(pn.cx-pn.vx)/pn.s,wy=(pn.cy-pn.vy)/pn.s;v.s=s;v.x=cx-wx*s;v.y=cy-wy*s;dirty=1;return}
   if(dg){const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!mv&&Math.hypot(dx,dy)>5){mv=1;map.classList.add("drag")}if(mv){v.x=dg.vx+dx;v.y=dg.vy+dy;dirty=1}}});
-const up=e=>{if(e.type==="pointerup"&&dg&&!mv&&!pn&&pts.size===1&&sel>=0&&!e.target.closest("#pcard,#lpanel,.lctrl,.hdr"))unpick();pts.delete(e.pointerId);map.classList.remove("drag");if(pts.size<2)pn=null;dg=null};map.addEventListener("pointerup",up);map.addEventListener("pointercancel",up);
+const up=e=>{if(e.type==="pointerup"&&dg&&!mv&&!pn&&pts.size===1&&sel>=0&&!dujEl(e).closest("#pcard,#lpanel,.lctrl,.hdr"))unpick();pts.delete(e.pointerId);map.classList.remove("drag");if(pts.size<2)pn=null;dg=null};map.addEventListener("pointerup",up);map.addEventListener("pointercancel",up);
 map.addEventListener("wheel",e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(-(e.ctrlKey?e.deltaY*3:e.deltaY)*.0018),e.clientX,e.clientY)},{passive:false});
 addEventListener("resize",()=>dirty=1);
 const fsT=()=>{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||(()=>{})).call(document.documentElement)};$("#fsB").onclick=fsT;document.addEventListener("fullscreenchange",()=>{$("#fsB").setAttribute("aria-pressed",!!document.fullscreenElement);setTimeout(()=>dirty=1,100)});
@@ -190,4 +194,4 @@ addEventListener("keydown",e=>{if(e.key==="Escape")unpick()});
 $("#pcS").onclick=()=>{const p=D.places[sel];if(!p)return;const ar=lang==="ar";const url=`${location.origin}${location.pathname}?place=${p.c}&lang=${lang}`;
  const title=ar?`${p.n.ar} · ${p.t} دقيقة من درة الجنادرية`:`${p.n.en} · ${p.t} min from Durat Al Janadriyah`;AnaraShare({url,title,text:title+(ar?` (${p.m} كم)`:` (${p.m} km)`),img:"img/loc_teaser3.webp"})};
 
-document.addEventListener("pointerdown",e=>{const p=$("#lpanel");if(!p||p.classList.contains("min"))return;if(e.target.closest("#lpanel,#pcard,.lctrl,#lcmp,.hdr,#ahint"))return;p.classList.add("min");document.body.classList.add("pmin");pick._auto=0},true);
+document.addEventListener("pointerdown",e=>{const p=$("#lpanel");if(!p||p.classList.contains("min"))return;if(dujEl(e).closest("#lpanel,#pcard,.lctrl,#lcmp,.hdr,#ahint"))return;p.classList.add("min");document.body.classList.add("pmin");pick._auto=0},true);

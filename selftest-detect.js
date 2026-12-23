@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.1";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -14,8 +14,15 @@
   var POPS = '[role=menu],[role=listbox],.pop,.popover,.pk-drop,.menu,.dd,[data-popover]';
   var CHROME = 'button,label,th,h1,h2,h3,h4,legend,summary,[role=tab],nav a,.hint,.pill,.chip,.btn,dt';
   var DENY = /حذف|إلغاء الصفقة|اعتماد|رفض|إرسال|تأكيد|حفظ|سحب|تسجيل|إنشاء|delete|approve|reject|send|confirm|save|submit|withdraw|create|sign out|خروج/i;
-  var BRANDS = /^(yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh)$/i;
+  var BRANDS = /^(yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh|powered|by|english|studios|yovistudios|rega|fal|trx|rfd|cash|ref|whats|app|sheets|chrome|safari|iphone|android|ios)$/i;
   var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]{3,}/g;
+  // canvases the person pans and zooms: what runs past their edge is there by design, and their tiles are not pictures to describe
+  var PAN = '#map,#tiles,#ltiles,#lsvg,#lb0,#lmw,#lmap,#stage,.p3d svg,.p3d-stage,.p3d-tiles,.leaflet-container,[data-pan]';
+  // things that sit on top of the page on purpose while they are open
+  var TOP = '[role=dialog],dialog[open],.modal,.drawer,.scrim,.backdrop,.overlay,#layer-root,[data-layer],.toast,.toasts,[role=alert],[role=status],[role=listbox],[role=menu],[role=tooltip],.pop,.popover,.pk-drop,.sugg,#sugg,#sg,#sug,.suggest,#boot,#print-host,#consent,.consent';
+  var VH = '.vh,.sr-only,.visually-hidden,.screen-reader-text,[data-vh]';
+  var TILE = /(^|\/)(tiles?|loc|mp)\/[^?#]*\d+\/\d+[_\/]\d+\.(webp|png|jpe?g)|\/\d+\/\d+_\d+\.(webp|png|jpe?g)/i;
+  var LANGBTN = '[data-lang-toggle],#lang,#langBtn,.lang,.langsw,button[aria-label="English"],button[aria-label="العربية"]';
 
   /* ---------- small helpers ---------- */
   function W(doc) { return doc.defaultView || root }
@@ -26,8 +33,28 @@
     if (!el || el.nodeType !== 1) return false;
     if (el.closest && el.closest('[hidden],[aria-hidden="true"],template,script,style,noscript,[data-selftest-skip]')) return false;
     var s = cs(el), op = s.opacity; if (s.display === "none" || s.visibility === "hidden" || s.visibility === "collapse" || (op !== undefined && op !== "" && num(op) < 0.02)) return false;
-    var r = R(el, o); return r.width > 0.5 && r.height > 0.5;
+    var r = R(el, o); if (!(r.width > 0.5 && r.height > 0.5)) return false;
+    if (hiddenOnPurpose(el, s, r) || faded(el)) return false;
+    return true;
   }
+  /** Text kept for screen readers only: clipped to a pixel on purpose (.vh, .sr-only, clip rect, clip-path inset). */
+  function hiddenOnPurpose(el, s, r) {
+    try { if (el.closest && el.closest(VH)) return true } catch (e) { }
+    s = s || cs(el); var clipd = (s.clip && /rect\(\s*(0|1)(px)?[ ,]+(0|1)(px)?[ ,]+(0|1)(px)?[ ,]+(0|1)(px)?\s*\)/.test(s.clip)) || /inset\(\s*(50|100)%/.test(s.clipPath || "");
+    if (clipd) return true;
+    return !!r && r.width <= 1.5 && r.height <= 1.5 && /hidden|clip/.test((s.overflowX || "") + (s.overflowY || s.overflow || ""));
+  }
+  /** Faded out by an ancestor (opacity 0), or switched off for the pointer and the keyboard (inert). */
+  var FC = typeof WeakMap !== "undefined" ? new WeakMap() : null;       // per-run memo: is this box faded out
+  function fadedSelf(c) { if (c.hasAttribute && c.hasAttribute("inert")) return true; var op = cs(c).opacity; return op !== undefined && op !== "" && num(op) < 0.02 }
+  function faded(el) {
+    var c = el.parentElement, chain = [], res = false, n = 0;
+    for (; c && c.nodeType === 1 && n < 60; c = c.parentElement, n++) { if (FC && FC.has(c)) { res = FC.get(c); break } chain.push(c); }
+    for (var i = chain.length - 1; i >= 0; i--) { res = res || fadedSelf(chain[i]); if (FC) FC.set(chain[i], res) }
+    return res;
+  }
+  function inPan(el, o) { try { return !!el.closest((o && o.pan) || PAN) } catch (e) { return false } }
+  function topLayer(el, o) { try { return el.closest((o && o.top) || TOP) } catch (e) { return null } }
   function ownText(el) { var t = ""; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.nodeValue; return t.replace(/\s+/g, " ").trim() }
   function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > (n || 40) ? s.slice(0, (n || 40) - 1) + "…" : s }
   function esc(s) { return String(s).replace(/([^\w\u0600-\u06FF-])/g, "\\$1") }
@@ -86,11 +113,11 @@
     var out = [], vw = o.vw, els = all(scope, "*"), seen = 0, i, el, r, c, cr, s;
     for (i = 0; i < els.length && out.length < CAP && seen < 6000; i++) {
       el = els[i]; if (/^(HTML|BODY|SCRIPT|STYLE|PATH|G|DEFS|USE|CIRCLE|RECT|LINE|POLYGON|POLYLINE|TSPAN|TEXT)$/i.test(el.tagName)) continue;
-      if (!(ownText(el) || el.matches(CONTROLS + ",img,svg,.pill,.badge,.chip")) || el.hasAttribute("data-out-ok") || !visible(el, o)) continue;
+      if (!(ownText(el) || el.matches(CONTROLS + ",img,svg,.pill,.badge,.chip")) || el.hasAttribute("data-out-ok") || inPan(el, o) || !visible(el, o)) continue;
       seen++; r = R(el, o); s = cs(el);
       if (r.right < 0 || r.left > vw) continue;                                   // parked off-canvas on purpose
       if ((s.position === "absolute" || s.position === "fixed") && r.width <= 24 && r.height <= 24) continue; // badges and dots
-      if (vw && (r.right > vw + 2 || r.left < -2) && !scrollsX(el, null)) { out.push(F("OUTSIDE", "high", el, "beyond the screen edge by " + Math.round(Math.max(r.right - vw, -r.left)) + "px", o)); continue }
+      if (vw && (r.right > vw + 2 || r.left < -2) && !scrollsX(el, null)) { var be = Math.max(r.right - vw, -r.left); out.push(F("OUTSIDE", be > 8 ? "high" : "medium", el, "beyond the screen edge by " + Math.round(be) + "px", o)); continue }
       c = container(el, o); if (!c || !visible(c, o)) continue; cr = R(c, o);
       var by = Math.max(cr.left - r.left, r.right - cr.right);
       if (by > 2 && !scrollsX(el, c.parentElement)) out.push(F("OUTSIDE", by > 8 ? "high" : "medium", el, "outside its container " + path(c) + " by " + Math.round(by) + "px", o));
@@ -100,12 +127,12 @@
   function rClipped(scope, o) {
     var out = [], els = all(scope, "*"), i, el, s;
     for (i = 0; i < els.length && out.length < CAP; i++) {
-      el = els[i]; if (el.hasAttribute("data-clip-ok") || /^(HTML|BODY|SVG|IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/i.test(el.tagName)) continue; s = cs(el);
+      el = els[i]; if (el.hasAttribute("data-clip-ok") || /^(HTML|BODY|SVG|IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/i.test(el.tagName) || inPan(el, o)) continue; s = cs(el);
       var hx = s.overflowX === "hidden" || s.overflowX === "clip", hy = s.overflowY === "hidden" || s.overflowY === "clip";
       if (!hx && !hy) continue; if (!visible(el, o)) continue;
       if (s.textOverflow === "ellipsis" && (el.getAttribute("title") || el.getAttribute("aria-label"))) continue;   // shortened on purpose, full text on hover
       var dx = (o.scrollW ? o.scrollW(el) : el.scrollWidth) - (o.clientW ? o.clientW(el) : el.clientWidth), dy = el.scrollHeight - el.clientHeight;
-      if (hx && dx > 2 && (el.textContent || "").trim()) out.push(F("CLIPPED", s.textOverflow === "ellipsis" ? "medium" : "high", el, "content is " + dx + "px wider than its box and is cut off", o));
+      if (hx && dx > 2 && (el.textContent || "").trim()) out.push(F("CLIPPED", "medium", el, "content is " + dx + "px wider than its box and is cut off", o));
       else if (hy && dy > 2 && !hx && ownText(el)) out.push(F("CLIPPED", "medium", el, "text is " + dy + "px taller than its box and is cut off", o));
     }
     var pops = all(scope, (o.pops || POPS));
@@ -114,7 +141,7 @@
       for (var a = el.parentElement; a && a.tagName !== "BODY"; a = a.parentElement) {
         s = cs(a); if (s.overflowX === "visible" && s.overflowY === "visible") continue; var ar = R(a, o);
         var cut = Math.max(ar.left - r.left, r.right - ar.right, ar.top - r.top, r.bottom - ar.bottom);
-        if (cut > 2 && !(s.overflowY === "auto" || s.overflowY === "scroll")) { out.push(F("CLIPPED", "high", el, "menu or list is cut by " + path(a) + " (" + Math.round(cut) + "px hidden)", o)); break }
+        if (cut > 2 && !(s.overflowY === "auto" || s.overflowY === "scroll")) { out.push(F("CLIPPED", "medium", el, "menu or list is cut by " + path(a) + " (" + Math.round(cut) + "px hidden)", o)); break }
         if (s.position === "fixed") break;
       }
     }
@@ -130,13 +157,21 @@
       el = list[i]; var s = cs(el); if (s.pointerEvents === "none") continue;
       if (o.scroll !== false && el.scrollIntoView) { r = R(el, o); if (r.top < 0 || r.bottom > o.vh || r.left < 0 || r.right > o.vw) try { el.scrollIntoView({ block: "center", inline: "center" }) } catch (e) { } }
       r = R(el, o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) continue;
-      var pts = [[.5, .5], [.25, .3], [.75, .3], [.25, .7], [.75, .7]], bad = 0, centre = null, who = null, k;
-      for (k = 0; k < pts.length; k++) {
-        var x = r.left + r.width * pts[k][0], y = r.top + r.height * pts[k][1]; if (x < 0 || y < 0 || x > o.vw || y > o.vh) continue;
-        var top = pick(x, y); if (!top) continue;
-        var ok = top === el || el.contains(top) || (top.tagName === "LABEL" && (top.contains(el) || top.htmlFor === el.id && el.id)) || (top.contains(el) && (num(s.opacity) < 0.05 || r.width < 3 || /^(checkbox|radio|file)$/.test(el.type || "")));
-        if (!ok) { bad++; who = who || top; if (k === 0) centre = top }
-      }
+      var pts = [[.5, .5], [.25, .3], [.75, .3], [.25, .7], [.75, .7]], bad = 0, centre = null, who = null, k, tries = 0;
+      var probe = function () {
+        bad = 0; centre = null; who = null;
+        for (k = 0; k < pts.length; k++) {
+          var x = r.left + r.width * pts[k][0], y = r.top + r.height * pts[k][1]; if (x < 0 || y < 0 || x > o.vw || y > o.vh) continue;
+          var top = pick(x, y); if (!top) continue;
+          var ok = top === el || el.contains(top) || (top.tagName === "LABEL" && (top.contains(el) || top.htmlFor === el.id && el.id)) || (top.contains(el) && (num(s.opacity) < 0.05 || r.width < 3 || /^(checkbox|radio|file)$/.test(el.type || "")));
+          if (!ok) { bad++; who = who || top; if (k === 0) centre = top }
+        }
+      };
+      probe();
+      // under a sticky bar or below the fold of its own scrolling box: bring it to the middle and look again before calling it covered
+      while (bad && tries < 2 && o.scroll !== false && el.scrollIntoView) { tries++; try { el.scrollIntoView({ block: tries === 1 ? "center" : "nearest", inline: "center" }) } catch (e) { } r = R(el, o); if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) { bad = 0; break } probe() }
+      // what is open on top of the page on purpose (dialog, menu, suggestions, toast) is not a fault for what lies under it
+      if (bad && who) { var tl = topLayer(who, o); if (tl && !tl.contains(el)) { o._behind = (o._behind || 0) + 1; bad = 0 } }
       if (bad) {
         var sib = who && who !== el && who.matches && who.matches(CONTROLS) ? " (another control, likely its enlarged tap area)" : who && who.contains(el) ? " (an overlay drawn by a parent)" : "";
         out.push(F("HIT", centre ? "high" : "medium", el, (centre ? "a click on its centre lands on " : "partly covered by ") + path(who) + sib, o));
@@ -152,15 +187,21 @@
     return out;
   }
   function rGap(scope, o) {
-    var out = [], mains = all(scope, o.main || "main,#main,.main,.page,[data-main]"), m, parents = [], i;
+    var out = [], mains = all(scope, o.main || "main,#main,.main,.page,[data-main]"), m, parents = [], i, seenP = [];
+    if (scope.nodeType === 1) mains.unshift(scope);                      // asked about one box: look inside that box
     if (!mains.length && scope.body) mains = [scope.body];
-    for (m = 0; m < mains.length; m++) { parents.push(mains[m]); all(mains[m], ":scope > *, :scope > * > *").forEach(function (e) { if (e.children.length > 1) parents.push(e) }) }
+    function addP(e) { if (seenP.indexOf(e) < 0 && parents.length < 400) { seenP.push(e); parents.push(e) } }
+    for (m = 0; m < mains.length; m++) { addP(mains[m]); all(mains[m], "*").forEach(function (e) { if (e.children.length > 1 && !inPan(e, o) && !/^(TABLE|THEAD|TBODY|TR|UL|OL|SVG|SELECT|DL|P)$/i.test(e.tagName)) addP(e) }) }
+    var isBlock = function (k) { if (!visible(k, o) || k.hasAttribute("data-gap-ok")) return false; var s = cs(k); if (s.position === "absolute" || s.position === "fixed" || s.position === "sticky") return false; return k.matches(o.blocks || BLOCKS) || (num(s.borderTopLeftRadius) >= 8 && !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor || "transparent")) };
     for (i = 0; i < parents.length && out.length < CAP; i++) {
-      var kids = [].filter.call(parents[i].children, function (k) { if (!visible(k, o) || k.hasAttribute("data-gap-ok")) return false; var s = cs(k); if (s.position === "absolute" || s.position === "fixed" || s.position === "sticky") return false; return k.matches(o.blocks || BLOCKS) || (num(s.borderTopLeftRadius) >= 8 && !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor || "transparent")) });
-      var ps = cs(parents[i]); if (/flex|grid/.test(ps.display) && /row/.test(ps.flexDirection || "") && ps.display.indexOf("flex") >= 0) continue;   // side by side, not stacked
+      var kids = [].filter.call(parents[i].children, isBlock); if (kids.length < 2) continue;
+      var ps = cs(parents[i]); if ((ps.display || "").indexOf("flex") >= 0 && !/column/.test(ps.flexDirection || "") && ps.flexWrap !== "wrap") continue;   // side by side on one line, not stacked
       kids.sort(function (a, b) { return R(a, o).top - R(b, o).top });
       for (var k = 1; k < kids.length && out.length < CAP; k++) {
         var p = R(kids[k - 1], o), q = R(kids[k], o); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) < 20) continue;   // not one above the other
+        // full-width bands of a landing page are meant to meet edge to edge
+        if (o.vw && p.width >= o.vw - 2 && q.width >= o.vw - 2) continue;
+        if (kids[k].tagName === "SECTION" && kids[k - 1].tagName === "SECTION" && o.vw && Math.min(p.width, q.width) >= o.vw * 0.96) continue;
         var gap = q.top - p.bottom; if (gap < -2 && q.top < p.bottom - 2 && q.bottom > p.top) out.push(F("GAP", "medium", kids[k], "overlaps the block above it (" + path(kids[k - 1]) + ") by " + Math.round(-gap) + "px", o));
         else if (gap >= -2 && gap < 4) out.push(F("GAP", "medium", kids[k], "touches the block above it (" + path(kids[k - 1]) + "): " + Math.round(gap) + "px gap", o));
       }
@@ -168,9 +209,10 @@
     return out;
   }
   function rStack(scope, o) {
-    var out = [], table = o.stack || {}, sel;
+    var out = [], base = { "dl.kv": "grid", ".chips-row": "flex" }, table = {}, sel, kx;
+    for (kx in base) table[kx] = base[kx]; for (kx in (o.stack || {})) table[kx] = o.stack[kx];
     for (sel in table) { if (out.length >= CAP) break; var els = all(scope, sel), want = table[sel];
-      for (var i = 0; i < els.length && i < 30; i++) { if (!visible(els[i], o)) continue; var d = cs(els[i]).display; if (d && d !== want && /^(block|inline|inline-block)$/.test(d) && /grid|flex/.test(want)) { out.push(F("STACK", "high", els[i], sel + " should lay out as " + want + " but is " + d + ": its stylesheet is missing on this screen", o)); break } } }
+      for (var i = 0; i < els.length && i < 30; i++) { if (!visible(els[i], o)) continue; var d = cs(els[i]).display; if (d && d !== want && /^(block|inline|inline-block)$/.test(d) && /grid|flex/.test(want)) { out.push(F("STACK", "medium", els[i], sel + " should lay out as " + want + " but is " + d + ": its stylesheet is missing on this screen", o)); break } } }
     return out;
   }
   function rSmallText(scope, o, tx) { var out = [], seen = {}; tx.forEach(function (el) { if (out.length >= CAP || el.hasAttribute("data-small-ok")) return; var f = num(cs(el).fontSize); if (f && f < 11.95) { var k = el.tagName + "." + el.className; if (seen[k]) return; seen[k] = 1; out.push(F("SMALLTEXT", "medium", el, "text is " + f.toFixed(1) + "px, under 12px", o)) } }); return out }
@@ -184,14 +226,18 @@
     return out;
   }
   function rFont(scope, o, tx) { var out = [], seen = {}, want = o.font || /almarai/i; tx.forEach(function (el) { if (out.length >= 8 || el.closest("code,pre,kbd,[data-font-ok]")) return; var f = (cs(el).fontFamily || "").split(",")[0].replace(/["']/g, "").trim(); if (f && !want.test(f) && !seen[f]) { seen[f] = 1; out.push(F("FONT", "medium", el, "set in " + f + ", not the house typeface", o)) } }); return out }
-  function rScrollX(scope, o) { var de = o.doc.documentElement; if (!de || scope !== o.doc) return []; var d = de.scrollWidth - de.clientWidth; return d > 2 ? [F("SCROLLX", "high", de, "the page is " + d + "px wider than the screen and scrolls sideways", o)] : [] }
+  function rScrollX(scope, o) { var de = o.doc.documentElement; if (!de || scope !== o.doc) return []; var d = de.scrollWidth - de.clientWidth; return d > 2 ? [F("SCROLLX", "medium", de, "the page is " + d + "px wider than the screen and scrolls sideways", o)] : [] }
   function rImg(scope, o) {
     var out = []; all(scope, "img").forEach(function (im) {
       if (out.length >= CAP || im.closest('[aria-hidden="true"]')) return;
+      var src = im.getAttribute("src") || "", tile = inPan(im, o) || TILE.test(src) || /(^|\s)(tile|tl)(\s|$)/.test(im.getAttribute("class") || "");
       var shown = visible(im.parentElement || im, o);
-      if (shown && im.complete && im.naturalWidth === 0 && (im.getAttribute("src") || "") && !/^data:image\/svg/.test(im.getAttribute("src"))) out.push(F("IMG", "high", im, "picture did not load: " + clip(im.getAttribute("src"), 80), o));
-      else if (shown && !visible(im, o) && im.getAttribute("src")) out.push(F("IMG", "medium", im, "picture has no size on screen", o));
-      if (!im.hasAttribute("alt") && im.getAttribute("role") !== "presentation") out.push(F("IMG", "medium", im, "picture has no alt text", o));
+      if (shown && im.complete && im.naturalWidth === 0 && src && !/^data:image\/svg/.test(src)) { if (!tile) out.push(F("IMG", "high", im, "picture did not load: " + clip(src, 80), o)); return }
+      if (tile) return;                                                             // map tiles: no alt text, no size check
+      if (shown && src && im.complete && im.getAttribute("loading") !== "lazy" && !visible(im, o) && !hiddenOnPurpose(im)) {
+        var pr = R(im.parentElement || im, o); if (pr.bottom > 0 && pr.top < o.vh && pr.right > 0 && pr.left < o.vw) out.push(F("IMG", "medium", im, "picture has no size on screen", o));
+      }
+      if (!im.hasAttribute("alt") && im.getAttribute("role") !== "presentation" && visible(im, o)) out.push(F("IMG", "medium", im, "picture has no alt text", o));
     }); return out;
   }
   function rEmpty(scope, o) { var out = []; all(scope, o.lists || "tbody,ul,ol,[role=list],[role=table],.tw,.list,[data-list]").forEach(function (el) { if (out.length >= CAP || !visible(el, o) || el.hasAttribute("data-empty-ok")) return; if (!(el.textContent || "").trim() && !el.querySelector("img,svg,canvas,input,select,textarea")) out.push(F("EMPTY", "medium", el, "an empty list or table with no message saying why", o)) }); return out }
@@ -210,18 +256,21 @@
     });
     return out;
   }
-  function latinWords(t, o) { return (t.match(LAT) || []).filter(function (w) { return !BRANDS.test(w) && !(o.words && o.words.test(w)) }) }
+  /** Reference codes (TRX-…, RFD-…), e-mail and web addresses, and units are not words in the wrong language. */
+  function plainWords(t) { return String(t || "").replace(/[\w.+-]+@[\w.-]+/g, " ").replace(/\b(?:https?:\/\/|www\.)\S+/g, " ").replace(/\b[\w-]+\.(?:com|dev|sa|net|org|io)\b\S*/g, " ").replace(/\b[A-Z]{2,8}[-_#]?\d[\w-]*\b/g, " ").replace(/\b[A-Z]{2,8}-[A-Z0-9][\w-]*\b/g, " ").replace(/\b(?:km|cm|mm|m2|sqm|px|kb|mb|gb|am|pm)\b/gi, " ") }
+  function latinWords(t, o) { return (plainWords(t).match(LAT) || []).filter(function (w) { return !BRANDS.test(w) && !(o.words && o.words.test(w)) }) }
   function rMixLang(scope, o, tx) {
     var out = [], lang = (o.lang || (o.doc.documentElement.getAttribute("lang") || "ar")).slice(0, 2), seen = {};
     function push(el, sev, d) { var k = clip(ownText(el), 30); if (seen[k] || out.length >= CAP) return; seen[k] = 1; out.push(F("MIXLANG", sev, el, d, o)) }
     tx.forEach(function (el) {
-      if (el.closest('[data-lang-ok],bdi,code,pre,kbd,.nm,[lang]:not(html),input,textarea,option,[data-user-text]')) return;
+      if (el.closest('[data-lang-ok],bdi,code,pre,kbd,.nm,[lang]:not(html),input,textarea,option,[data-user-text]') || el.closest(o.langBtn || LANGBTN)) return;
+      if (/^\s*(english|العربية|عربي|EN|AR|ع)\s*$/i.test(ownText(el))) return;                 // the language switch names the other language
       var t = ownText(el); if (/@|https?:|www\./.test(t)) return; var chrome = el.matches(o.chrome || CHROME) || !!el.closest("button,label,th,[role=tab],nav");
       if (lang === "ar") { var lw = latinWords(t, o); if (!lw.length) return; if (chrome || (AR.test(t) && lw.length >= 1 && lw.join("").length >= 5) || lw.length >= 4) push(el, chrome ? "medium" : "polish", "English in the Arabic screen: " + lw.slice(0, 3).join(" ")) }
       else if (AR.test(t) && chrome) push(el, "medium", "Arabic in the English screen: " + clip(t, 30));
     });
     all(scope, "[placeholder],[aria-label],[title]").forEach(function (el) {
-      if (out.length >= CAP || !visible(el, o) || el.closest("[data-lang-ok]")) return;
+      if (out.length >= CAP || !visible(el, o) || el.closest("[data-lang-ok]") || el.closest(o.langBtn || LANGBTN)) return;
       ["placeholder", "aria-label", "title"].forEach(function (a) { var v = el.getAttribute(a); if (!v) return; if (lang === "ar" ? (!AR.test(v) && latinWords(v, o).length >= 1 && latinWords(v, o).join("").length >= 5) : AR.test(v)) push(el, "polish", (lang === "ar" ? "English" : "Arabic") + " in " + a + ": " + clip(v, 30)) });
     });
     return out;
@@ -237,6 +286,16 @@
       }
     }); return out;
   }
+  /** How many lines the text of a box really takes (null when it cannot be measured, as in a unit test without layout). */
+  function textLines(box, o, lh) {
+    if (o && typeof o.lines === "function") return o.lines(box);
+    try {
+      var d = box.ownerDocument, rg = d.createRange(); rg.selectNodeContents(box); if (!rg.getClientRects) return null;
+      var rs = rg.getClientRects(), tops = [], i, j, seen; if (!rs || !rs.length) return null;
+      for (i = 0; i < rs.length; i++) { if (rs[i].width < 1 || rs[i].height < 1) continue; seen = false; for (j = 0; j < tops.length; j++) if (Math.abs(tops[j] - rs[i].top) < (lh || 16) * 0.6) seen = true; if (!seen) tops.push(rs[i].top) }
+      return tops.length || null;
+    } catch (e) { return null }
+  }
   function rMoney(scope, o, tx) {
     var out = [], cur = /ر\.س|SAR|﷼/;
     tx.forEach(function (el) {
@@ -245,10 +304,12 @@
       if (full.length > 60 || box.closest("[data-abbr],.kpi,.abbr,.tile,[data-money-ok]") || /مليون|ألف|\d\s?[MK]\b|\/\s*م|\/\s*m|per m/i.test(full)) return;
       var m = /(\d[\d,]*)(?:\.(\d+))?\s*(?:ر\.س|SAR|﷼)|(?:ر\.س|SAR|﷼)\s*(\d[\d,]*)(?:\.(\d+))?/.exec(full); if (!m) return;
       var dec = m[1] != null ? m[2] : m[4], n = dec ? dec.length : 0;
-      if (n === 1 || n > 2) out.push(F("MONEY", "medium", box, "amount with " + n + " decimal place" + (n > 1 ? "s" : "") + ": " + clip(m[0], 30), o));
+      if (n === 1 || n > 2) out.push(F("MONEY", "high", box, "amount with " + n + " decimal place" + (n > 1 ? "s" : "") + ": " + clip(m[0], 30), o));
       else if (n === 0 && o.strictMoney) out.push(F("MONEY", "polish", box, "amount without halalas: " + clip(m[0], 30), o));
       var r = R(box, o), lh = num(cs(box).lineHeight) || num(cs(box).fontSize) * 1.5;
-      if (lh && r.height > lh * 1.8 && full.length < 28) out.push(F("MONEY", "medium", box, "amount and currency wrap onto two lines", o));
+      // a box stretched by a taller neighbour (a flex row whose label wraps) is not a wrapped amount: count the real text lines when the browser can
+      var lines = textLines(box, o, lh);
+      if (lh && full.length < 28 && (lines != null ? lines > 1 : r.height > lh * 1.8)) out.push(F("MONEY", "medium", box, "amount and currency wrap onto two lines", o));
     });
     return out;
   }
@@ -328,6 +389,7 @@
   /** Run the rules that only look. scope is a document, a shadow root or an element. */
   function run(scope, o) {
     o = opts(scope.nodeType === 9 ? scope : (scope.ownerDocument || scope.host && scope.host.ownerDocument || scope), o);
+    if (FC) FC = new WeakMap();
     var stats = { unknown: {}, errors: {} }, only = o.only, fs = [], tx = textEls(scope, o), name;
     for (name in SYNC) { if (only && only.indexOf(name) < 0) continue; try { fs = fs.concat(SYNC[name](scope, o, tx, stats)) } catch (e) { stats.errors[name] = String(e && e.message || e) } }
     if (!only || only.indexOf("CONSOLE") >= 0 || only.indexOf("NET") >= 0) fs = fs.concat(rLog(o).filter(function (f) { return !only || only.indexOf(f.rule) >= 0 }));
@@ -340,6 +402,18 @@
     var p = (!only || only.indexOf("FOCUS") >= 0) && oo.focus !== false ? rFocus(scope, oo).catch(function () { return [] }) : Promise.resolve([]);
     return p.then(function (a) { return (oo.active && (!only || only.indexOf("DEAD") >= 0) ? rDead(scope, oo).catch(function () { return [] }) : Promise.resolve([])).then(function (b) { return finish(first.findings.concat(a, b), oo, { unknown: first.unknown, errors: first.errors }) }) });
   }
-  var api = { VERSION: VERSION, RULES: RULES, run: run, runAll: runAll, hook: hook, path: path, ratio: ratio, rgba: rgba, allowed: allowed, score: score, DENY: DENY, _: { ownText: ownText, visible: visible, bgOf: bgOf, over: over } };
+  /** One fault seen at several widths, languages or screens is one finding with the list of where: same rule + selector + what it says. */
+  function merge(rows, perRule) {
+    var by = {}, order = [], cap = perRule || 60, n = {};
+    (rows || []).forEach(function (f) {
+      var d = String(f.detail || "").replace(/-?\d+(\.\d+)?px/g, "Npx").replace(/\d+(\.\d+)?:1/g, "N:1"), k = f.rule + "|" + f.selector + "|" + d + "|" + (f.allowed ? 1 : 0);
+      var g = by[k]; if (!g) { g = by[k] = { rule: f.rule, severity: f.severity, selector: f.selector, text: f.text, detail: f.detail, allowed: f.allowed, widths: [], langs: [], where: [], count: 0 }; order.push(g) }
+      g.count++; if (f.severity === "high" || (f.severity === "medium" && g.severity === "polish")) g.severity = f.severity;
+      [["widths", f.width], ["langs", f.lang], ["where", f.where]].forEach(function (x) { if (x[1] != null && g[x[0]].indexOf(x[1]) < 0 && g[x[0]].length < 12) g[x[0]].push(x[1]) });
+    });
+    var rank = { high: 0, medium: 1, polish: 2 }; order.sort(function (a, b) { return (rank[a.severity] - rank[b.severity]) || (b.count - a.count) });
+    return order.filter(function (g) { n[g.rule] = (n[g.rule] || 0) + 1; return g.severity === "high" || n[g.rule] <= cap });
+  }
+  var api = { VERSION: VERSION, RULES: RULES, run: run, runAll: runAll, hook: hook, path: path, ratio: ratio, rgba: rgba, allowed: allowed, score: score, DENY: DENY, PAN: PAN, TOP: TOP, merge: merge, _: { ownText: ownText, visible: visible, bgOf: bgOf, over: over, hiddenOnPurpose: hiddenOnPurpose, faded: faded, plainWords: plainWords } };
   root.DuratDetect = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

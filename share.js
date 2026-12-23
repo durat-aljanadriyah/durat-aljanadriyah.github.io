@@ -1,3 +1,4 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 /* Anara share sheet: native share on phones, branded sheet elsewhere (WhatsApp, X, LinkedIn, email, copy link) */
 (function(){
 const L={en:{t:"Share",copy:"Copy link",copied:"Link copied",wa:"WhatsApp",x:"X",li:"LinkedIn",mail:"Email",more:"More options"},
@@ -32,7 +33,7 @@ const css=`#shs{position:fixed;inset:0;z-index:900;display:flex;align-items:flex
 let el=null;
 function lang(){return document.documentElement.lang==="ar"?"ar":"en"}
 function build(){const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);el=document.createElement("div");el.id="shs";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);
- el.addEventListener("click",e=>{if(e.target===el||e.target.closest(".x"))close()});addEventListener("keydown",e=>{if(e.key==="Escape")close()})}
+ el.addEventListener("click",e=>{if(e.target===el||dujEl(e).closest(".x"))close()});addEventListener("keydown",e=>{if(e.key==="Escape")close()})}
 function close(){el&&el.classList.remove("on")}
 async function copy(u,btn){const l=L[lang()];try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}if(btn){const o=btn.textContent;btn.textContent=l.copied;setTimeout(()=>btn.textContent=o,1600)}}
 window.AnaraShare=function(o){const l=L[lang()],ar=lang()==="ar",url=o.url||location.href,brand=ar?"درة الجنادرية من وهيج العقارية":"Durat Al Janadriyah by Waheej",title=(o.title||document.title).replace(/\s*·\s*(Durat Al Janadriyah|درة الجنادرية).*$/,"")+" · "+brand,text=(o.text||title)+"\n— "+brand;

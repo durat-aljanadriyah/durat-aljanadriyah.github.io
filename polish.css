@@ -96,3 +96,14 @@ footer .legal,footer .reg dt,footer .reg p,footer h5,footer .fh{font-size:13px!i
 /* these buttons reset every property (all:unset), which also removed the position the 44px tap area hangs on: the tap
    areas then piled up in the middle of the bar and swallowed clicks on the button under them (reported 23 Dec: «النوع»). */
 #cmSeg button,#zNav button,.useg button{position:relative!important}
+
+/* ---- Wave U, 23 Dec 2026: first full check run ---- */
+/* W4: a value box is as tall as its own text, not as tall as a label that wraps beside it */
+#card .pay .pp{align-items:flex-start}
+#card .pay .pp span:last-child{white-space:nowrap!important}
+/* W8: the "nearby" labels wrap instead of being cut with no way to read them */
+#card .near>div>span i{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;align-items:flex-start!important;line-height:1.35;overflow-wrap:anywhere}
+#card .near>div>span i svg{flex:none;margin-top:1px}
+/* W6: the category chips keep their own height; the places list takes what is left and scrolls */
+#lpanel .cats{flex:none!important;overflow:visible!important}
+#lpanel #places{flex:1 1 auto;min-height:0}

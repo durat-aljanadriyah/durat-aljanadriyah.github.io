@@ -1,14 +1,15 @@
+window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
 (function(){
- document.addEventListener("click",e=>{const b=e.target.closest(".useg button");if(!b)return;const c=b.closest(".ucard");c.classList.toggle("street",b.dataset.v==="st");c.querySelectorAll(".useg button").forEach(x=>x.classList.toggle("on",x===b))});
+ document.addEventListener("click",e=>{const b=dujEl(e).closest(".useg button");if(!b)return;const c=b.closest(".ucard");c.classList.toggle("street",b.dataset.v==="st");c.querySelectorAll(".useg button").forEach(x=>x.classList.toggle("on",x===b))});
  const M=window.DUJModels&&window.DUJModels();
- document.addEventListener("click",e=>{const b=e.target.closest(".mb");if(!b)return;document.querySelectorAll(".mb").forEach(x=>x.setAttribute("aria-selected",x===b));M&&M.show(b.dataset.m)});
+ document.addEventListener("click",e=>{const b=dujEl(e).closest(".mb");if(!b)return;document.querySelectorAll(".mb").forEach(x=>x.setAttribute("aria-selected",x===b));M&&M.show(b.dataset.m)});
 })();
 (function(){const g=document.getElementById("gal");if(!g)return;let cur="villas",ix=0;const ar=()=>document.documentElement.lang==="ar";
 const imgs=k=>[...g.querySelectorAll('img[data-g="'+k+'"]')];
 function show(k,i){cur=k;document.querySelectorAll("#models .pg").forEach(x=>x.style.transform="scaleX(0)");const L=imgs(k);ix=(i+L.length)%L.length;g.querySelectorAll("img").forEach(x=>x.classList.toggle("on",x===L[ix]));
  const d=g.querySelector(".gdots");d.innerHTML=L.length>1?L.map((_,n)=>`<i class="${n===ix?"on":""}"></i>`).join(""):"";g.classList.toggle("one",L.length<2);
  document.querySelectorAll("#models .mb").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===k))}
-document.addEventListener("click",e=>{const b=e.target.closest("#models .mb");if(b)return show(b.dataset.g,0);if(e.target.closest("#gal .gn"))show(cur,ix+1);if(e.target.closest("#gal .gp"))show(cur,ix-1)});
+document.addEventListener("click",e=>{const b=dujEl(e).closest("#models .mb");if(b)return show(b.dataset.g,0);if(dujEl(e).closest("#gal .gn"))show(cur,ix+1);if(dujEl(e).closest("#gal .gp"))show(cur,ix-1)});
 function txt(){const A=ar();document.querySelectorAll("#models .mb").forEach(b=>b.querySelector("span").textContent=A?b.dataset.ar:b.dataset.en);
  document.getElementById("galT").textContent=A?"استكشف درة الجنادرية.":"Explore Durat Al Janadriyah.";
  document.getElementById("galP").textContent=A?"صور تصميمية من المشروع لأغراض توضيحية: الفلل والعمارات والشريط التجاري والمجمع التجاري والجامع والحدائق.":"Design renders of the project, for illustration: villas, mixed-use buildings, the commercial strip and complex, the mosque and the parks.";
