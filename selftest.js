@@ -13,7 +13,7 @@
   var PAGES = ["/", "/location", "/masterplan", "/privacy", "/404"];
   var PLOTS = [773, 22, 28, 53, 623, 3, 1, 2071], BLOCKS = [5, 1, 45, 12, 30, 60, 84, 100, 120, 140];
   var ASK = { ar: ["كم سعر القطعة 773", "القطعة 144", "ما هو ضمان الحجز", "قطع تجارية على شارع خريص", "بلوك 5", "كيف أحجز", "وين الموقع"], en: ["price of plot 773", "plot 144", "what is the reservation guarantee", "commercial plots on Khurais Road", "block 5", "how do I reserve", "where is it"] };
-  var WANT = "1.2.2";                                  // the detector version this runner was written for
+  var WANT = "1.2.3";                                  // the detector version this runner was written for
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
   var D = function () { return W.DuratDetect }, DATA = function () { return W.__SELFTEST_DATA || { stack: {}, allow: [] } };
   function script(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = function () { rej(new Error("could not load " + src)) }; document.head.appendChild(s) }) }
@@ -82,7 +82,8 @@
   /** Is a card expected for this plot? Not when its phase is closed or it is frozen: the site says so instead. */
   /** The layout table of the page under test (a class can be laid out differently on another page). */
   function pageStack(page) { var d = DATA(), f = page === "/" ? "index.html" : String(page).replace(/^\//, "") + ".html"; return (d.stackByPage && d.stackByPage[f]) || d.stack }
-  function cardExpected(n) { var r = row(n), ph = r && feed && feed.phases && feed.phases[r[3]]; if (!r) return false; if (ph && ph.state && ph.state !== "open") return false; return true }
+  function cardExpected(n) { var r = row(n), ph = r && feed && feed.phases && feed.phases[r[3]]; if (!r) return false; if (!feed && r[3] !== "P1") return false;   // no price feed on a preview address: Phase 2 answers with a message, not a card
+    if (ph && ph.state && ph.state !== "open") return false; return true }
   function type(w, el, v) { if (!el) return; el.focus(); Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set.call(el, v); el.dispatchEvent(new w.Event("input", { bubbles: true })) }
   function tidy(w) {                                     // back to the bare plan between states
     var d = w.document; try { w.blkClose && w.blkClose(); w.blkSetMode && w.BLK_MODE && w.blkSetMode(false) } catch (e) { }
@@ -107,7 +108,7 @@
       if (arg === "phase2") n = ((units && units.u || []).filter(function (r) { return r[3] === "P2" })[0] || [0])[0];
       if (arg === "noprice") n = ((units && units.u || []).filter(function (r) { return r[3] === "P1" && !(feed && feed.plots && feed.plots[r[0]] && feed.plots[r[0]][2] > 0) })[0] || [0])[0];
       if (!n) return Promise.resolve(null);
-      w.select(n); return settle(w, 1100).then(function () {
+      w.select(n); return settle(w, 1100).then(function late(k) { var c0 = d.getElementById("card"); k = k || 0; if (k < 8 && cardExpected(n) && !(c0 && vis(c0))) return sleep(500).then(function () { return late(k + 1) }) }).then(function () {
         var card = d.getElementById("card"), text = digits(card && card.textContent), q = priceOf(n), on = card && vis(card);
         if (/^\d+$/.test(arg) && !on && cardExpected(n)) out.push(extra("high", "plot " + n + " was asked for and no card opened", "CARD"));
         if (on && q.shown) { var want = money(q.p[2]).concat(q.p[4] ? money(q.p[4]) : []); if (!want.some(function (s) { return text.indexOf(s) >= 0 })) out.push(extra("high", "plot " + n + ": the card shows neither the feed's total " + want[0] + " nor its land price")) }

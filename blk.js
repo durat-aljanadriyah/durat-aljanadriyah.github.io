@@ -156,6 +156,7 @@ function fitBlock(b) { const L = (blocks()[b] || []).filter(u => u.p && u.bb); i
 function flashBlock() { const t0 = performance.now(); window.__bflash = t0; const tick = () => { lastV = ""; frame(); if (performance.now() - t0 < 1900 && window.__bflash === t0) requestAnimationFrame(tick); else { window.__bflash = 0; lastV = ""; frame() } }; setTimeout(() => requestAnimationFrame(tick), 650) }
 window.blkSelect = async function (b, o = {}) {
   b = +b; const L = blocks()[b]; if (!L || !L.length) { const m = tx(`البلوك ${b} ليس ضمن المطروح في المرحلة الأولى. اكتب رقم بلوك آخر أو تصفح المخطط.`, `Block ${b} is not among the plots released in Phase 1. Try another block number or browse the plan.`); (o.from === "link" && window.dujLinkNote ? window.dujLinkNote : toast)(m); return }
+  { const n = document.getElementById("toast"); n && n.classList.contains("stay") && n.classList.remove("on", "stay") }   // an earlier «not released» message does not stay over a good answer
   if (!BLK_MODE) setMode(true);
   if (typeof sel !== "undefined" && sel) deselect();
   try { const f = document.getElementById("fp"); if (f && !f.classList.contains("hide") && typeof fp === "function") fp(false) } catch (e) { }   /* filters and the block card never share the screen */

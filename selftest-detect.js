@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.2";
+  var VERSION = "1.2.3";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -14,7 +14,7 @@
   var POPS = '[role=menu],[role=listbox],.pop,.popover,.pk-drop,.menu,.dd,[data-popover]';
   var CHROME = 'button,label,th,h1,h2,h3,h4,legend,summary,[role=tab],nav a,.hint,.pill,.chip,.btn,dt';
   var DENY = /حذف|إلغاء الصفقة|اعتماد|رفض|إرسال|تأكيد|حفظ|سحب|تسجيل|إنشاء|delete|approve|reject|send|confirm|save|submit|withdraw|create|sign out|خروج/i;
-  var BRANDS = /^(claude|anthropic|resend|outlook|cloudflare|turnstile|neon|yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh|powered|by|english|studios|yovistudios|rega|fal|trx|rfd|cash|ref|whats|app|sheets|chrome|safari|iphone|android|ios)$/i;
+  var BRANDS = /^(linkedin|instagram|snapchat|tiktok|claude|anthropic|resend|outlook|cloudflare|turnstile|neon|yovi|durat|aljanadriyah|al|janadriyah|waheej|whatsapp|pdf|excel|csv|google|microsoft|clarity|analytics|sar|iban|sms|otp|rett|vat|crm|api|url|id|ok|ai|en|ar|gps|qr|raci|kpi|utm|ga4|hatif|malaz|capital|rega|fal|mb|kb|png|jpg|jpeg|webp|xlsx|docx|ics|totp|www|http|https|com|dev|sa|pages|km|min|am|pm|m2|n|s|e|w|ne|nw|se|sw|p1|p2|khurais|riyadh|powered|by|english|studios|yovistudios|rega|fal|trx|rfd|cash|ref|whats|app|sheets|chrome|safari|iphone|android|ios)$/i;
   var AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]{3,}/g;
   // canvases the person pans and zooms: what runs past their edge is there by design, and their tiles are not pictures to describe
   var PAN = '#map,#tiles,#ltiles,#lsvg,#lb0,#lmw,#lmap,#stage,.p3d svg,.p3d-stage,.p3d-tiles,.leaflet-container,[data-pan]';
@@ -363,7 +363,8 @@
     return (function next() {
       if (i >= list.length || out.length >= CAP) return Promise.resolve(out); var el = list[i++], before = snap(el);
       try { el.focus({ preventScroll: false, focusVisible: true }) } catch (e) { }
-      return wait(win, 30).then(function () {
+      // a page that scrolls smoothly needs a moment to bring the control into view
+      return wait(win, 30).then(function () { var q = R(el, o); if (q.bottom < 0 || q.top > o.vh) { try { el.scrollIntoView({ block: "center", behavior: "instant" }) } catch (e) { } return wait(win, 60) } }).then(function () {
         var r = R(el, o);
         if (o.doc.activeElement !== el && !(o.doc.activeElement && el.contains(o.doc.activeElement))) out.push(F("FOCUS", "medium", el, "cannot take keyboard focus", o));
         else if (r.bottom < 0 || r.top > o.vh || r.right < 0 || r.left > o.vw) out.push(F("FOCUS", "medium", el, "focused but off screen", o));
