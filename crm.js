@@ -112,11 +112,16 @@
       var x = d.plots[u.n]; if (!x) return;
       var st = x[0] === "s" ? "s" : x[0] === "a" ? (x[1] ? "r" : "a") : "r";      // frozen plots show as not available
       if (u.st !== st) { u.st = st; changed++ }
-      var pr = show && x[2] > 0 ? x[2] : 0;
-      /* price and rate are shown exactly as the CRM sends them (x[2] total, x[3] rate per m²); the site never works out a price of its own.
-         An older CRM that sends no rate: total ÷ area, the same sum the CRM uses. */
+      /* The price mechanism (23 Dec 2026). The CRM sends, per plot: [2] total, [3] price per m², [4] land price (rate × area),
+         [5] transaction tax 5%, [6] brokerage 2.5%, [7] VAT on the brokerage 15%, [8] guarantee (5% of the land price).
+         The site shows these figures exactly as sent and never works out a price of its own. u.price is the LAND price;
+         u.q holds the lines. An older CRM that sends only a total and a rate: that total is shown, with no breakdown. */
+      var v2 = typeof x[4] === "number" && x[4] > 0;
+      var pr = show && x[2] > 0 ? (v2 ? x[4] : x[2]) : 0;
       var rt = pr ? (typeof x[3] === "number" && x[3] > 0 ? x[3] : (u.area ? pr / u.area : 0)) : 0;
-      if ((u.price || 0) !== pr || (u.x && (u.x.rate || 0) !== rt)) { u.price = pr; if (u.x) { u.x.rate = rt; u.x.ppm = rt ? Math.round(rt) : 0 } changed++ }
+      var q = pr && v2 ? { land: x[4], rett: x[5], brk: x[6], vat: x[7], total: x[2], g: x[8] } : null;
+      if ((u.price || 0) !== pr || (u.x && (u.x.rate || 0) !== rt) || ((u.q && u.q.total) || 0) !== ((q && q.total) || 0)) { u.price = pr; u.q = q; if (u.x) { u.x.rate = rt; u.x.ppm = rt ? Math.round(rt * 100) / 100 : 0 } changed++ }
+      if (q && window.DUJ_PRICING && !u._pchk) { u._pchk = 1; try { var L = window.DUJ_PRICING.linesFor(q.land); if (L.total !== q.total || L.guarantee !== q.g) console.warn("price lines for plot " + u.n + " differ from the mechanism; shown as sent") } catch (e) { } }
       if (pr) priced++;
     });
     var on = show && priced > 0;
