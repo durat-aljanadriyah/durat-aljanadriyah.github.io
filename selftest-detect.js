@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.1";
+  var VERSION = "1.2.2";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -193,8 +193,9 @@
     }
     for (i = 0; i < list.length && out.length < CAP && list.length <= 300; i++) for (var j = i + 1; j < list.length; j++) {
       var a = list[i], b = list[j]; if (a.contains(b) || b.contains(a)) continue; var ra = R(a, o), rb = R(b, o);
-      ra = seen(a, ra, o); rb = seen(b, rb, o); if (!ra || !rb) continue;           // what a scrolling list has moved out of sight covers nothing
       var ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (!(ix > 2 && iy > 2)) continue;                                              // the cheap test first: there are tens of thousands of pairs
+      ra = seen(a, ra, o); rb = seen(b, rb, o); if (!ra || !rb) continue; ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left); iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);           // what a scrolling list has moved out of sight covers nothing
       // a fixed bar over scrolled content, or a panel over the page under it, is layering, not two controls fighting for one place (R-6)
       if (ix > 2 && iy > 2 && (stuck(a) !== stuck(b) || topLayer(a, o) !== topLayer(b, o))) continue;
       if (ix > 2 && iy > 2 && ix * iy > 0.25 * Math.min(ra.width * ra.height, rb.width * rb.height)) { out.push(F("HIT", "medium", a, "overlaps another control: " + path(b), o)); break }
