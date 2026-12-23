@@ -57,8 +57,9 @@ function go(to,ms,done){cancelAnimationFrame(anim);const sv={...v};Object.assign
 function zoomAt(f,x,y,ms){const s=Math.max(minS,Math.min(maxS,v.s*f)),wx=(x-v.x)/v.s,wy=(y-v.y)/v.s;go({s,x:x-wx*s,y:y-wy*s},ms||0)}
 const TL={};
 /* waveU W3: loc/tiles.json says which tile levels are on the server; a level that is not listed, or that fails three times, is not asked for again (the level below, or the base picture, shows instead) */
-let LV=null;const LBAD={},LERR={};const lvOk=l=>(!LV||LV[l])&&!LBAD[l];
-try{fetch("loc/tiles.json?v=1").then(r=>r.ok?r.json():null).then(j=>{LV=j&&j.levels||null}).catch(()=>{})}catch(e){}
+let LV=null;const LBAD={},LERR={};const lvOk=l=>!!(LV&&LV[l])&&!LBAD[l];
+/* no tile is asked for until the list of levels has arrived (asking first caused 404s for levels that are not uploaded); if the list cannot be read, level 2 is assumed */
+const lvSet=j=>{LV=j&&j.levels||{2:1};try{dirty=1;tiles()}catch(e){}};try{fetch("loc/tiles.json?v=2").then(r=>r.ok?r.json():null).then(lvSet).catch(()=>lvSet(null))}catch(e){lvSet(null)}
 function tiles(){const s=v.s*(Math.min(devicePixelRatio||1,2));let L=s>.55?3:s>.26?2:s>.16?1:0;while(L&&!lvOk(L))L--;if(!L)return;const f=L===3?1:L===2?2:4,T=512*f,vw=map.clientWidth,vh=map.clientHeight;
   const x0=Math.max(0,Math.floor(-v.x/v.s/T)),y0=Math.max(0,Math.floor(-v.y/v.s/T)),x1=Math.min(Math.ceil(W/T)-1,Math.floor((vw-v.x)/v.s/T)),y1=Math.min(Math.ceil(H/T)-1,Math.floor((vh-v.y)/v.s/T));
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=L+"_"+x+"_"+y;if(TL[id])continue;const el=new Image();el.decoding="async";el.style.cssText=`left:${x*T}px;top:${y*T}px;width:${Math.min(T,W-x*T)}px;height:${Math.min(T,H-y*T)}px;z-index:${L};visibility:hidden`;el.onload=()=>el.style.visibility="";el.onerror=()=>{el.remove();LERR[L]=(LERR[L]||0)+1;if(LERR[L]>=3)LBAD[L]=1};el.src=`loc/${L}/${x}_${y}.webp`;$("#ltiles").appendChild(el);TL[id]=el}lprune()}
