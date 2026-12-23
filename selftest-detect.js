@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.3";
+  var VERSION = "1.2.4";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -110,6 +110,16 @@
     if (stack.length && stack[stack.length - 1].a >= 0.999) base = stack.pop();
     while (stack.length) base = over(stack.pop(), base);
     return base;
+  }
+
+  /** Colour stops of a plain gradient right behind the text, when every stop is solid; null for pictures and see-through layers. */
+  function stopsOf(el) {
+    for (var c = el; c && c.nodeType === 1; c = c.parentElement) {
+      var s = cs(c), im = s.backgroundImage;
+      if (im && im !== "none") { if (/url\(/.test(im) || !/^(linear|radial)-gradient/.test(im)) return null; var m = im.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/g) || [], out = m.map(rgba); return out.length > 1 && out.every(function (x) { return x && x.a >= 0.95 }) ? out : null }
+      var col = rgba(s.backgroundColor); if (col && col.a > 0.5) return null;
+    }
+    return null;
   }
 
   /* ---------- rules that need layout ---------- */
@@ -236,7 +246,7 @@
     var out = [], seen = {};
     tx.forEach(function (el) {
       if (out.length >= CAP) return; var s = cs(el), fg = rgba(s.color); if (!fg || fg.a < 0.05) return;                     // text made invisible on purpose (a colour strip stands for it)
-      var bg = bgOf(el); if (!bg) { stats.unknown.CONTRAST = (stats.unknown.CONTRAST || 0) + 1; return }
+      var bg = bgOf(el), st = bg ? null : stopsOf(el); if (st) bg = st.reduce(function (w, x) { return !w || ratio(over(fg, x), x) < ratio(over(fg, w), w) ? x : w }, null); if (!bg) { stats.unknown.CONTRAST = (stats.unknown.CONTRAST || 0) + 1; return }
       var c = ratio(over(fg, bg), bg), size = num(s.fontSize), big = size >= 24 || (size >= 18.66 && num(s.fontWeight) >= 700), need = big ? 3 : 4.5;
       if (c < need - 0.05) { var k = s.color + "|" + bg.r + bg.g + bg.b; if (seen[k]) return; seen[k] = 1; out.push(F("CONTRAST", c < 3 ? "medium" : "polish", el, "contrast " + c.toFixed(2) + ":1, needs " + need + ":1 (" + s.color + ")", o)) }
     });

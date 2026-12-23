@@ -13,7 +13,7 @@
   var PAGES = ["/", "/location", "/masterplan", "/privacy", "/404"];
   var PLOTS = [773, 22, 28, 53, 623, 3, 1, 2071], BLOCKS = [5, 1, 45, 12, 30, 60, 84, 100, 120, 140];
   var ASK = { ar: ["كم سعر القطعة 773", "القطعة 144", "ما هو ضمان الحجز", "قطع تجارية على شارع خريص", "بلوك 5", "كيف أحجز", "وين الموقع"], en: ["price of plot 773", "plot 144", "what is the reservation guarantee", "commercial plots on Khurais Road", "block 5", "how do I reserve", "where is it"] };
-  var WANT = "1.2.3";                                  // the detector version this runner was written for
+  var WANT = "1.2.4";                                  // the detector version this runner was written for
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
   var D = function () { return W.DuratDetect }, DATA = function () { return W.__SELFTEST_DATA || { stack: {}, allow: [] } };
   function script(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = function () { rej(new Error("could not load " + src)) }; document.head.appendChild(s) }) }
