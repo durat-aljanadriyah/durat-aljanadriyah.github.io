@@ -68,7 +68,7 @@ body.sel #stBan{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76
 .grid2[style*="align-items:end"]{grid-template-columns:1fr!important;gap:14px!important;align-items:start!important}
 .grid2[style*="align-items:end"] .lede{max-width:70ch;font-size:16px;color:#d5dee6;margin:0}
 /* landing: less empty band between sections on wide screens */
-@media (min-width:901px){main section:not(.hero){padding-block:clamp(56px,6.5vw,96px)}}
+@media (min-width:901px){main section:not(.hero){padding-block:clamp(48px,4.8vw,72px)}}
 /* footer: readable small print */
 footer{font-size:14px}
 footer .legal,footer .reg dt,footer .reg p,footer h5,footer .fh{font-size:13px!important;color:#b7c6d2!important}

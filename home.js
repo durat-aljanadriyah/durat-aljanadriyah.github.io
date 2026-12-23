@@ -31,12 +31,12 @@ const t0=performance.now();const bi=$("#boot .bar i");bi.style.width="60%";
 let rd=0;const ready=()=>{if(rd++)return;bi.style.width="100%";setTimeout(()=>{$("#boot").classList.add("out");document.body.classList.add("ready");$$(".hero .rv").forEach(e=>e.classList.add("on"));$$(".hero [data-count]").forEach(countUp)},Math.max(250,1400-(performance.now()-t0)))};
 const hi=new Image();hi.onload=hi.onerror=ready;hi.src=innerWidth>900?"img/og_brand.jpg":"img/og_brand.jpg";setTimeout(ready,3500);
 
-/* location teaser: keep the 16:9 map covering the section so the Anara pin stays on the site */
+/* location teaser: keep the 16:9 map covering the section so the the project pin stays on the site */
 (function(){const w=document.getElementById("lmw"),sec=document.getElementById("location");if(!w)return;const f=()=>{const W=sec.clientWidth,H=sec.clientHeight;const k=Math.max(W/16,H/9)*(innerWidth<=900?1.5:1);w.style.width=k*16+"px";w.style.height=k*9+"px"};f();addEventListener("resize",f)})();
 
 /* hide the corner badge once the footer (which carries its own) is on screen */
 (function(){const f=document.querySelector("footer");if(!f)return;new IntersectionObserver(e=>document.body.classList.toggle("atfoot",e[0].isIntersecting)).observe(f)})();
-/* phones: centre the map teaser on Anara */
+/* phones: centre the map teaser on the project */
 (function(){const w=document.getElementById("lmw"),sec=document.getElementById("location");if(!w)return;const f=()=>{w.style.left=""};f();addEventListener("resize",f)})();
 
 (function(){const b=document.getElementById("fsH"),F=window.DUJ_FS;if(!b)return;if(!F||!F.can){b.hidden=true;return}
@@ -57,4 +57,4 @@ function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getE
 /* moving between pages in full screen: see fs.js (one version for every page) */
 
 (function(){const b=document.getElementById("shH");if(!b)return;b.onclick=()=>{const ar=document.documentElement.lang==="ar";const u=location.origin+location.pathname.replace(/index\.html$/,"")+"?lang="+(ar?"ar":"en");
-  AnaraShare({url:u,title:ar?"درة الجنادرية من وهيج العقارية · أراض في شرق الرياض":"Durat Al Janadriyah by Waheej · Land in east Riyadh",text:ar?"درة الجنادرية: مخطط متكامل بمساحة 1.5 مليون م² على طريق خريص شرق الرياض، بإدارة صندوق الملز كابيتال. استكشف المخطط التفاعلي واختر قطعتك:":"Durat Al Janadriyah: a 1.5 million m² master-planned community on Khurais Road, east Riyadh, fund managed by Malaz Capital. Explore the interactive masterplan and pick your plot:",img:"img/hero.webp"})}})();
+  DujShare({url:u,title:ar?"درة الجنادرية من وهيج العقارية · أراض في شرق الرياض":"Durat Al Janadriyah by Waheej · Land in east Riyadh",text:ar?"درة الجنادرية: مخطط متكامل بمساحة 1.5 مليون م² على طريق خريص شرق الرياض، بإدارة صندوق الملز كابيتال. استكشف المخطط التفاعلي واختر قطعتك:":"Durat Al Janadriyah: a 1.5 million m² master-planned community on Khurais Road, east Riyadh, fund managed by Malaz Capital. Explore the interactive masterplan and pick your plot:",img:"img/hero.webp"})}})();

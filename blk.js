@@ -106,7 +106,7 @@ window.blkDraw = function (ctx, dpr, W, H, k, px) {
     const fs = 13; ctx.font = `700 ${fs}px ${ff}`;   /* one size for every block, on every device */
     const lab = on || hot ? tx(`بلوك ${b}`, `Block ${b}`) : String(b), w = on || hot ? ctx.measureText(lab).width + 22 : 34, h = 24, KB = BO[2] || BO[3], a = (KB ? KB.a : o.a) * Math.PI / 180; /* every number reads the same way: along Khurais Road */
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    /* Anara glass capsule: translucent navy body, light rim and top sheen; hover / selection turns to frosted light glass */
+    /* the project glass capsule: translucent navy body, light rim and top sheen; hover / selection turns to frosted light glass */
     const rr = h / 2, lit = on || hot;
     ctx.shadowColor = "rgba(3,12,20,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, rr);
     const gb = ctx.createLinearGradient(0, -h / 2, 0, h / 2); if (lit) { gb.addColorStop(0, "rgba(246,249,252,.96)"); gb.addColorStop(1, "rgba(214,224,232,.92)") } else { gb.addColorStop(0, "rgba(28,56,80,.72)"); gb.addColorStop(1, "rgba(11,31,47,.78)") }
@@ -123,7 +123,7 @@ function closeCard() { card.classList.remove("on"); document.body.classList.remo
 window.blkClose = closeCard;
 async function fillCard(b) {
   const L = blocks()[b] || [], ar = AR(); if (!L.length) return;
-  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, pp = (window.ANARA_PRICES === false ? [] : L.filter(u => u.price > 0 && u.st !== "s").map(u => u.price)), pmn = pp.length ? Math.min(...pp) : 0, pmx = pp.length ? Math.max(...pp) : 0, f0p = v => Math.round(v).toLocaleString("en-US"), hd = L.filter(u => u.head).length, isl = L.filter(u => u.isl).length, cr = L.filter(u => u.corner && !u.head).length, th = L.filter(u => u.land && !u.head && !u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
+  const uses = [...new Set(L.map(u => u.ty))], aa = L.map(u => u.area), av = L.filter(u => u.st === "a").length, pp = (window.DUJ_PRICES === false ? [] : L.filter(u => u.price > 0 && u.st !== "s").map(u => u.price)), pmn = pp.length ? Math.min(...pp) : 0, pmx = pp.length ? Math.max(...pp) : 0, f0p = v => Math.round(v).toLocaleString("en-US"), hd = L.filter(u => u.head).length, isl = L.filter(u => u.isl).length, cr = L.filter(u => u.corner && !u.head).length, th = L.filter(u => u.land && !u.head && !u.corner).length, el = L.filter(u => u.x && u.x.el && u.x.el.length).length;
   card.dir = ar ? "rtl" : "ltr"; card.setAttribute("aria-label", tx("بلوك", "Block") + " " + b);
   /* the block's figures. The price is per plot, from the cheapest to the dearest, and says so (owner, 23 Dec 2026: «what is this price?») */
   const kf = (v, l, w) => `<div${w ? ` class="${w}"` : ""}><b class="num">${v}</b><span>${l}</span></div>`, n1 = f0(Math.round(aa.reduce((x, y) => x + y, 0) * 100) / 100);

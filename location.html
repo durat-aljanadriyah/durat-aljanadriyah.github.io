@@ -20,7 +20,7 @@
 <meta property="og:site_name" content="DURAT AL JANADRIYAH by WAHEEJ | درة الجنادرية من وهيج العقارية"><meta property="og:title" content="Location · DURAT AL JANADRIYAH by WAHEEJ | درة الجنادرية من وهيج العقارية"><meta property="og:description" content="Minutes from the airport, universities and Riyadh’s major destinations. على بعد دقائق من أهم وجهات الرياض."><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0a1c2a">
 <link rel="stylesheet" href="fonts.css?v=2">
 <link rel="preload" href="loc/loc.json?v=d18" as="fetch" crossorigin>
-<link rel="stylesheet" href="a.css?v=e3">
+<link rel="stylesheet" href="a.css?v=e4">
 <style>
 html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
 body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -61,7 +61,7 @@ body.cmpon .ahome .hc,body.cmpon .ahome .beam{opacity:0;pointer-events:none}.aho
 .poi .hv .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f}
 .poi .hv b{display:block;font-size:13px;font-weight:500}
 .poi .hv small{font-size:12px;color:var(--ink-2)}
-/* Anara on the map */
+/* the project on the map */
 .ahome{position:absolute;left:0;top:0;pointer-events:auto;z-index:3}
 .ahome .hc{position:absolute;left:0;bottom:22px;transform:translateX(calc(-50% + var(--sh,0px)));display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 18px 10px;transition:transform .4s var(--swell)}
 .ahome .hc:hover{transform:translateX(calc(-50% + var(--sh,0px))) scale(1.04)}
@@ -96,7 +96,7 @@ body.cmpon .ahome .hc,body.cmpon .ahome .beam{opacity:0;pointer-events:none}.aho
 #pcard .x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px}
 #pcard .btn{height:38px;font-size:12px;width:100%}
 /* list */
-#lpanel{position:fixed;z-index:30;top:var(--pt,84px);right:var(--g);/* always on the east side: every nearby place lies west or south of Anara, so the list never hides one (Arabic too) */width:300px;max-height:calc(100% - var(--pt,84px) - 56px);display:flex;flex-direction:column;transition:max-height .5s var(--ease),top .5s var(--ease)}
+#lpanel{position:fixed;z-index:30;top:var(--pt,84px);right:var(--g);/* always on the east side: every nearby place lies west or south of the project, so the list never hides one (Arabic too) */width:300px;max-height:calc(100% - var(--pt,84px) - 56px);display:flex;flex-direction:column;transition:max-height .5s var(--ease),top .5s var(--ease)}
 #lpanel .hd{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 16px;cursor:pointer}
 [dir=rtl] #lpanel .hd{padding:10px 16px 6px 10px}
 #lpanel .hd b{flex:1;font-weight:500;font-size:14px}#lpanel .hd .hcnt{color:var(--ink-3);font-weight:400}
@@ -169,7 +169,7 @@ body.cmpon .ahome .hc,body.cmpon .ahome .beam{opacity:0;pointer-events:none}.aho
   body.pcon .lctrl{opacity:0;pointer-events:none}.lctrl{transition:opacity .3s,bottom .5s var(--ease)}
   .hdr .pw{display:none}
 }
-/* place card in the Anara identity */
+/* place card in the the project identity */
 #pcard .w{background:none}
 #pcard .w::after{background:linear-gradient(160deg,#133853f2,#0e283bf5 60%)!important;box-shadow:inset 0 0 0 1px #bcc4ca40,inset 0 1px 0 #d6dbde55!important}
 #pcard .w>.star{position:absolute;inset-inline-end:-18px;bottom:-22px;width:120px;height:120px;color:#bcc4ca;opacity:.07;pointer-events:none}
@@ -231,7 +231,7 @@ button,a,.chip,[role=button]{touch-action:manipulation}
 /* sideways phones: map controls step aside while the places list is open */
 @media (max-height:500px) and (orientation:landscape){body:not(.pmin) .lctrl{opacity:0!important;pointer-events:none!important}}
 
-/* Anara card flips below its pin when the pin is near the top of the screen */
+/* the project card flips below its pin when the pin is near the top of the screen */
 .ahome.flip .hc{bottom:auto!important;top:18px}
 .ahome.flip .beam{bottom:auto;top:0;background:linear-gradient(#d6dbde00,#d6dbde)}
 .ahome.flip .tl{bottom:auto!important;top:-6px;transform:translateX(-50%) rotate(225deg)!important}
@@ -330,7 +330,7 @@ html #pcard.side-r.on .w{transform:translate(40px,-50%)!important}
 #places li.grp.inproj{pointer-events:auto;margin:4px 0 6px;padding:12px 14px!important;border-radius:12px;background:#ffffff0d!important;display:flex!important;flex-direction:column;gap:6px;color:#d3dbe2}
 #places li.grp.inproj b{font-size:14px;color:#fff;font-weight:600}#places li.grp.inproj span{font-size:13px;line-height:1.6}
 #places li.grp.inproj a{align-self:flex-start;font-size:13px;color:#FEA470;text-decoration:none;font-weight:600}</style>
-<link rel="stylesheet" href="polish.css?v=8">
+<link rel="stylesheet" href="polish.css?v=9">
 </head>
 <body class="pmin">
 <h1 class="vh"><span lang="ar">موقع درة الجنادرية</span> <span lang="en">Durat Al Janadriyah location</span></h1>
@@ -355,13 +355,13 @@ html #pcard.side-r.on .w{transform:translate(40px,-50%)!important}
 <div class="lnote" data-t="mapNote"></div>
 <a class="pwc glass dark powered" href="https://yovistudios.com" target="_blank" rel="noopener">POWERED BY <img src="img/yovilogo.png" alt="YOVI" width="341" height="110"></a>
 <script src="fs.js?v=1"></script>
-<script src="c.js?v=e12"></script>
+<script src="c.js?v=e13"></script>
 <script src="a11y.js?v=3" defer></script>
-<script src="strings.js?v=e7"></script>
-<script src="share.js?v=d18n"></script>
-<script src="loc.js?v=e13"></script>
+<script src="strings.js?v=e8"></script>
+<script src="share.js?v=e1"></script>
+<script src="loc.js?v=e14"></script>
 <script src="pricing.js?v=1"></script>
-<script src="crm.js?v=15"></script>
+<script src="crm.js?v=16"></script>
 <style>/* place card: same family as the plot card on the masterplan — eyebrow, light title, a divided stat row (no boxes), one gold action */
 #pcard{width:312px}
 #pcard .w{padding:18px 18px 16px!important;border-radius:24px}

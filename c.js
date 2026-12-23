@@ -1,6 +1,6 @@
 window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
-/* Prices: the CRM decides (crm.js sets window.ANARA_PRICES from the phase's "show prices" switch). Until it answers, prices stay hidden. */
-window.ANARA_PRICES=false;
+/* Prices: the CRM decides (crm.js sets window.DUJ_PRICES from the phase's "show prices" switch). Until it answers, prices stay hidden. */
+window.DUJ_PRICES=false;
 /* Sales WhatsApp: the 920 line has WhatsApp. Every wa.me link on the site uses this number. */
 window.SALES_WA="966920066268";window.SALES_TEL="920066268";
 /* ANALYTICS — GA4 measurement ID and Microsoft Clarity project ID.
