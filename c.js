@@ -86,8 +86,8 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
  addEventListener("message",e=>{if(OK.includes(e.origin)&&e.data&&e.data.type==="duj-embed"){window.DUJ_EMBED=true;window.DUJ_EMBED_ORIGIN=e.origin;try{document.dispatchEvent(new Event("duj-embed"))}catch(_){}}});
  try{parent.postMessage({type:"duj-hello"},"*")}catch(e){}})();
 /* kiosk: big touch screens (or ?kiosk=1) get larger controls */
-(function(){try{const q=new URLSearchParams(location.search).get("kiosk");if(q==="1")sessionStorage.setItem("anaraKiosk","1");if(q==="0")sessionStorage.removeItem("anaraKiosk")}catch(e){}
- function k(){let on=false;try{on=sessionStorage.getItem("anaraKiosk")==="1"}catch(e){}on=on||(innerWidth>=1700&&matchMedia("(pointer:coarse)").matches);
+(function(){try{const q=new URLSearchParams(location.search).get("kiosk");if(q==="1")sessionStorage.setItem("dujKiosk","1");if(q==="0")sessionStorage.removeItem("dujKiosk")}catch(e){}
+ function k(){let on=false;try{on=sessionStorage.getItem("dujKiosk")==="1"}catch(e){}on=on||(innerWidth>=1700&&matchMedia("(pointer:coarse)").matches);
   const r=document.documentElement;r.classList.toggle("kiosk",on);if(on)r.style.setProperty("--kz",Math.max(1.15,Math.min(2.2,Math.min(innerWidth/1420,innerHeight/800))).toFixed(3))}
  k();addEventListener("resize",k)})();
 /* Compass: off → directions → qibla → sun. Shared by the location map and the masterplan.

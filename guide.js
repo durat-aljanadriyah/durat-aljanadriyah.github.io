@@ -148,7 +148,7 @@ function go(n){if(n>=steps.length)return end("done");if(n<0)return;demoOff();i=n
 function end(how){if(!open)return;open=false;window.__guideOn=0;demoOff();try{localStorage.setItem(KEY,"1")}catch(e){}el.classList.remove("on");el.classList.add("out");const x=el;setTimeout(()=>x.remove(),480);removeEventListener("resize",rs);removeEventListener("orientationchange",rs);removeEventListener("keydown",key,true);mo&&mo.disconnect();try{window.track&&track("guide_"+how,{page_name:PAGE,point:String(i+1),preference:DEV})}catch(e){}}
 function key(e){const rtl=lang()==="ar";if(e.key==="Escape"){e.stopPropagation();end("skip")}else if(e.key==="Enter"||e.key===" "||e.key===(rtl?"ArrowLeft":"ArrowRight")){e.preventDefault();e.stopPropagation();go(i+1)}else if(e.key===(rtl?"ArrowRight":"ArrowLeft")){e.preventDefault();e.stopPropagation();go(i-1)}}
 function rs(){if(!open)return;const d=device();if(d!==DEV){DEV=d;el.className="on "+DEV;fill()}else place()}
-function start(){if(open)return;window.__guideOn=1;try{localStorage.setItem("anara-tip1","1");const tp=document.getElementById("tip");tp&&tp.remove()}catch(e){}const old=document.getElementById("gd");old&&old.remove();DEV=device();
+function start(){if(open)return;window.__guideOn=1;try{localStorage.setItem("duj-tip1","1");const tp=document.getElementById("tip");tp&&tp.remove()}catch(e){}const old=document.getElementById("gd");old&&old.remove();DEV=device();
  steps=T[PAGE].filter(s=>{s._am=null;s._pl=null;return true}).filter(s=>s.am?amPick():s.qa?s.qa.some(vis):!s.q||vis(s.q)||s.q==="#flyB"&&document.querySelector(s.q)&&getComputedStyle(document.querySelector(s.q)).display!=="none");if(!steps.length)return;open=true;i=0;
  el=document.createElement("div");el.id="gd";el.className=DEV;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
  el.innerHTML=`<div id="gdH" class="none"></div><div id="gdC"><span id="gdK" class="no"></span><div class="in"></div><div class="bt"><span class="ds"></span><button id="gdS" type="button"></button><button id="gdN" type="button"></button></div></div>`;
@@ -170,13 +170,19 @@ function ready(){const b=document.getElementById("boot");if(!b)return true;const
 /* ---------- welcome back: pick up where the visitor left off ---------- */
 const WB={en:{t:"Welcome back",plot:(n,ty,st)=>`Continue with plot ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`Back to the ${ty} 360° tour`,saved:n=>`Your saved plots (${n})`,st:{a:"Available",r:"Reserved",s:"Sold"},ty:{A:"Shurooq",D:"Dhai",F:"Fajr"}},
  ar:{t:"أهلا بعودتك",plot:n=>`أكمل مع القطعة ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`ارجع لجولة ${ty} 360°`,saved:n=>`قطعك المحفوظة (${n})`,st:{a:"متاحة",r:"محجوزة",s:"مباعة"},ty:{A:"شروق",D:"ضي",F:"فجر"}}};
-const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
-const wr=(k,v)=>{try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}};
-const AT0=+(rd("anara-at")||0);
-const stamp=()=>wr("anara-at",String(Date.now()));addEventListener("pagehide",stamp);document.addEventListener("visibilitychange",()=>{if(document.hidden)stamp()});
-function wbHook(){if(PAGE!=="mp"||typeof window.select!=="function"||window.select.__wb)return;const o=window.select;window.select=function(n,x){const r=o.apply(this,arguments);if(!(x&&x.from==="guide"))wr("anara-last",{n,t:Date.now()});return r};window.select.__wb=1}
+/* "Welcome back" remembers the last plot on this device, so it is kept only after the visitor agrees (same consent as the visit
+   measurement). Keys left by the engine this site was built from (anara-*) are never written and are removed on load (QA 23 Dec 2026). */
+const WBOK=()=>{try{const c=window.dujConsent&&window.dujConsent();return !!(c&&c.a)}catch(e){return false}};
+const WBK=["duj-wb-at","duj-wb-last","duj-wb-tour"];
+try{[localStorage,sessionStorage].forEach(st=>{for(let i=st.length-1;i>=0;i--){const k=st.key(i);if(k&&k.indexOf("anara-")===0)st.removeItem(k)}})}catch(e){}
+const wbClear=()=>{try{WBK.forEach(k=>localStorage.removeItem(k))}catch(e){}};if(!WBOK())wbClear();document.addEventListener("duj-consent",()=>{if(!WBOK())wbClear()});
+const rd=k=>{if(WBK.indexOf(k)>=0&&!WBOK())return null;try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const wr=(k,v)=>{if(WBK.indexOf(k)>=0&&!WBOK())return;try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}};
+const AT0=+(rd("duj-wb-at")||0);
+const stamp=()=>wr("duj-wb-at",String(Date.now()));addEventListener("pagehide",stamp);document.addEventListener("visibilitychange",()=>{if(document.hidden)stamp()});
+function wbHook(){if(PAGE!=="mp"||typeof window.select!=="function"||window.select.__wb)return;const o=window.select;window.select=function(n,x){const r=o.apply(this,arguments);if(!(x&&x.from==="guide"))wr("duj-wb-last",{n,t:Date.now()});return r};window.select.__wb=1}
 function welcome(){if(PAGE!=="mp")return;const now=Date.now(),gap=now-AT0;if(!AT0||gap<20*60e3||gap>30*864e5)return;
- let lp=rd("anara-last"),lt=rd("anara-last-tour"),sv=[];try{sv=(typeof saved!=="undefined"?saved:rd("anara-saved")||[]).filter(n=>typeof byN==="undefined"||byN[n])}catch(e){}
+ let lp=rd("duj-wb-last"),lt=rd("duj-wb-tour"),sv=[];try{sv=(typeof saved!=="undefined"?saved:rd("duj-saved")||[]).filter(n=>typeof byN==="undefined"||byN[n])}catch(e){}
  let u=null;try{u=lp&&byN[lp.n]}catch(e){}if(lp&&now-lp.t>30*864e5)u=null;if(lt&&(now-lt.t>30*864e5||!WB.en.ty[lt.k]))lt=null;
  if(!u&&!lt&&!sv.length)return;const L=lang(),W=WB[L],rows=[];
  if(u)rows.push(`<button type="button" data-w="p"><span class="wi">${G.home}</span><span class="wt"><b>${W.plot(u.n)}</b><small>${W.plotS(W.ty[u.ty]||"",W.st[u.st]||"")}</small></span><span class="wa">›</span></button>`);
