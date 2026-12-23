@@ -13,7 +13,7 @@
   var PAGES = ["/", "/location", "/masterplan", "/privacy", "/404"];
   var PLOTS = [773, 22, 28, 53, 623, 3, 1, 2071], BLOCKS = [5, 1, 45, 12, 30, 60, 84, 100, 120, 140];
   var ASK = { ar: ["كم سعر القطعة 773", "القطعة 144", "ما هو ضمان الحجز", "قطع تجارية على شارع خريص", "بلوك 5", "كيف أحجز", "وين الموقع"], en: ["price of plot 773", "plot 144", "what is the reservation guarantee", "commercial plots on Khurais Road", "block 5", "how do I reserve", "where is it"] };
-  var WANT = "1.2.4";                                  // the detector version this runner was written for
+  var WANT = "1.3.0";                                  // the detector version this runner was written for
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
   var D = function () { return W.DuratDetect }, DATA = function () { return W.__SELFTEST_DATA || { stack: {}, allow: [] } };
   function script(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = function () { rej(new Error("could not load " + src)) }; document.head.appendChild(s) }) }
@@ -77,7 +77,7 @@
   /** Wait until no new file has been asked for during 600 ms (at most 6 s): pictures and data are in. */
   function quiet(w, max) { var t0 = Date.now(), last = -1, since = Date.now(); return (function loop() { var n = 0; try { n = w.performance.getEntriesByType("resource").length } catch (e) { } if (n !== last) { last = n; since = Date.now() } if (Date.now() - since >= 600 || Date.now() - t0 > (max || 6000)) return Promise.resolve(); return sleep(150).then(loop) })() }
   /** "High" only for what blocks or misleads. */
-  var HIGH_OK = /^(HIT|OUTSIDE|CONSOLE|NET|RAW|MONEY|DEAD|RUNNER|IMG|PRICE|CARD|FORM|ASSISTANT)$/;
+  var HIGH_OK = /^(SQUEEZED|HIT|OUTSIDE|CONSOLE|NET|RAW|MONEY|DEAD|RUNNER|IMG|PRICE|CARD|FORM|ASSISTANT)$/;
   function calm(fs) { return fs.map(function (f) { if (f.severity === "high" && !HIGH_OK.test(f.rule)) { var g = {}; for (var k in f) g[k] = f[k]; g.severity = "medium"; return g } return f }) }
   /** Is a card expected for this plot? Not when its phase is closed or it is frozen: the site says so instead. */
   /** The layout table of the page under test (a class can be laid out differently on another page). */

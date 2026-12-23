@@ -332,6 +332,8 @@ function shClose() { const d = document.getElementById("dsh"); if (d) d.classLis
 /* ---------- block level: plan renderer + one-page block brochure ---------- */
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` };
 function blockPlots(b) { return (typeof U !== "undefined" ? U : []).filter(u => u.x && u.x.b == b && G.plots[String(u.n)]).sort((a, c) => a.n - c.n) }
+/** Total area of a block: the sum of its plots, from plan 4068. */
+const blockArea = pl => Math.round(pl.reduce((t, u) => t + (+u.area || 0), 0) * 100) / 100;
 function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const pl = blockPlots(b); if (!pl.length) return null;
   const pts = []; pl.forEach(u => G.plots[String(u.n)].p.forEach(p => pts.push(p)));
@@ -397,7 +399,7 @@ async function blockSheet(b, link) {
     RR(X0, 212, w, 40, 20, "rgba(255,255,255,.07)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 20 : X0 + 20, 232, 7, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 36 : X0 + 36, 240, 22, 600, "#EBEFF6"); xx = ar ? xx - w - 10 : xx + w + 10 }) }
   /* key figures */
   const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), hd = pl.filter(u => u.head || (u.x && u.x.head)).length, cr = pl.filter(u => u.corner && !(u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
-  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
+  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [f0(blockArea(pl)), tx("إجمالي المساحة م²", "Total area m²")], ...(pl.length > 1 ? [[`${f0(Math.min(...aa))}–${f0(Math.max(...aa))}`, tx("مساحة القطعة م²", "Plot area m²")]] : []), ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
   const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
     KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w : M + i * w; if (i) { c.fillStyle = "rgba(14,31,47,.09)"; c.fillRect(ar ? X0 + w : X0, ky + 22, 1.5, 56) }
@@ -437,9 +439,9 @@ async function blockSheet(b, link) {
 }
 function shareBlock(b) {
   const ar = AR(), url = `${location.origin}${location.pathname}?block=${b}&lang=${ar ? "ar" : "en"}`, pl = blockPlots(b);
-  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), sub = tx(`${pl.length} قطعة · المرحلة الأولى`, `${pl.length} plots · Phase 1`);
+  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), A = fmt(blockArea(pl), 0), sub = tx(`${pl.length} قطعة · إجمالي المساحة ${A} م² · المرحلة الأولى`, `${pl.length} plots · total area ${A} m² · Phase 1`);
   return shareAny({ url, t, sub, name: `DUJ-block-${b}`, track: { block: b }, make: () => blockSheet(b, url), imgLabel: tx("صورة البلوك", "Block image") });
 }
 
-window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots };
+window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots, blockArea };
 })();

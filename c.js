@@ -13,7 +13,8 @@ const ANALYTICS={ga4:"G-CVTVVVGVFT",clarity:"zwwx2n21tv"};
  /* inside the CRM (staff) or any other frame: never measure */
  /* release checks (selftest.js): a same-origin test frame with ?selftest=1 behaves like a top-level page (consent UI shows), but never loads an analytics tag */
  const SELFTEST=(function(){try{return /[?&]selftest=1(&|$)/.test(location.search)&&window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();window.DUJ_SELFTEST=SELFTEST;
- const FRAMED=window.parent!==window&&!SELFTEST;
+ /* our own full-screen layer (fs.js) is the visitor's page, not a frame on someone else's site */
+ const FRAMED=window.parent!==window&&!SELFTEST&&!(window.DUJ_FS&&DUJ_FS.shell);
  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
  const page=((location.pathname.split("/").pop()||"index.html").replace(".html","")||"index");
  const CK="duj-consent",CV="2026-12-22";

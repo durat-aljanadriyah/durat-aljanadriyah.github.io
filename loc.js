@@ -182,7 +182,7 @@ map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e
 const up=e=>{if(e.type==="pointerup"&&dg&&!mv&&!pn&&pts.size===1&&sel>=0&&!dujEl(e).closest("#pcard,#lpanel,.lctrl,.hdr"))unpick();pts.delete(e.pointerId);map.classList.remove("drag");if(pts.size<2)pn=null;dg=null};map.addEventListener("pointerup",up);map.addEventListener("pointercancel",up);
 map.addEventListener("wheel",e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(-(e.ctrlKey?e.deltaY*3:e.deltaY)*.0018),e.clientX,e.clientY)},{passive:false});
 addEventListener("resize",()=>dirty=1);
-const fsT=()=>{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||(()=>{})).call(document.documentElement)};$("#fsB").onclick=fsT;document.addEventListener("fullscreenchange",()=>{$("#fsB").setAttribute("aria-pressed",!!document.fullscreenElement);setTimeout(()=>dirty=1,100)});
+const fsT=()=>window.DUJ_FS&&DUJ_FS.toggle();$("#fsB").onclick=fsT;{const u=()=>{$("#fsB").setAttribute("aria-pressed",!!(window.DUJ_FS&&DUJ_FS.on()));setTimeout(()=>dirty=1,100)};u();window.DUJ_FS&&DUJ_FS.onchange(u)}
 $$(".lang .chip").forEach(b=>b.onclick=()=>{if(lang===b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem("duj-lang",lang)}catch(e){}render();setTimeout(()=>dirty=1,50)});
 addEventListener("keydown",e=>{if(e.key==="Escape")unpick()});
 (async()=>{render();const bi=$("#boot .bar i");bi.style.width="40%";D=await (await fetch("loc/loc.json?v=d18")).json();W=D.w;H=D.h;w.style.width=W+"px";w.style.height=H+"px";

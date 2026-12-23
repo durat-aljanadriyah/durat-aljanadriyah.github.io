@@ -461,7 +461,7 @@ sIn.addEventListener("input",sugDraw);sIn.addEventListener("focus",sugDraw);sIn.
 sug.addEventListener("pointerdown",e=>{const b=dujEl(e).closest("[data-go]");if(b){e.preventDefault();sIn.value="";sug.classList.remove("on");sIn.blur();select(+b.dataset.go,{from:"search"})}});
 $("#sForm").onsubmit=e=>{e.preventDefault();const n=parseInt($("#sIn").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),10);if(!n)return;$("#sIn").blur();window.track&&track("search",{search_term:String(n),found:!!byN[n]});if(byN[n]){select(n,{from:"search"});$("#sIn").value=""}else toast(t("notFound")(n))};
 const ctr=()=>{const {w,h}=vp();return[w/2,h/2]};
-$("#fsB").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||(()=>{})).call(document.documentElement)};document.addEventListener("fullscreenchange",()=>{setTimeout(()=>{setMin();frame()},120)});
+$("#fsB").onclick=()=>window.DUJ_FS&&DUJ_FS.toggle();window.DUJ_FS&&DUJ_FS.onchange(()=>{setTimeout(()=>{setMin();frame()},120)});
 $("#zIn").onclick=()=>zoomAt(1.6,...ctr(),350);$("#zOut").onclick=()=>zoomAt(1/1.6,...ctr(),350);$("#zFit").onclick=()=>{deselect();fitSite(900)};
 addEventListener("keydown",e=>{if(dujEl(e).matches("input"))return;if(e.key==="Escape"){if($("#modal").classList.contains("on"))modalOff();else if(sel)deselect();else fp(false)}
   if(e.key==="+"||e.key==="=")zoomAt(1.4,...ctr(),250);if(e.key==="-")zoomAt(1/1.4,...ctr(),250);if(e.key==="0")fitSite(700)});
