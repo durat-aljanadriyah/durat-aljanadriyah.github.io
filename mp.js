@@ -234,8 +234,11 @@ map.addEventListener("wheel",e=>{e.preventDefault();cancelAnimationFrame(anim);c
 map.addEventListener("dblclick",e=>{const r=map.getBoundingClientRect();zoomAt(1.8,e.clientX-r.left,e.clientY-r.top,450)});
 
 /* filters */
+let FK="p";/* the view the filters work in: p plots, b blocks */
 const swK=w=>!w?"":w<=15?"15":w<=18?"18":w<=20?"20":"30";
-function match(u){return F.st.has(u.st)&&F.ty.has(u.ty)&&(!F.zn||u.z===F.zn)&&(!u.price||(u.price>=F.pr[0]&&u.price<=F.pr[1]))&&u.area>=F.ar[0]-.01&&u.area<=F.ar[1]+.01&&(!F.fc.size||F.fc.has(u.face))&&(!F.sw.size||F.sw.has(swK(u.front)))&&(!F.nr.size||[...F.nr].every(k=>u.nr&&u.nr[k]<=NEAR_M))&&(!F.corner||u.corner||u.cr)&&(!F.land||u.land)&&(!F.park||u.park>=2)&&(!F.head||u.head>=2)}
+/* whoever asks if a plot is in the filter gets the answer of the open view: in block view a plot is in when its block is (never judged against a block's price range) */
+let BKC=null;const blkHas=u=>{if(!BKC){BKC=new Set();blkModel().forEach(o=>{if(blkMatch(o))BKC.add(o.b)});Promise.resolve().then(()=>{BKC=null})}return !!u.x&&BKC.has(u.x.b)};
+function match(u){if(FK==="b")return blkHas(u);return F.st.has(u.st)&&F.ty.has(u.ty)&&(!F.zn||u.z===F.zn)&&(!u.price||(u.price>=F.pr[0]&&u.price<=F.pr[1]))&&u.area>=F.ar[0]-.01&&u.area<=F.ar[1]+.01&&(!F.fc.size||F.fc.has(u.face))&&(!F.sw.size||F.sw.has(swK(u.front)))&&(!F.nr.size||[...F.nr].every(k=>u.nr&&u.nr[k]<=NEAR_M))&&(!F.corner||u.corner||u.cr)&&(!F.land||u.land)&&(!F.park||u.park>=2)&&(!F.head||u.head>=2)}
 /* ---------- block view: the same filter panel, working on whole blocks (owner, 24 Dec 2026) ----------
    area = the block's total area; price = the block's total price; use and status = the block's; street, facing, corner, services = the block has a plot
    like that. Each view keeps its own price and area range. */
@@ -244,7 +247,7 @@ function blkModel(){const M=new Map();U.forEach(u=>{const b=u.x&&u.x.b;if(b==nul
   M.forEach(o=>{o.area=Math.round(o.area*100)/100;o.st=o.us.some(u=>u.st==="a")?"a":o.us.some(u=>u.st==="r")?"r":"s";o.val=window.DujPlot&&DujPlot.blockValue?DujPlot.blockValue(o.us):null;o.price=o.val?o.val.land:0});return M}
 const blkMatch=o=>F.st.has(o.st)&&[...o.ty].some(k=>F.ty.has(k))&&(!F.zn||o.us[0].z===F.zn)&&(!o.price||(o.price>=F.pr[0]&&o.price<=F.pr[1]))&&o.area>=F.ar[0]-.01&&o.area<=F.ar[1]+.01&&o.us.some(blkOnly);
 function limOf(k){const L=k==="b"?[...blkModel().values()]:U,p0=L.map(o=>o.price||0).filter(Boolean),p=p0.length?p0:[0],a=L.map(o=>o.area),s=k==="b"?1e5:1e4;return{pr:[Math.floor(Math.min(...p)/s)*s,Math.ceil(Math.max(...p)/s)*s],ar:[Math.floor(Math.min(...a)),Math.ceil(Math.max(...a))]}}
-let FK="p";const FS={};
+const FS={};
 const full=(v,l)=>!l||(v[0]<=l[0]&&v[1]>=l[1]),keep=(v,l,n)=>full(v,l)?[...n]:[Math.max(n[0],Math.min(v[0],n[1])),Math.min(n[1],Math.max(v[1],n[0]))];
 window.fMode=on=>{const k=on?"b":"p";if(!U.length||k===FK)return;FS[FK]={pr:F.pr,ar:F.ar,lp:[...LIM.pr],la:[...LIM.ar]};FK=k;const n=limOf(k),o=FS[k];LIM.pr=n.pr;LIM.ar=n.ar;F.pr=o?keep(o.pr,o.lp,n.pr):[...n.pr];F.ar=o?keep(o.ar,o.la,n.ar):[...n.ar];
   const fb=window.__fb;if(k==="b"&&fb){window.__fb=null;F.pr=keep(fb.pr,null,n.pr);F.ar=[Math.max(n.ar[0],fb.ar[0]),Math.min(n.ar[1],fb.ar[1])];if(fb.pr[1])F.pr=[Math.max(n.pr[0],fb.pr[0]),Math.min(n.pr[1]||fb.pr[1],fb.pr[1])]}
