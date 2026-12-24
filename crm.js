@@ -135,7 +135,7 @@
     }
     if (changed) {
       try { var ps = U.filter(function (u) { return u.price }).map(function (u) { return u.price });
-        if (ps.length && typeof LIM !== "undefined" && typeof F !== "undefined") { var wasAll = !LIM.pr || (F.pr[0] === LIM.pr[0] && F.pr[1] === LIM.pr[1]); LIM.pr = [Math.floor(Math.min.apply(null, ps) / 1e4) * 1e4, Math.ceil(Math.max.apply(null, ps) / 1e4) * 1e4]; if (wasAll) F.pr = LIM.pr.slice() } } catch (e) { }
+        if (window.fLimits) window.fLimits(); else if (ps.length && typeof LIM !== "undefined" && typeof F !== "undefined") { var wasAll = !LIM.pr || (F.pr[0] === LIM.pr[0] && F.pr[1] === LIM.pr[1]); LIM.pr = [Math.floor(Math.min.apply(null, ps) / 1e4) * 1e4, Math.ceil(Math.max.apply(null, ps) / 1e4) * 1e4]; if (wasAll) F.pr = LIM.pr.slice() } } catch (e) { }
       try { if (typeof layerDirty !== "undefined") layerDirty = 1; applyF() } catch (e) { try { frame() } catch (_) { } }
       try { if (typeof sel !== "undefined" && sel && byN[sel]) cardFill(byN[sel]) } catch (e) { }
     }

@@ -335,6 +335,12 @@ function shClose() { const d = document.getElementById("dsh"); if (d) d.classLis
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` };
 function blockPlots(b) { return (typeof U !== "undefined" ? U : []).filter(u => u.x && u.x.b == b && G.plots[String(u.n)]).sort((a, c) => a.n - c.n) }
 /** Total area of a block: the sum of its plots, from plan 4068. */
+/** Value of a block (owner, 24 Dec 2026): the sum of the prices the CRM sends, land and all-in. It covers the plots on offer; `all` says
+ *  whether that is every plot of the block, so a part is never called the whole. Null when prices are hidden or none is priced. */
+const blockValue = pl => { if (window.DUJ_PRICES === false) return null; const L = pl.filter(u => u.st === "a" && u.price > 0); if (!L.length) return null;
+  const h = v => Math.round(v * 100), land = L.reduce((t, u) => t + h(u.price), 0) / 100, total = L.every(u => u.q && u.q.total > 0) ? L.reduce((t, u) => t + h(u.q.total), 0) / 100 : null;
+  return { land, total, n: L.length, of: pl.length, all: L.length === pl.length } };
+const blockValueLabel = v => v.all ? tx("إجمالي سعر البلوك (قيمة الأرض)", "Total block price (land price)") : tx(`إجمالي سعر المتاح: ${v.n} من ${v.of} قطعة (قيمة الأرض)`, `Total price of what is available: ${v.n} of ${v.of} plots (land price)`);
 const blockArea = pl => Math.round(pl.reduce((t, u) => t + (+u.area || 0), 0) * 100) / 100;
 function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const pl = blockPlots(b); if (!pl.length) return null;
@@ -403,10 +409,14 @@ async function blockSheet(b, link) {
   const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), hd = pl.filter(u => u.head || (u.x && u.x.head)).length, cr = pl.filter(u => u.corner && !(u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
   const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [f0(blockArea(pl)), tx("إجمالي المساحة م²", "Total area m²")], ...(pl.length > 1 ? [[`${f0(Math.min(...aa))}–${f0(Math.max(...aa))}`, tx("مساحة القطعة م²", "Plot area m²")]] : []), ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
-  const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
+  /* the block's total price leads the page; the figures come under it */
+  const val = blockValue(pl), VH = val ? 122 : 0, ky = HB + 52 + VH; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
     KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w : M + i * w; if (i) { c.fillStyle = "rgba(14,31,47,.09)"; c.fillRect(ar ? X0 + w : X0, ky + 22, 1.5, 56) }
       let s = 32; c.font = `700 ${s}px ${font}`; while (c.measureText(k[0]).width > w - 30 && s > 20) { s -= 2; c.font = `700 ${s}px ${font}` } c.save(); c.direction = "ltr"; T(k[0], X0 + w / 2, ky + 52, s, 700, "#0B1F2F", "center"); c.restore(); T(k[1], X0 + w / 2, ky + 80, 17, 500, "#6a7e8f", "center") });
     c.fillStyle = "#FEA470"; c.fillRect(ar ? Wc - M - 70 : M + 16, ky, 54, 3) }
+  if (val) { const y0 = HB + 44, mon = v => window.DUJ_PRICING ? window.DUJ_PRICING.money(v) : fmt(v), cur = tx("ر.س", "SAR"), half = (Wc - 2 * M) / 2, one = val.total == null;
+    RR(M, y0, Wc - 2 * M, 112, 16, "#0E1F2F"); const cell = (X0, v, l, z) => { T(`${UI()}${mon(v)} ${cur}\u2069`, X0, y0 + 56, z, 700, "#ffffff", "center"); T(l, X0, y0 + 90, 17, 500, "#b9c9d6", "center") };
+    cell(one ? Wc / 2 : ar ? Wc - M - half / 2 : M + half / 2, val.land, blockValueLabel(val), 40); if (!one) { c.fillStyle = "rgba(235,239,246,.18)"; c.fillRect(Wc / 2, y0 + 24, 1.5, 64); cell(ar ? M + half / 2 : Wc - M - half / 2, val.total, tx("الإجمالي شامل الضريبة والسعي", "Total with tax and brokerage"), 30) } }
   /* table geometry first, so the plan takes the space that is left */
   const rows = pl.length, cols = rows > 16 ? 2 : 1, per = Math.ceil(rows / cols), rh = cols === 1 ? Math.min(46, Math.max(34, 460 / per)) : Math.min(36, 760 / per);
   const tableH = 44 + per * rh, FOOT = 120, LEG = 56, top = ky + 96 + 30, bottomTable = Hc - FOOT - LEG - 10;
@@ -417,17 +427,19 @@ async function blockSheet(b, link) {
   const t0 = py + ph + 50; T(tx("قطع البلوك", "Plots in this block"), S0, t0, 26, 700, "#0B1F2F");
   const rhFit = Math.min(rh, (bottomTable - (t0 + 18 + 44) - 8) / per);   /* the table always ends above the legend */
   const cw = (Wc - 2 * M - (cols - 1) * 24) / cols, fs = Math.max(12, Math.min(21, rhFit * .5));
-  const COLS = [[.02, tx("القطعة", "Plot")], [.17, tx("المساحة", "Area")], [.40, tx("الأبعاد م", "Dimensions m")], [.64, tx("الواجهة", "Facing")], [.86, tx("ملاحظات", "Notes")]];
+  const PR = !!val, MON = v => window.DUJ_PRICING ? window.DUJ_PRICING.money(Math.round(v)) : f0(v), Q = PR ? { a: .13, d: .30, f: .52, p: .67, n: .90 } : { a: .17, d: .40, f: .64, p: 0, n: .86 };
+  const COLS = [[.02, tx("القطعة", "Plot")], [Q.a, tx("المساحة", "Area")], [Q.d, tx("الأبعاد م", "Dimensions m")], [Q.f, tx("الواجهة", "Facing")], ...(PR ? [[Q.p, tx("قيمة الأرض ر.س", "Land price SAR")]] : []), [Q.n, PR && cols > 1 ? "" : tx("ملاحظات", "Notes")]];
   for (let col = 0; col < cols; col++) { const X0 = ar ? Wc - M - (col + 1) * cw - col * 24 : M + col * (cw + 24), pos = f => ar ? X0 + cw - f * cw : X0 + f * cw, A2 = ar ? "right" : "left";
     const hy = t0 + 18, cnt = pl.slice(col * per, (col + 1) * per).length; RR(X0, hy, cw, 40 + cnt * rhFit + 8, 14, "#ffffff");
     COLS.forEach(([f, l]) => T(l, pos(f + .01), hy + 27, 15, 600, "#7d8f9e", A2)); c.fillStyle = "#FEA470"; c.fillRect(X0 + 14, hy + 40, cw - 28, 2);
     pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rhFit; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
       const d = (u.x && u.x.d) || [], by = y + rhFit * .64;
       c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), by, fs * 1.05, 700, "#0B1F2F", A2);
-      T(d[0] && d[1] ? `${fmt(+d[0].toFixed(1), +d[0].toFixed(1) % 1 ? 1 : 0)} × ${fmt(+d[1].toFixed(1), +d[1].toFixed(1) % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
-      T(`${UI()}${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
-      T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
-      let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
+      T(d[0] && d[1] ? `${fmt(+d[0].toFixed(1), +d[0].toFixed(1) % 1 ? 1 : 0)} × ${fmt(+d[1].toFixed(1), +d[1].toFixed(1) % 1 ? 1 : 0)}` : "—", pos(Q.d + .01), by, fs * .95, 500, "#2b3f50", A2); c.restore();
+      T(`${UI()}${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(Q.a + .01), by, fs, 600, "#0B1F2F", A2);
+      T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(Q.f + .01), by, fs * .92, 500, "#2b3f50", A2);
+      if (PR) T(u.st === "s" ? tx("مباعة", "Sold") : u.price > 0 ? MON(u.price) : "—", pos(Q.p + .01), by, fs, 700, "#0B1F2F", A2);
+      let fx = pos(Q.n + .01) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
       if (u.x && u.x.head) dot("#FEA470"); else if (u.corner) dot("#5B8DBE"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
   /* legend */
   { const ly = Hc - FOOT - 26; c.beginPath(); c.arc(ar ? Wc - M - 9 : M + 9, ly - 6, 8, 0, 7); c.fillStyle = "#FEA470"; c.fill(); const w1 = T(cr ? tx("رأس بلوك (الأزرق: زاوية)", "Block head (blue: corner)") : tx("رأس بلوك", "Block head"), ar ? Wc - M - 24 : M + 24, ly, 18, 500, "#2b3f50");
@@ -441,9 +453,10 @@ async function blockSheet(b, link) {
 }
 function shareBlock(b) {
   const ar = AR(), url = `${location.origin}${location.pathname}?block=${b}&lang=${ar ? "ar" : "en"}`, pl = blockPlots(b);
-  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), A = fmt(blockArea(pl), 0), sub = tx(`${pl.length} قطعة · إجمالي المساحة ${A} م² · المرحلة الأولى`, `${pl.length} plots · total area ${A} m² · Phase 1`);
+  const vv = blockValue(pl), VT = vv ? `${vv.all ? tx("إجمالي سعر البلوك", "total block price") : tx(`إجمالي المتاح (${vv.n} من ${vv.of})`, `available total (${vv.n} of ${vv.of})`)} ${tx("(قيمة الأرض)", "(land)")} ${window.DUJ_PRICING ? window.DUJ_PRICING.money(vv.land) : fmt(vv.land)} ${tx("ر.س", "SAR")}` : "";
+  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), A = fmt(blockArea(pl), 0), sub = tx(`${pl.length} قطعة ${VT ? `· ${VT} ` : ""}· إجمالي المساحة ${A} م² · المرحلة الأولى`, `${pl.length} plots ${VT ? `· ${VT} ` : ""}· total area ${A} m² · Phase 1`);
   return shareAny({ url, t, sub, name: `DUJ-block-${b}`, track: { block: b }, make: () => blockSheet(b, url), imgLabel: tx("صورة البلوك", "Block image") });
 }
 
-window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots, blockArea };
+window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots, blockArea, blockValue, blockValueLabel };
 })();
