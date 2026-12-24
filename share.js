@@ -1,5 +1,5 @@
 window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||document.documentElement};/* waveU W2: an event target is not always an element (document, window, text) */
-/* Anara share sheet: native share on phones, branded sheet elsewhere (WhatsApp, X, LinkedIn, email, copy link) */
+/* the project share sheet: native share on phones, branded sheet elsewhere (WhatsApp, X, LinkedIn, email, copy link) */
 (function(){
 const L={en:{t:"Share",copy:"Copy link",copied:"Link copied",wa:"WhatsApp",x:"X",li:"LinkedIn",mail:"Email",more:"More options"},
          ar:{t:"مشاركة",copy:"نسخ الرابط",copied:"تم نسخ الرابط",wa:"واتساب",x:"إكس",li:"لينكدإن",mail:"البريد",more:"خيارات أخرى"}};
@@ -36,7 +36,7 @@ function build(){const s=document.createElement("style");s.textContent=css;docum
  el.addEventListener("click",e=>{if(e.target===el||dujEl(e).closest(".x"))close()});addEventListener("keydown",e=>{if(e.key==="Escape")close()})}
 function close(){el&&el.classList.remove("on")}
 async function copy(u,btn){const l=L[lang()];try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}if(btn){const o=btn.textContent;btn.textContent=l.copied;setTimeout(()=>btn.textContent=o,1600)}}
-window.AnaraShare=function(o){const l=L[lang()],ar=lang()==="ar",url=o.url||location.href,brand=ar?"درة الجنادرية من وهيج العقارية":"Durat Al Janadriyah by Waheej",title=(o.title||document.title).replace(/\s*·\s*(Durat Al Janadriyah|درة الجنادرية).*$/,"")+" · "+brand,text=(o.text||title)+"\n— "+brand;
+window.DujShare=function(o){const l=L[lang()],ar=lang()==="ar",url=o.url||location.href,brand=ar?"درة الجنادرية من وهيج العقارية":"Durat Al Janadriyah by Waheej",title=(o.title||document.title).replace(/\s*·\s*(Durat Al Janadriyah|درة الجنادرية).*$/,"")+" · "+brand,text=(o.text||title)+"\n— "+brand;
  if(!el)build();const msg=encodeURIComponent(text+"\n"+url),u=encodeURIComponent(url),tt=encodeURIComponent(text);
  const it=[["wa",l.wa,`https://wa.me/?text=${msg}`],["x",l.x,`https://twitter.com/intent/tweet?text=${tt}&url=${u}`],["li",l.li,`https://www.linkedin.com/sharing/share-offsite/?url=${u}`],["mail",l.mail,`mailto:?subject=${encodeURIComponent(title)}&body=${msg}`]];
  const nat=!!navigator.share;

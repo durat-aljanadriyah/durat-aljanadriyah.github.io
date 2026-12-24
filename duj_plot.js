@@ -20,6 +20,8 @@ function load() {
 }
 const AR = () => (typeof lang !== "undefined" ? lang : document.documentElement.lang) === "ar";
 const tx = (ar, en) => AR() ? ar : en;
+/* a measure is a run of its own: number then unit, in the reading direction of the page (it read «م² 1,200») */
+const UI = () => (document.documentElement.lang === "en" ? "\u2066" : "\u2067");
 const fmt = (x, d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const FACEN = { N: ["North", "شمال"], NE: ["North-east", "شمال شرق"], E: ["East", "شرق"], SE: ["South-east", "جنوب شرق"], S: ["South", "جنوب"], SW: ["South-west", "جنوب غرب"], W: ["West", "غرب"], NW: ["North-west", "شمال غرب"] };
 const USE = { V: ["Villa plot", "أرض فيلا سكنية"], M: ["Mixed-use plot", "أرض سكني تجاري"], C: ["Commercial plot", "أرض تجارية"], X: ["Commercial complex", "أرض مجمع تجاري"] };
@@ -98,7 +100,7 @@ function prims(n, u, W, H) {
   let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; sp.forEach(q => { mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]) });
   const fit = Math.min(mxx - mnx, mxy - mny), ns = Math.max(11, Math.min(19, fit / 3.2));
   out.push({ t: "text", x: gx, y: gy - ns * .45, s: ns, fill: "#0B1F2F", txt: String(n), a: 0, w: 700 });
-  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `\u2066${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, a: 0, w: 600 });
+  out.push({ t: "text", x: gx, y: gy + ns * .6, s: Math.max(9, ns * .6), fill: "#0B1F2F", op: .8, txt: `${UI()}${fmt(u.area, Number.isInteger(u.area) || u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, a: 0, w: 600 });
   const na = -(rot + (G.north || 0) * Math.PI / 180);
   out.push({ t: "north", x: W - 20, y: 22, a: na * 180 / Math.PI });
   return out;
@@ -217,7 +219,7 @@ async function sheet(u, link) {
   T(USE[u.ty][ar ? 1 : 0], S0, HY + HH - 38, 40, 500, "#dbe4ea");
   { const pills = [tx("متاحة", "Available"), `${tx("بلوك", "Block")} ${x.b}`, u.z === "P1" ? tx("المرحلة الأولى", "Phase 1") : tx("المرحلة الثانية", "Phase 2")]; let px = E0, py = HY + HH - 104;
     pills.forEach((p, i) => { c.font = `600 26px ${font}`; const w = c.measureText(p).width + (i ? 44 : 70); const X = ar ? px : px - w; RR(X, py - 40, w, 58, 29, i ? "rgba(11,31,47,.7)" : "rgba(111,207,151,.18)", "rgba(255,255,255,.22)"); if (!i) { c.beginPath(); c.arc(ar ? X + w - 30 : X + 30, py - 11, 8, 0, 7); c.fillStyle = "#6fcf97"; c.fill() } T(p, X + w / 2 + (i ? 0 : (ar ? -12 : 12)), py - 2, 26, 600, "#EBEFF6", "center"); px = ar ? px + w + 12 : px - w - 12 });
-    T(window.ANARA_PRICES !== false && u.price > 0 && u.st !== "s" ? (u.q ? `${tx("قيمة الأرض", "Land price")} ${fmt(u.price)} · ${tx("الإجمالي", "Total")} ${window.DUJ_PRICING ? window.DUJ_PRICING.money(u.q.total) : fmt(u.q.total)} ${tx("ر.س", "SAR")}` : `${fmt(u.price)} ${tx("ر.س", "SAR")}`) : tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, u.q && window.ANARA_PRICES !== false && u.price > 0 && u.st !== "s" ? 22 : 30, 600, "#cfe6f3", alO) }
+    T(window.DUJ_PRICES !== false && u.price > 0 && u.st !== "s" ? (u.q ? `${tx("قيمة الأرض", "Land price")} ${fmt(u.price)} · ${tx("الإجمالي", "Total")} ${window.DUJ_PRICING ? window.DUJ_PRICING.money(u.q.total) : fmt(u.q.total)} ${tx("ر.س", "SAR")}` : `${fmt(u.price)} ${tx("ر.س", "SAR")}`) : tx("السعر عند الطلب", "Price on request"), E0, HY + HH - 38, u.q && window.DUJ_PRICES !== false && u.price > 0 && u.st !== "s" ? 22 : 30, 600, "#cfe6f3", alO) }
   /* plan */
   const EL = x.el && x.el.length ? x.el[0] : null;
   const py = HY + HH + 26, ph = EL ? 470 : 520, pw = Wc - 2 * M, Hp = Math.round(476 * ph / pw), ps = prims(u.n, u, 476, Hp);
@@ -332,6 +334,8 @@ function shClose() { const d = document.getElementById("dsh"); if (d) d.classLis
 /* ---------- block level: plan renderer + one-page block brochure ---------- */
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` };
 function blockPlots(b) { return (typeof U !== "undefined" ? U : []).filter(u => u.x && u.x.b == b && G.plots[String(u.n)]).sort((a, c) => a.n - c.n) }
+/** Total area of a block: the sum of its plots, from plan 4068. */
+const blockArea = pl => Math.round(pl.reduce((t, u) => t + (+u.area || 0), 0) * 100) / 100;
 function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const pl = blockPlots(b); if (!pl.length) return null;
   const pts = []; pl.forEach(u => G.plots[String(u.n)].p.forEach(p => pts.push(p)));
@@ -366,7 +370,7 @@ function blockDraw(c, b, X, Y, W, H, font, o = {}) {
   const fs = Math.min(o.maxFs || 34, ...LB.map(L => Math.min(L.w / (nd * .62 + .5), L.h / 1.5)));
   const showA = !!o.area && LB.every(L => L.h > fs * 2.7 && L.w > fs * 3.4);
   if (fs >= (o.minFs || 9)) LB.forEach(L => { c.font = `700 ${fs}px ${font}`; c.fillStyle = "#0B1F2F"; c.fillText(String(L.u.n), L.x, L.y - (showA ? fs * .34 : 0));
-    if (showA) { c.font = `600 ${fs * .46}px ${font}`; c.globalAlpha = .8; c.fillText(`\u2066${fmt(L.u.area, Number.isInteger(L.u.area) || L.u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, L.x, L.y + fs * .56); c.globalAlpha = 1 } });
+    if (showA) { c.font = `600 ${fs * .46}px ${font}`; c.globalAlpha = .8; c.fillText(`${UI()}${fmt(L.u.area, Number.isInteger(L.u.area) || L.u.area >= 1000 ? 0 : 2)} ${tx("م²", "m²")}\u2069`, L.x, L.y + fs * .56); c.globalAlpha = 1 } });
   c.restore();
   /* north arrow */
   const na = -(r + (G.north || 0) * Math.PI / 180); if (o.north !== false) { const nx = X + W - 30, ny = Y + 30; c.save(); c.translate(nx, ny); c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fillStyle = dark ? "#13243a" : "rgba(255,255,255,.9)"; c.fill(); c.rotate(na); c.beginPath(); c.moveTo(0, -11); c.lineTo(5, 5); c.lineTo(0, 2); c.lineTo(-5, 5); c.closePath(); c.fillStyle = "#FEA470"; c.fill(); c.restore() }
@@ -397,7 +401,7 @@ async function blockSheet(b, link) {
     RR(X0, 212, w, 40, 20, "rgba(255,255,255,.07)", "rgba(255,255,255,.16)"); c.beginPath(); c.arc(ar ? X0 + w - 20 : X0 + 20, 232, 7, 0, 7); c.fillStyle = LU[ty]; c.fill(); T(lab, ar ? X0 + w - 36 : X0 + 36, 240, 22, 600, "#EBEFF6"); xx = ar ? xx - w - 10 : xx + w + 10 }) }
   /* key figures */
   const av = pl.filter(u => u.st === "a").length, aa = pl.map(u => u.area), hd = pl.filter(u => u.head || (u.x && u.x.head)).length, cr = pl.filter(u => u.corner && !(u.x && u.x.head)).length, el = pl.filter(u => u.x && u.x.el && u.x.el.length).length;
-  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [pl.length > 1 ? `${f0(Math.min(...aa))}–${f0(Math.max(...aa))}` : f0(aa[0]), tx("المساحات م²", "Areas m²")], ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
+  const KF = [[String(pl.length), tx("عدد القطع", "Plots")], [String(av), tx("متاحة", "Available")], [f0(blockArea(pl)), tx("إجمالي المساحة م²", "Total area m²")], ...(pl.length > 1 ? [[`${f0(Math.min(...aa))}–${f0(Math.max(...aa))}`, tx("مساحة القطعة م²", "Plot area m²")]] : []), ...(hd ? [[String(hd), tx(hd === 1 ? "رأس بلوك" : "رؤوس بلوك", hd === 1 ? "Block head" : "Block heads")]] : []), ...(cr ? [[String(cr), tx("قطع زاوية", "Corner plots")]] : [])];
   if (el) KF.push([String(el), tx("عليها محطة كهرباء", "With a station")]);
   const ky = HB + 52; { const n = KF.length, w = (Wc - 2 * M) / n; c.save(); c.shadowColor = "rgba(14,31,47,.10)"; c.shadowBlur = 24; c.shadowOffsetY = 6; RR(M, ky, Wc - 2 * M, 100, 16, "#ffffff"); c.restore();
     KF.forEach((k, i) => { const X0 = ar ? Wc - M - (i + 1) * w : M + i * w; if (i) { c.fillStyle = "rgba(14,31,47,.09)"; c.fillRect(ar ? X0 + w : X0, ky + 22, 1.5, 56) }
@@ -420,8 +424,8 @@ async function blockSheet(b, link) {
     pl.slice(col * per, (col + 1) * per).forEach((u, i) => { const y = hy + 44 + i * rhFit; if (i) { c.fillStyle = "rgba(14,31,47,.07)"; c.fillRect(X0 + 14, y, cw - 28, 1.2) }
       const d = (u.x && u.x.d) || [], by = y + rhFit * .64;
       c.save(); c.direction = "ltr"; T(String(u.n), pos(.03), by, fs * 1.05, 700, "#0B1F2F", A2);
-      T(d[0] && d[1] ? `${fmt(d[0], d[0] % 1 ? 1 : 0)} × ${fmt(d[1], d[1] % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
-      T(`\u2066${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
+      T(d[0] && d[1] ? `${fmt(+d[0].toFixed(1), +d[0].toFixed(1) % 1 ? 1 : 0)} × ${fmt(+d[1].toFixed(1), +d[1].toFixed(1) % 1 ? 1 : 0)}` : "—", pos(.41), by, fs * .95, 500, "#2b3f50", A2); c.restore();
+      T(`${UI()}${f0(u.area)} ${tx("م²", "m²")}\u2069`, pos(.18), by, fs, 600, "#0B1F2F", A2);
       T(u.face ? FACEN[u.face][ar ? 1 : 0] : "—", pos(.65), by, fs * .92, 500, "#2b3f50", A2);
       let fx = pos(.87) + (ar ? -8 : 8); const dot = col2 => { c.beginPath(); c.arc(fx, y + rhFit * .5, Math.min(7.5, rhFit * .19), 0, 7); c.fillStyle = col2; c.fill(); fx += ar ? -20 : 20 };
       if (u.x && u.x.head) dot("#FEA470"); else if (u.corner) dot("#5B8DBE"); if (u.x && u.x.el && u.x.el.length) dot("#FFC94A") }) }
@@ -437,9 +441,9 @@ async function blockSheet(b, link) {
 }
 function shareBlock(b) {
   const ar = AR(), url = `${location.origin}${location.pathname}?block=${b}&lang=${ar ? "ar" : "en"}`, pl = blockPlots(b);
-  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), sub = tx(`${pl.length} قطعة · المرحلة الأولى`, `${pl.length} plots · Phase 1`);
+  const t = tx(`بلوك ${b} · درة الجنادرية`, `Block ${b} · Durat Al Janadriyah`), A = fmt(blockArea(pl), 0), sub = tx(`${pl.length} قطعة · إجمالي المساحة ${A} م² · المرحلة الأولى`, `${pl.length} plots · total area ${A} m² · Phase 1`);
   return shareAny({ url, t, sub, name: `DUJ-block-${b}`, track: { block: b }, make: () => blockSheet(b, url), imgLabel: tx("صورة البلوك", "Block image") });
 }
 
-window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots };
+window.DujPlot = { load, fill, share, sheet, insights, prims, toSVG, shareAny, blockDraw, blockSheet, shareBlock, blockPlots, blockArea };
 })();

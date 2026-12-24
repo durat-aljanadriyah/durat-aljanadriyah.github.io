@@ -68,7 +68,7 @@ body.sel #stBan{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76
 .grid2[style*="align-items:end"]{grid-template-columns:1fr!important;gap:14px!important;align-items:start!important}
 .grid2[style*="align-items:end"] .lede{max-width:70ch;font-size:16px;color:#d5dee6;margin:0}
 /* landing: less empty band between sections on wide screens */
-@media (min-width:901px){main section:not(.hero){padding-block:clamp(56px,6.5vw,96px)}}
+@media (min-width:901px){main section:not(.hero){padding-block:clamp(48px,4.8vw,72px)}}
 /* footer: readable small print */
 footer{font-size:14px}
 footer .legal,footer .reg dt,footer .reg p,footer h5,footer .fh{font-size:13px!important;color:#b7c6d2!important}
@@ -107,3 +107,21 @@ footer .legal,footer .reg dt,footer .reg p,footer h5,footer .fh{font-size:13px!i
 /* W6: the category chips keep their own height; the places list takes what is left and scrolls */
 #lpanel .cats{flex:none!important;overflow:visible!important}
 #lpanel #places{flex:1 1 auto;min-height:0}
+
+/* ---------- critique of 23 Dec 2026, night ---------- */
+/* the site is dark: so are its scroll bars, date boxes and tick boxes (a white strip ran down every card) */
+:root{color-scheme:dark}*{scrollbar-color:#3b5a70 transparent;scrollbar-width:thin}
+/* the plot's own facts (area, street width) read as large as the rest of the card */
+#card .kf b .num{font-size:inherit!important;color:inherit!important;display:inline!important}
+/* save, share and close stay in reach while the card scrolls */
+#card .ph{display:contents!important}#card .tl{position:sticky!important;top:0!important;z-index:6;padding:12px 14px 10px!important;margin:0!important;background:linear-gradient(#0c2a40 78%,rgba(12,42,64,0))}#card .ov{padding:0 20px 4px!important}
+#card .pr .tot{display:block!important;margin-top:4px}#card .pr .tot b{color:#eaedf0;font-weight:700}
+/* the "not up to date" note sits under the header, clear of the zone buttons */
+#stBan{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important}
+@media (max-width:860px){#stBan{top:calc(env(safe-area-inset-top,0px) + 112px)!important}}
+.rgf input[type=date],.rgf select{height:46px!important;box-sizing:border-box}
+h2{text-wrap:balance}[lang=ar] h2{max-width:26ch}
+.big.num{display:inline-block}.bigu{display:inline-block!important;margin:0 0 10px!important;margin-inline-start:10px!important}
+.phst{position:absolute;top:14px;inset-inline-start:14px;z-index:2;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#0a1c2ad9;color:#eaedf0}.phst.on{background:#2E9E6B;color:#06150e}
+.phgo{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700;font-size:14px;color:#eaedf0;text-decoration:underline;text-underline-offset:4px}
+.pgo{display:none}@media (max-width:860px){.pgo{display:inline-flex;align-items:center;height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;color:#eaedf0;white-space:nowrap}}

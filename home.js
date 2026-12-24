@@ -2,8 +2,8 @@ window.dujEl=window.dujEl||function(e){var t=e&&e.target;return t&&t.nodeType===
 /* count-up numbers when they scroll into view */
 const cFmt=(el,v)=>{const dec=+(el.dataset.dec||0);return (el.dataset.pre||"")+(dec?v.toFixed(dec):NF.format(Math.round(v)))+(el.dataset.suf||"")};
 /* the target is re-read every frame, so live numbers that arrive mid-animation land on the right value */
-function countUp(el){if(el._done)return;el._done=1;const t0=performance.now(),d=1600+Math.min(900,String(Math.round(+el.dataset.count)).length*120);
-  const st=n=>{const k=Math.min(1,(n-t0)/d),q=1-Math.pow(1-k,4);el.textContent=cFmt(el,+el.dataset.count*q);if(k<1)requestAnimationFrame(st);else el._fin=1};requestAnimationFrame(st)}
+/* official figures are shown whole at once: while they counted up, the page stated wrong ones («951 قطعة») */
+function countUp(el){if(el._done)return;el._done=1;el.textContent=cFmt(el,+el.dataset.count);el._fin=1}
 const setLive=(el,v)=>{el.dataset.count=v;if(el._fin)el.textContent=cFmt(el,v)};
 let io;function observe(){const bo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.backgroundImage=`url(${innerWidth<=900&&e.target.dataset.bgS?e.target.dataset.bgS:e.target.dataset.bg})`;bo.unobserve(e.target)}}),{rootMargin:"800px"});$$("[data-bg]").forEach(e=>bo.observe(e));io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add("on");el.querySelectorAll&&el.querySelectorAll("[data-count]").forEach(countUp);if(el.dataset&&el.dataset.count)countUp(el);io.unobserve(el)}),{threshold:.18,rootMargin:"0px 0px -4% 0px"});
   $$(".rv,.clip,[data-count],.villa").forEach(e=>io.observe(e))}
@@ -31,18 +31,17 @@ const t0=performance.now();const bi=$("#boot .bar i");bi.style.width="60%";
 let rd=0;const ready=()=>{if(rd++)return;bi.style.width="100%";setTimeout(()=>{$("#boot").classList.add("out");document.body.classList.add("ready");$$(".hero .rv").forEach(e=>e.classList.add("on"));$$(".hero [data-count]").forEach(countUp)},Math.max(250,1400-(performance.now()-t0)))};
 const hi=new Image();hi.onload=hi.onerror=ready;hi.src=innerWidth>900?"img/og_brand.jpg":"img/og_brand.jpg";setTimeout(ready,3500);
 
-/* location teaser: keep the 16:9 map covering the section so the Anara pin stays on the site */
+/* location teaser: keep the 16:9 map covering the section so the the project pin stays on the site */
 (function(){const w=document.getElementById("lmw"),sec=document.getElementById("location");if(!w)return;const f=()=>{const W=sec.clientWidth,H=sec.clientHeight;const k=Math.max(W/16,H/9)*(innerWidth<=900?1.5:1);w.style.width=k*16+"px";w.style.height=k*9+"px"};f();addEventListener("resize",f)})();
 
 /* hide the corner badge once the footer (which carries its own) is on screen */
 (function(){const f=document.querySelector("footer");if(!f)return;new IntersectionObserver(e=>document.body.classList.toggle("atfoot",e[0].isIntersecting)).observe(f)})();
-/* phones: centre the map teaser on Anara */
+/* phones: centre the map teaser on the project */
 (function(){const w=document.getElementById("lmw"),sec=document.getElementById("location");if(!w)return;const f=()=>{w.style.left=""};f();addEventListener("resize",f)})();
 
-(function(){const b=document.getElementById("fsH");if(!b)return;const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||!(document.fullscreenEnabled||document.webkitFullscreenEnabled)){b.hidden=true;return}
+(function(){const b=document.getElementById("fsH"),F=window.DUJ_FS;if(!b)return;if(!F||!F.can){b.hidden=true;return}
  const on='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',off='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
- b.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else rq.call(d)};
- const u=()=>{b.querySelector("svg").innerHTML=(document.fullscreenElement||document.webkitFullscreenElement)?on:off};document.addEventListener("fullscreenchange",u);document.addEventListener("webkitfullscreenchange",u)})();
+ b.onclick=()=>F.toggle();const u=()=>{b.querySelector("svg").innerHTML=F.on()?on:off};u();F.onchange(u)})();
 function roadLabel(t,path,off,str,ar){/* Arabic: HTML label (correct letter joining on every browser), placed and rotated along the road */
  let tp=t.querySelector("textPath"),h=t._h;
  if(!ar){if(h)h.style.display="none";t.style.display="";if(!tp){t.textContent="";tp=document.createElementNS("http://www.w3.org/2000/svg","textPath");tp.setAttribute("href","#"+path.id);tp.setAttribute("text-anchor","middle");t.appendChild(tp)}tp.setAttribute("startOffset",off);if(tp.textContent!==str)tp.textContent=str;return}
@@ -55,13 +54,7 @@ function roadLabel(t,path,off,str,ar){/* Arabic: HTML label (correct letter join
  const nx=-Math.sin(g*Math.PI/180),ny=Math.cos(g*Math.PI/180),dy=px*.45;const hr=h.parentElement.getBoundingClientRect();h.style.transform=`translate(${(p[0]+nx*dy-hr.left).toFixed(1)}px,${(p[1]+ny*dy-hr.top).toFixed(1)}px) translate(-50%,-50%) rotate(${g.toFixed(1)}deg)`;
 }
 function dmDraw(){const t=document.querySelector(".dmsvg text"),pa=document.getElementById("dmr");if(!t||!pa)return;roadLabel(t,pa,innerWidth<=900?1000:1440,T[lang].dmm,lang==="ar")}dmDraw();addEventListener("resize",dmDraw);
-/* keep full screen when moving between pages: while full screen, open location/masterplan in an in-page layer */
-(function(){const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);let fr=null;
- const close=()=>{if(!fr)return;fr.style.opacity=0;setTimeout(()=>{fr&&fr.remove();fr=null;document.documentElement.style.overflow=""},350)};
- const hook=()=>{try{const d=fr.contentDocument;d.addEventListener("click",e=>{const a=dujEl(e).closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href");const u=new URL(a.href);if(/\/(index\.html)?$/.test(u.pathname)&&u.origin===location.origin){e.preventDefault();close();const l=u.searchParams.get("lang");if(l&&l!==document.documentElement.lang){try{localStorage.setItem("duj-lang",l)}catch(_){}}}},true)}catch(e){}};
- const open=u=>{if(!fr){fr=document.createElement("iframe");fr.allow="fullscreen";fr.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:500;background:#0a1c2a;opacity:0;transition:opacity .35s";document.body.appendChild(fr);fr.addEventListener("load",hook)}document.documentElement.style.overflow="hidden";fr.src=u;requestAnimationFrame(()=>fr.style.opacity=1)};
- document.addEventListener("click",e=>{if(!fsOn())return;const a=dujEl(e).closest("a[href]");if(!a||a.target==="_blank")return;const h=a.getAttribute("href")||"";if(/^(location|masterplan)\.html/.test(h)){e.preventDefault();open(h)}},true);
- const ex=()=>{if(!fsOn()&&fr){location.href=fr.contentWindow.location.href}};document.addEventListener("fullscreenchange",ex);document.addEventListener("webkitfullscreenchange",ex)})();
+/* moving between pages in full screen: see fs.js (one version for every page) */
 
 (function(){const b=document.getElementById("shH");if(!b)return;b.onclick=()=>{const ar=document.documentElement.lang==="ar";const u=location.origin+location.pathname.replace(/index\.html$/,"")+"?lang="+(ar?"ar":"en");
-  AnaraShare({url:u,title:ar?"درة الجنادرية من وهيج العقارية · أراض في شرق الرياض":"Durat Al Janadriyah by Waheej · Land in east Riyadh",text:ar?"درة الجنادرية: مخطط متكامل بمساحة 1.5 مليون م² على طريق خريص شرق الرياض، بإدارة صندوق الملز كابيتال. استكشف المخطط التفاعلي واختر قطعتك:":"Durat Al Janadriyah: a 1.5 million m² master-planned community on Khurais Road, east Riyadh, fund managed by Malaz Capital. Explore the interactive masterplan and pick your plot:",img:"img/hero.webp"})}})();
+  DujShare({url:u,title:ar?"درة الجنادرية من وهيج العقارية · أراض في شرق الرياض":"Durat Al Janadriyah by Waheej · Land in east Riyadh",text:ar?"درة الجنادرية: مخطط متكامل بمساحة 1.5 مليون م² على طريق خريص شرق الرياض، بإدارة صندوق الملز كابيتال. استكشف المخطط التفاعلي واختر قطعتك:":"Durat Al Janadriyah: a 1.5 million m² master-planned community on Khurais Road, east Riyadh, fund managed by Malaz Capital. Explore the interactive masterplan and pick your plot:",img:"img/hero.webp"})}})();

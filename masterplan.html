@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#0a1c2a">
 <link rel="stylesheet" href="fonts.css?v=2">
 <link rel="preload" href="mp/units.json?v=e5" as="fetch" crossorigin>
-<link rel="stylesheet" href="a.css?v=e2">
+<link rel="stylesheet" href="a.css?v=e4">
 <style>
 html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
 body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -100,7 +100,7 @@ body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-selec
 .tg input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset .25s var(--ease)}
 .tg input:checked{background:var(--olive-600)}.tg input:checked::after{inset-inline-start:17px}
 #fp .ft{padding:12px 20px 16px;display:flex;gap:8px;border-top:1px solid var(--rule)}
-#fp .ft .btn{flex:1;height:42px}
+#fp .ft .btn{flex:1 1 0;min-width:0;height:42px;padding-inline:8px;font-size:13px;white-space:nowrap}
 #list{display:flex;flex-direction:column;gap:2px}
 #list button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-align:start;font-size:13px}
 #list button:hover{background:#ffffff14}
@@ -829,7 +829,7 @@ body.znon #fAct{display:none!important}body.znon #toast{bottom:calc(var(--znb,15
 <style>/*boot-fast*/#boot .fi.d1{animation-delay:.15s!important}#boot .fi.d2{animation-delay:.45s!important}#boot .fi.d3{animation-delay:.75s!important}#boot .fi.d4{animation-delay:.95s!important}#boot .bar i{transition-duration:.9s!important}</style>
 <style>/*a11y*/.ddb .dl{font-size:13px!important}.hdr .lang .chip{font-size:13px!important}#cPrice small{font-size:13px!important}#card .st,#cSt{font-size:13px!important}#cPlan .cap{font-size:12px!important}#cKf span{font-size:13px!important}#cKf small{font-size:13px!important}#cKf .num{font-size:16px}#card b.sh{font-size:13px!important;letter-spacing:0}#cNear i,#cNear em{font-size:13px!important;font-style:normal}#cNear .nn{font-size:12px!important}#cMore span,#cMore small{font-size:13px!important}#cIns li,#cIns p{font-size:14px!important;line-height:1.6}#bdMenu button,#bdMenu small{font-size:14px}.ddm button span{font-size:14px}#zNav button{font-size:14px!important}</style>
 <style>/*simplify*/#zBtn,#zMenu{display:none!important}body:not(:has(.search.open)) #vBtn{opacity:1;pointer-events:auto}.fg:has(#rPr){display:none!important}@media (max-width:860px){#zIn,#zOut,#fsB{display:none!important}}#zMenu .mh{margin-top:6px}</style>
-<link rel="stylesheet" href="polish.css?v=7">
+<link rel="stylesheet" href="polish.css?v=9">
 </head>
 <body>
 <h1 class="vh"><span lang="ar">المخطط التفاعلي لدرة الجنادرية</span> <span lang="en">Durat Al Janadriyah interactive masterplan</span></h1>
@@ -898,16 +898,17 @@ body.znon #fAct{display:none!important}body.znon #toast{bottom:calc(var(--znb,15
 <a class="pwc opp glass dark powered" href="https://yovistudios.com" target="_blank" rel="noopener">POWERED BY <img src="img/yovilogo.png" alt="YOVI" width="341" height="110"></a>
 <div id="toast" class="glass dark"></div>
 
-<script src="c.js?v=e11"></script>
+<script src="fs.js?v=1"></script>
+<script src="c.js?v=e13"></script>
 <script src="a11y.js?v=3" defer></script>
-<script src="share.js?v=d18n"></script>
+<script src="share.js?v=e1"></script>
 
 <script src="deeplink.js?v=1"></script>
-<script src="mp.js?v=e45"></script>
-<script src="duj_plot.js?v=e33"></script><script src="blk.js?v=e34"></script>
-<script src="cop.js?v=e23"></script>
+<script src="mp.js?v=e47"></script>
+<script src="duj_plot.js?v=e35"></script><script src="blk.js?v=e36"></script>
+<script src="cop.js?v=e25"></script>
 <script src="pricing.js?v=1"></script>
-<script src="crm.js?v=15"></script>
+<script src="crm.js?v=16"></script>
 <style>
 #todB{position:fixed;z-index:44;top:calc(14px + 56px + 50px);inset-inline-end:var(--g);width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink);cursor:pointer;isolation:isolate}
 #todB svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -921,6 +922,6 @@ body:has(#fp:not(.hide)) #tray,body:has(#modal.on) #tray{opacity:0!important;poi
 </style>
 <button id="todB" class="glass dark" aria-label="Day or night"></button>
 <script src="mp-tod.js?v=1"></script>
-<script src="guide.js?v=e23" defer></script>
+<script src="guide.js?v=e24" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
    Layout rules need a real browser; text rules also run under jsdom (see tests). */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.4";
+  var VERSION = "1.3.0";
   var CAP = 40;                       // findings kept per rule per screen
   var CONTROLS = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=menuitem],[role=checkbox],[role=radio],[tabindex]:not([tabindex="-1"])';
   var CONTAINERS = '[role=dialog],[data-container],.card,.drawer,.modal,.pop,.popover,.pk-drop,td,th,.bar-top,.toolbar,.chips-row,#card,#bcard,#pcard,#cop,.glass';
@@ -241,6 +241,8 @@
       for (var i = 0; i < els.length && i < 30; i++) { if (!visible(els[i], o)) continue; var d = cs(els[i]).display; if (d && d !== want && /^(block|inline|inline-block)$/.test(d) && /grid|flex/.test(want)) { out.push(F("STACK", "medium", els[i], sel + " should lay out as " + want + " but is " + d + ": its stylesheet is missing on this screen", o)); break } } }
     return out;
   }
+  /** Text pressed into a column so narrow that it runs one or two letters a line. */
+  function rSqueezed(scope, o, tx) { var out = []; tx.forEach(function (el) { if (out.length >= CAP || inPan(el, o)) return; var t = ownText(el); if (t.length < 8) return; var r = R(el, o), s = cs(el), f = num(s.fontSize) || 14; if (/vertical/.test(s.writingMode || "") || s.display === "inline") return; if (r.width > 0 && r.width < f * 2.6 && r.height > f * 6) out.push(F("SQUEEZED", "high", el, "text is pressed into " + Math.round(r.width) + "px and runs " + Math.round(r.height) + "px down the page", o)) }); return out }
   function rSmallText(scope, o, tx) { var out = [], seen = {}; tx.forEach(function (el) { if (out.length >= CAP || el.hasAttribute("data-small-ok")) return; var f = num(cs(el).fontSize); if (f && f < 11.95) { var k = el.tagName + "." + el.className; if (seen[k]) return; seen[k] = 1; out.push(F("SMALLTEXT", "medium", el, "text is " + f.toFixed(1) + "px, under 12px", o)) } }); return out }
   function rContrast(scope, o, tx, stats) {
     var out = [], seen = {};
@@ -415,7 +417,7 @@
     o = o || {}; var n = {}; for (var k in o) n[k] = o[k]; n.doc = doc.ownerDocument || doc; n.win = n.win || W(n.doc);
     n.vw = n.vw || (n.win && n.win.innerWidth) || 0; n.vh = n.vh || (n.win && n.win.innerHeight) || 0; return n;
   }
-  var SYNC = { OUTSIDE: rOutside, CLIPPED: rClipped, HIT: rHit, GAP: rGap, STACK: rStack, SMALLTEXT: rSmallText, CONTRAST: rContrast, RAW: rRaw, MIXLANG: rMixLang, NUMDIR: rNumDir, MONEY: rMoney, IMG: rImg, EMPTY: rEmpty, SCROLLX: rScrollX, FONT: rFont };
+  var SYNC = { OUTSIDE: rOutside, CLIPPED: rClipped, HIT: rHit, GAP: rGap, STACK: rStack, SQUEEZED: rSqueezed, SMALLTEXT: rSmallText, CONTRAST: rContrast, RAW: rRaw, MIXLANG: rMixLang, NUMDIR: rNumDir, MONEY: rMoney, IMG: rImg, EMPTY: rEmpty, SCROLLX: rScrollX, FONT: rFont };
   var RULES = Object.keys(SYNC).concat(["FOCUS", "DEAD", "CONSOLE", "NET"]);
   /** Run the rules that only look. scope is a document, a shadow root or an element. */
   function run(scope, o) {

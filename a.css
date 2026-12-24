@@ -1,5 +1,5 @@
 *{-webkit-tap-highlight-color:transparent}
-/* Anara platform · shared tokens and liquid glass (same language as the villa tours) */
+/* Website · shared tokens and liquid glass (same language as the villa tours) */
 :root{
   --night:#0a1c2a;--night-2:#0e283b;--olive-900:#133853;--olive-800:#30383e;--olive-600:#52585d;--olive-400:#757a7e;
   --gold-200:#d6dbde;--gold-300:#bcc4ca;--gold-500:#8a97a0;--gold-600:#75828b;
@@ -102,7 +102,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .ib{border-radius:12px}
 .lang{padding:4px}.lang .chip{height:38px}
 .hdr nav{padding:4px}.hdr nav .chip{height:38px;border-radius:12px}
-/* lockup: Anara | by SUMOU, one height with the rest of the bar */
+/* lockup: project | developer, one height with the rest of the bar */
 .hdr .home.lock{flex-direction:row;align-items:center;gap:12px;height:46px;padding:0 16px}
 .hdr .home.lock .logo{width:51px;height:36px;flex:none}
 .hdr .home.lock .by{height:9px;width:auto;opacity:.92;padding-inline-start:12px;border-inline-start:1px solid #ffffff38;box-sizing:content-box}
@@ -141,9 +141,6 @@ body.past .pwc{opacity:0;pointer-events:none}
 .steps a,.steps .sep{transition:max-width .45s var(--ease),opacity .3s,padding .45s var(--ease),margin .45s var(--ease)}
 .steps a{max-width:220px;overflow:hidden}
 .steps .sep{max-width:14px}
-.steps:not(:hover):not(:focus-within) a:not(:first-child):not([aria-current]){max-width:0;padding-inline:0;opacity:0}
-.steps:not(:hover):not(:focus-within) .sep{max-width:0;opacity:0;margin:0}
-.steps:not(:hover):not(:focus-within) .sep:has(+ a[aria-current]){max-width:14px;opacity:1}
 .steps:not(:hover):not(:focus-within) a:first-child[aria-current] ~ .sep{max-width:0}
 }
 

@@ -128,8 +128,8 @@
       if (pr) priced++;
     });
     var on = show && priced > 0;
-    if (on !== (window.ANARA_PRICES !== false)) {
-      window.ANARA_PRICES = on; document.body.classList.toggle("noprice", !on);
+    if (on !== (window.DUJ_PRICES !== false)) {
+      window.DUJ_PRICES = on; document.body.classList.toggle("noprice", !on);
       try { if (typeof POL !== "undefined") POL.price = on } catch (e) { }
       changed++;
     }

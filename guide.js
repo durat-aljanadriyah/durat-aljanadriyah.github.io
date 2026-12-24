@@ -169,13 +169,14 @@ function help(){const z=document.querySelector("#ctrl .zb")||document.querySelec
  new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}
 function ready(){const b=document.getElementById("boot");if(!b)return true;const s=getComputedStyle(b);return s.display==="none"||s.visibility==="hidden"||+s.opacity<.05}
 /* ---------- welcome back: pick up where the visitor left off ---------- */
-const WB={en:{t:"Welcome back",plot:(n,ty,st)=>`Continue with plot ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`Back to the ${ty} 360° tour`,saved:n=>`Your saved plots (${n})`,st:{a:"Available",r:"Reserved",s:"Sold"},ty:{A:"Shurooq",D:"Dhai",F:"Fajr"}},
- ar:{t:"أهلا بعودتك",plot:n=>`أكمل مع القطعة ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`ارجع لجولة ${ty} 360°`,saved:n=>`قطعك المحفوظة (${n})`,st:{a:"متاحة",r:"محجوزة",s:"مباعة"},ty:{A:"شروق",D:"ضي",F:"فجر"}}};
+const WB={en:{t:"Welcome back",plot:(n,ty,st)=>`Continue with plot ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`Back to the ${ty} 360° tour`,saved:n=>`Your saved plots (${n})`,st:{a:"Available",r:"Reserved",s:"Sold"},ty:{A:"villa",D:"villa",F:"villa"}},
+ ar:{t:"أهلا بعودتك",plot:n=>`أكمل مع القطعة ${n}`,plotS:(ty,st)=>`${ty} · ${st}`,tour:ty=>`ارجع لجولة ${ty} 360°`,saved:n=>`قطعك المحفوظة (${n})`,st:{a:"متاحة",r:"محجوزة",s:"مباعة"},ty:{A:"الفيلا",D:"الفيلا",F:"الفيلا"}}};
 /* "Welcome back" remembers the last plot on this device, so it is kept only after the visitor agrees (same consent as the visit
-   measurement). Keys left by the engine this site was built from (anara-*) are never written and are removed on load (QA 23 Dec 2026). */
+   measurement).  */
 const WBOK=()=>{try{const c=window.dujConsent&&window.dujConsent();return !!(c&&c.a)}catch(e){return false}};
 const WBK=["duj-wb-at","duj-wb-last","duj-wb-tour"];
-try{[localStorage,sessionStorage].forEach(st=>{for(let i=st.length-1;i>=0;i--){const k=st.key(i);if(k&&k.indexOf("anara-")===0)st.removeItem(k)}})}catch(e){}
+/* visitor keys under any other prefix come from an older engine: they are never written and are removed on load */
+try{[localStorage,sessionStorage].forEach(st=>{for(let i=st.length-1;i>=0;i--){const k=st.key(i);if(k&&/^(?!duj)[a-z]+-(uid|last|at|tour|saved|wb)/.test(k))st.removeItem(k)}})}catch(e){}
 const wbClear=()=>{try{WBK.forEach(k=>localStorage.removeItem(k))}catch(e){}};if(!WBOK())wbClear();document.addEventListener("duj-consent",()=>{if(!WBOK())wbClear()});
 const rd=k=>{if(WBK.indexOf(k)>=0&&!WBOK())return null;try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const wr=(k,v)=>{if(WBK.indexOf(k)>=0&&!WBOK())return;try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}};
@@ -195,7 +196,7 @@ function welcome(){if(PAGE!=="mp")return;const now=Date.now(),gap=now-AT0;if(!AT
  let tm=setTimeout(bye,15000);function bye(){clearTimeout(tm);e.classList.remove("on");setTimeout(()=>e.remove(),450)}
  e.addEventListener("pointerdown",x=>x.stopPropagation());e.addEventListener("pointerenter",()=>{clearTimeout(tm);e.classList.add("hold")});
  e.addEventListener("click",x=>{x.stopPropagation();const b=x.target.closest("button");if(!b)return;const w=b.dataset.w;bye();if(!w)return;try{window.track&&track("welcome_back",{action:w})}catch(_){}
-  if(w==="p"&&u)select(u.n,{from:"welcome"});else if(w==="t"&&lt){try{window.AnaraTours&&AnaraTours.open?AnaraTours.open(lt.k,""):(location.href=V[lt.k].tour+"?lang="+lang())}catch(_){}}else if(w==="s"){const o=document.getElementById("svOpen");o&&o.click()}});
+  if(w==="p"&&u)select(u.n,{from:"welcome"});else if(w==="t"&&lt){try{window.DujTours&&DujTours.open?DujTours.open(lt.k,""):(location.href=V[lt.k].tour+"?lang="+lang())}catch(_){}}else if(w==="s"){const o=document.getElementById("svOpen");o&&o.click()}});
  try{window.track&&track("welcome_back",{action:"show"})}catch(_){}}
 const css2=document.createElement("style");css2.textContent=`
 #wb{position:fixed;z-index:58;left:50%;bottom:86px;width:min(360px,calc(100vw - 24px));padding:12px 12px 10px;border-radius:20px;color:var(--ink,#eaedf0);background:linear-gradient(180deg,#133853f5,#0e283bf7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px #eaedf01f,inset 0 1px 0 #eaedf02e,0 30px 60px -24px #000;font-family:var(--f,system-ui);overflow:hidden;opacity:0;transform:translate(-50%,16px) scale(.96);transition:opacity .35s,transform .6s cubic-bezier(.22,1.28,.36,1)}
