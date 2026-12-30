@@ -504,7 +504,7 @@ window.dujLinkNote=linkNote;window.dujLinkMsg=(kind,n,why)=>{const ar=lang==="ar
 (()=>{let y0=null;card.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});card.addEventListener("touchend",e=>{if(y0!==null&&mob()&&e.changedTouches[0].clientY-y0>70)deselect();y0=null},{passive:true})})();
 
 /* views */
-async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e19`)).json();return SH[k]}
+async function loadView(k){if(!SH[k])SH[k]=await (await fetch(`mp/s2_${k}.json?v=e20`)).json();return SH[k]}
 async function setView(k){if(k===VW&&S)return;if(S&&window.track)track("view_change",{view:k});const prev=VW;VW=k;try{vbDraw()}catch(_){}$$("#views .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===k));
   const s2=await loadView(k);
   // crossfade: the new base fades in over the old one, never a black frame
@@ -550,7 +550,7 @@ addEventListener("resize",()=>{setMin();frame()});
 (async()=>{render();const bar=$("#boot .bar i");bar.style.width="30%";
   try{window.DUJ_LINK&&DUJ_LINK.tidy(location,history)}catch(e){}
   const q=new URLSearchParams(location.search);let v0=q.get("view")||(q.get("plot")?"":"05")||"05";if(!["01","02","03","05"].includes(v0))v0="05";
-  {const pre=new Image();pre.src=`mp/${v0}/${NP()}b.webp`;window.__preBase=pre}const nearP=fetch("mp/near.json?v=1").then(r=>r.json()).catch(()=>null);const [ud]=await Promise.all([fetch("mp/units.json?v=e5").then(r=>r.json()),loadView(v0)]);const nd=null;bar.style.width="70%";
+  {const pre=new Image();pre.src=`mp/${v0}/${NP()}b.webp`;window.__preBase=pre}const nearP=fetch("mp/near.json?v=2").then(r=>r.json()).catch(()=>null);const [ud]=await Promise.all([fetch("mp/units.json?v=e6").then(r=>r.json()),loadView(v0)]);const nd=null;bar.style.width="70%";
   /* corner = streets on two different sides (computed from the surveyed side streets, not the old flag); a block head (رأس بلوك) is 2+ open sides at a block end, from x.head */
   /* a corner plot has two streets that meet (directions about 90° apart). Two opposite streets (front and back) are a through plot, not a corner. */
   const DIRI={N:0,NE:1,E:2,SE:3,S:4,SW:5,W:6,NW:7};
